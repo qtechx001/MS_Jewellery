@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import api, { getPrivateFile } from "../../api";
 import { printLoanAgreement } from "./loanPrint";
 import { formatCurrency as money } from "../../utils/currency";
+import { SHOP_ADDRESS, SHOP_PHONE_LABEL } from "../../utils/shopContact";
 import StatCardGrid from "../Components/StatCardGrid";
 
 function dateText(value) {
@@ -70,7 +71,7 @@ function printReleaseForm(loan, recipient, preview) {
       @page{size:A4 portrait;margin:10mm}
       @media print{html,body{width:190mm;height:277mm;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{height:277mm;overflow:hidden}}
     </style></head><body><main>
-      <header class="brand"><div><h1>MS Jewellery</h1><p>No.58 Vaitheeshwaran Nagar, Tirupattur - 635653</p><p>Phone: 9659133504</p></div>
+      <header class="brand"><div><h1>MS Jewellery</h1><p>${escapeHtml(SHOP_ADDRESS)}</p><p>Phone: ${escapeHtml(SHOP_PHONE_LABEL)}</p></div>
       <div style="text-align:right"><strong>GOLD RELEASE FORM</strong><p>Form date: ${new Date().toLocaleDateString("en-IN")}</p></div></header>
       <div class="notice">${escapeHtml(releaseNotice)}</div>
       <h2>Loan and customer details</h2><div class="grid">

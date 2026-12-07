@@ -73,6 +73,8 @@ const Category = () => {
     // ---- Modal State ----
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
+    const [isProcessingImages, setIsProcessingImages] = useState(false);
+    const [isSavingCategory, setIsSavingCategory] = useState(false);
     const [formData, setFormData] = useState({
         catId: "",
         name: "",
@@ -96,6 +98,8 @@ const Category = () => {
     }, [categories, searchQuery, statusFilter]);
 
     const totalPages = Math.ceil(filteredCategories.length / itemsPerPage) || 1;
+    const hasPendingImageUploads = formData.images.some(image => image.startsWith("data:image/"));
+    const isCategoryBusy = isProcessingImages || isSavingCategory;
     const currentCategories = filteredCategories.slice(
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
@@ -130,10 +134,14 @@ const Category = () => {
     };
 
     const handleImageUpload = async (e) => {
+        if (isProcessingImages || isSavingCategory) return;
+
         try {
             const input = e.currentTarget;
             const files = Array.from(input.files || []);
             input.value = "";
+            if (files.length === 0) return;
+
             const remainingSlots = 20 - formData.images.length;
             if (files.length > remainingSlots) {
                 toast.error(`You can upload up to 20 images per category.`);
@@ -149,6 +157,8 @@ const Category = () => {
                 toast.error("Each image must be 5 MB or smaller.");
                 return;
             }
+
+            setIsProcessingImages(true);
             const imagesArray = await Promise.all(
                 files.map(async (file) => {
                     const compressed = await imageCompression(file, {
@@ -167,6 +177,8 @@ const Category = () => {
         } catch (error) {
             console.error("Image upload failed:", error);
             toast.error("Image upload failed");
+        } finally {
+            setIsProcessingImages(false);
         }
     };
 
@@ -178,8 +190,9 @@ const Category = () => {
     };
 
     const handleSaveCategory = async () => {
-        if (!formData.catId || !formData.name) return;
+        if (!formData.catId || !formData.name || isProcessingImages || isSavingCategory) return;
 
+        setIsSavingCategory(true);
         try {
             const imagesToKeep = formData.images.filter(image => !image.startsWith("data:image/"));
             const imageUploads = formData.images.filter(image => image.startsWith("data:image/"));
@@ -228,6 +241,8 @@ const Category = () => {
         } catch (error) {
             console.error("Failed to save category:", error);
             toast.error(error.response?.data?.message || "Failed to save category.");
+        } finally {
+            setIsSavingCategory(false);
         }
     };
 
@@ -609,7 +624,8 @@ const Category = () => {
                             </div>
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="p-2 text-gray-400 hover:text-slate-700 hover:bg-gray-100 rounded-full transition-colors"
+                                disabled={isCategoryBusy}
+                                className="p-2 text-gray-400 hover:text-slate-700 hover:bg-gray-100 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <FiX size={20} />
                             </button>
@@ -689,6 +705,16 @@ const Category = () => {
                                     {/* Image Dropzone */}
                                     <div>
                                         <label className="block text-xs font-bold text-gray-700 mb-1.5">Category Images</label>
+                                        {isCategoryBusy && (
+                                            <p className="mb-2 flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700" role="status" aria-live="polite">
+                                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" aria-hidden="true" />
+                                                {isProcessingImages
+                                                    ? "Preparing selected images..."
+                                                    : hasPendingImageUploads
+                                                        ? "Uploading category images..."
+                                                        : "Saving category..."}
+                                            </p>
+                                        )}
                                         {formData.images && formData.images.length > 0 ? (
                                             <div className="grid grid-cols-3 gap-2 mb-2">
                                                 {formData.images.map((imgUrl, idx) => (
@@ -696,21 +722,22 @@ const Category = () => {
                                                         <img src={getCategoryImageUrl(imgUrl)} alt={`Upload ${idx + 1}`} className="w-full h-full object-cover" />
                                                         <button
                                                             onClick={() => removeImage(idx)}
+                                                            disabled={isCategoryBusy}
                                                             className="absolute top-1 right-1 p-1 bg-white/90 hover:bg-red-50 text-red-500 rounded opacity-0 group-hover:opacity-100 transition-all shadow-sm"
                                                         >
                                                             <FiX size={12} />
                                                         </button>
                                                     </div>
                                                 ))}
-                                                <label className="w-full h-20 border-2 border-dashed border-gray-300 hover:border-amber-400 hover:bg-amber-50/50 rounded-xl cursor-pointer flex flex-col items-center justify-center transition-all">
+                                                <label className={`w-full h-20 border-2 border-dashed border-gray-300 hover:border-amber-400 hover:bg-amber-50/50 rounded-xl cursor-pointer flex flex-col items-center justify-center transition-all ${isCategoryBusy ? "pointer-events-none opacity-60" : ""}`}>
                                                     <FiPlus className="text-lg text-amber-600 mb-0.5" />
                                                     <span className="text-[10px] font-bold text-gray-500">Add More</span>
-                                                    <input type="file" accept="image/png,image/jpeg" multiple onChange={handleImageUpload} className="hidden" />
+                                                    <input type="file" accept="image/png,image/jpeg" multiple onChange={handleImageUpload} disabled={isCategoryBusy} className="hidden" />
                                                 </label>
                                             </div>
                                         ) : (
-                                            <label className="relative border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-amber-50/50 hover:border-amber-400 rounded-xl overflow-hidden transition-all cursor-pointer flex flex-col items-center justify-center p-6 text-center min-h-[100px]">
-                                                <input type="file" accept="image/png,image/jpeg" multiple onChange={handleImageUpload} className="hidden" />
+                                            <label className={`relative border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-amber-50/50 hover:border-amber-400 rounded-xl overflow-hidden transition-all cursor-pointer flex flex-col items-center justify-center p-6 text-center min-h-[100px] ${isCategoryBusy ? "pointer-events-none opacity-60" : ""}`}>
+                                                <input type="file" accept="image/png,image/jpeg" multiple onChange={handleImageUpload} disabled={isCategoryBusy} className="hidden" />
                                                 <div className="w-8 h-8 bg-white shadow-sm rounded-full flex items-center justify-center mb-2 text-amber-600">
                                                     <FiUploadCloud size={16} />
                                                 </div>
@@ -726,16 +753,23 @@ const Category = () => {
                         <div className="p-5 border-t border-gray-100 flex items-center justify-end gap-3 bg-gray-50/80 shrink-0">
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="px-5 py-2.5 text-sm font-bold text-gray-600 hover:text-slate-800 hover:bg-gray-200 rounded-xl transition-all"
+                                disabled={isCategoryBusy}
+                                className="px-5 py-2.5 text-sm font-bold text-gray-600 hover:text-slate-800 hover:bg-gray-200 rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSaveCategory}
-                                disabled={!formData.name}
-                                className="px-6 py-2.5 bg-[#0A3556] hover:bg-[#1687C8] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2"
+                                disabled={!formData.name || isCategoryBusy}
+                                aria-busy={isSavingCategory}
+                                className="px-6 py-2.5 bg-[#003B3B] hover:bg-[#008577] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2"
                             >
-                                {isEditing ? 'Update Category' : 'Save Category'}
+                                {isCategoryBusy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />}
+                                {isProcessingImages
+                                    ? "Preparing images..."
+                                    : isSavingCategory
+                                        ? hasPendingImageUploads ? "Uploading images..." : "Saving..."
+                                        : isEditing ? "Update Category" : "Save Category"}
                             </button>
                         </div>
                     </div>

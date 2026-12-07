@@ -1,11 +1,12 @@
 import api from "../../api";
+import { SHOP_ADDRESS, SHOP_PHONE_LABEL } from "../../utils/shopContact";
 
 export const DEFAULT_RECEIPT_SETTINGS = {
   shopName: "MS Jewellery",
   logoUrl: "/images/MS_Jewel.png",
   address: "No. 84/A, Dharumaraja Kovil South Street, Tirupattur, Tamil Nadu 635601",
   gstNumber: "",
-  phone: "8870700108",
+  phone: "",
   email: "",
   footerMessage: "Thank you for choosing us. We value your trust and look forward to serving you again."
 };

@@ -14,7 +14,7 @@ const StarRow = ({ rating }) => (
       <FaStar
         key={s}
         size={13}
-        className={s <= rating ? "text-yellow-400" : "text-gray-200"}
+        className={s <= rating ? "text-brand-orange" : "text-surface-border"}
       />
     ))}
   </div>
@@ -29,21 +29,20 @@ const initials = (name = "") =>
     .join("");
 
 const ReviewCard = ({ review }) => (
-  <div className="flex h-full w-full flex-col rounded-2xl bg-white p-5 shadow-sm"
-    style={{ border: "1px solid rgba(212,160,23,0.18)" }}>
+  <div className="flex h-full w-full flex-col rounded-2xl border border-brand-orange/20 bg-surface-card p-5 shadow-sm">
 
     {/* ── Top: Reviewer info + stars ── */}
     <div className="flex items-center gap-3">
       <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-        style={{ background: "linear-gradient(135deg, #0571BA, #0F766E)" }}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-surface-card"
+        style={{ background: "linear-gradient(135deg, var(--brand-blue), var(--brand-blue-dark))" }}
       >
         {initials(review.user_name)}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-gray-800">{review.user_name}</p>
+        <p className="truncate text-sm font-bold text-text-primary">{review.user_name}</p>
         {review.product_name && (
-          <p className="truncate text-[11px] text-gray-400">{review.product_name}</p>
+          <p className="truncate text-[11px] text-text-muted">{review.product_name}</p>
         )}
       </div>
     </div>
@@ -53,15 +52,15 @@ const ReviewCard = ({ review }) => (
       <StarRow rating={review.rating} />
     </div>
 
-    {/* Gold divider */}
+    {/* Brand divider */}
     <div
       className="my-3 h-px w-full shrink-0"
-      style={{ background: "linear-gradient(90deg, transparent, #D4A017 40%, #D4A017 60%, transparent)" }}
+      style={{ background: "linear-gradient(90deg, transparent, var(--brand-orange) 40%, var(--brand-orange) 60%, transparent)" }}
     />
 
     {/* ── Middle: Quote + Comment ── */}
-    <FaQuoteLeft size={16} className="mb-2 shrink-0" style={{ color: "#D4A017", opacity: 0.6 }} />
-    <p className="flex-1 text-sm leading-relaxed text-gray-600 line-clamp-4 italic">
+    <FaQuoteLeft size={16} className="mb-2 shrink-0 text-brand-orange" />
+    <p className="flex-1 text-sm leading-relaxed text-text-muted line-clamp-4 italic">
       {review.comment}
     </p>
 
@@ -72,7 +71,7 @@ const ReviewCard = ({ review }) => (
           <div className="flex items-center gap-3">
             <div
               className="overflow-hidden rounded-lg shrink-0"
-              style={{ width: "56px", height: "56px", background: "#f9f5ee" }}
+              style={{ width: "56px", height: "56px", background: "var(--surface-canvas)" }}
             >
               <img
                 src={resolveBackendImageUrl(review.review_image)}
@@ -82,7 +81,7 @@ const ReviewCard = ({ review }) => (
                 className="h-full w-full object-contain"
               />
             </div>
-            <p className="text-[11px] text-gray-400 italic line-clamp-2">
+            <p className="text-[11px] text-text-muted italic line-clamp-2">
               {review.product_name || "Product"}
             </p>
           </div>
@@ -90,10 +89,10 @@ const ReviewCard = ({ review }) => (
 
         {review.admin_reply && (
           <div
-            className="rounded-xl p-3 text-xs leading-snug text-gray-600 italic"
-            style={{ background: "rgba(0,77,64,0.06)", borderLeft: "3px solid #0571BA" }}
+            className="rounded-xl p-3 text-xs leading-snug text-text-muted italic"
+            style={{ background: "color-mix(in srgb, var(--brand-blue) 6%, transparent)", borderLeft: "3px solid var(--brand-blue)" }}
           >
-            <span className="font-bold not-italic" style={{ color: "#0571BA" }}>MS Jewellery: </span>
+            <span className="font-bold not-italic text-brand-blue">MS Jewellery: </span>
             {review.admin_reply}
           </div>
         )}
@@ -132,21 +131,21 @@ const ReviewsSection = () => {
   if (!loading && (error || reviews.length === 0)) return null;
 
   return (
-    <section className="w-full py-10" style={{ background: "#fffdf8" }}>
+    <section className="w-full bg-surface-canvas py-10">
       <PageContainer>
         {/* Section header */}
         <div className="mb-7 flex flex-col items-start text-left">
-          <span className="mb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-[#a67b2e]">
+          <span className="mb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-brand-orange-light">
             Trusted by Customers
           </span>
-          <h2 className="font-serif text-2xl font-bold tracking-wide text-[#201a13] sm:text-3xl">
+          <h2 className="font-serif text-2xl font-bold tracking-wide text-brand-blue-dark sm:text-3xl">
             What Our Customers Say
           </h2>
-          {/* Gold ornament divider */}
+          {/* Brand ornament divider */}
           <div className="mt-2 flex items-center justify-start gap-3" aria-hidden="true">
-            <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#d9a441]" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-[#d9a441]" />
-            <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#d9a441]" />
+            <span className="h-px w-12 bg-gradient-to-r from-transparent to-brand-orange" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-brand-orange" />
+            <span className="h-px w-12 bg-gradient-to-l from-transparent to-brand-orange" />
           </div>
         </div>
 
@@ -154,7 +153,7 @@ const ReviewsSection = () => {
           <div className="flex items-center justify-center py-10">
             <div
               className="h-9 w-9 animate-spin rounded-full border-[3px]"
-              style={{ borderColor: "#0571BA", borderTopColor: "transparent" }}
+              style={{ borderColor: "var(--brand-blue)", borderTopColor: "transparent" }}
             />
           </div>
         ) : (

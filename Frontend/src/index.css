@@ -3,7 +3,7 @@
     display: flex;
     min-height: 100vh;
     flex-direction: column;
-    background: #f9fbfd;
+    background: var(--surface-canvas);
   }
 
   .public-site > footer {
@@ -41,21 +41,21 @@
   }
 
   .top-brand-header {
-    border-color: color-mix(in srgb, var(--brand-blue) 30%, transparent);
-    background: #ffffff;
-    color: var(--brand-black);
+    border-color: color-mix(in srgb, var(--brand-orange) 40%, transparent);
+    background: var(--brand-blue-dark);
+    color: var(--surface-card);
   }
 
-  .top-brand-header__blue {
-    color: var(--brand-blue);
+  .top-brand-header__light {
+    color: var(--surface-card);
   }
 
   .top-brand-header__orange {
-    color: var(--brand-orange);
+    color: var(--brand-orange-bright);
   }
 
   .top-brand-header__divider {
-    background: color-mix(in srgb, var(--brand-blue) 30%, transparent);
+    background: color-mix(in srgb, var(--surface-card) 30%, transparent);
   }
 
   .top-brand-header__rule {
@@ -155,35 +155,22 @@
 
 
 @theme {
-  /* Primary brand — Yuchii blue */
-  --color-primary: #0571ba;
-  --color-primary-light: #1687c8;
-  --color-primary-dark: #084b78;
-
-  /* Secondary — deep blue */
-  --color-secondary: #075b93;
-  --color-secondary-light: #3a9bd2;
-  --color-secondary-dark: #063e65;
-
-  /* Accent — Yuchii orange */
-  --color-accent: #f28900;
-  --color-accent-light: #ffa629;
-  --color-accent-dark: #bd6500;
-
-  /* Success */
-  --color-success: #16A34A;
-
-  /* Warning */
-  --color-warning: #FACC15;
-
-  /* Danger / Error */
-  --color-danger: #DC2626;
-
-  /* Neutral Colors */
-  --color-background: #f4f7fb;
-  --color-surface: #FFFFFF;
-  --color-border: #dce5ef;
-  --color-muted: #64748B;
+  --color-primary: var(--brand-blue);
+  --color-primary-light: var(--brand-blue-light);
+  --color-primary-dark: var(--brand-blue-dark);
+  --color-secondary: var(--brand-blue);
+  --color-secondary-light: var(--brand-blue-light);
+  --color-secondary-dark: var(--brand-blue-dark);
+  --color-accent: var(--brand-orange);
+  --color-accent-light: var(--brand-orange-light);
+  --color-accent-dark: var(--brand-orange-dark);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-background: var(--surface-canvas);
+  --color-surface: var(--surface-card);
+  --color-border: var(--surface-border);
+  --color-muted: var(--text-muted);
 }
 
 :root {
@@ -195,9 +182,20 @@
   --brand-forest: #0a2942;
   --brand-emerald: #075b93;
   --brand-gold: #f28900;
+  --brand-navy: #0a2942;
   --brand-blue: #0571ba;
+  --brand-blue-light: #1687c8;
   --brand-orange: #f28900;
+  --brand-orange-light: #ffbf63;
+  --brand-orange-bright: #f7a43a;
+  --brand-orange-dark: #bd6500;
+  --brand-gold-light: #e8ca83;
+  --brand-gold-lighter: #f5dfa7;
   --brand-black: #10243a;
+  --brand-blue-dark: var(--brand-navy);
+  --status-success: #16a34a;
+  --status-warning: #facc15;
+  --status-danger: #dc2626;
   --surface-canvas: #f4f7fb;
   --surface-card: #ffffff;
   --surface-border: #dce5ef;
@@ -207,8 +205,21 @@
 
 @theme inline {
   --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-light: var(--brand-blue-light);
+  --color-brand-blue-dark: var(--brand-blue-dark);
+  --color-brand-navy: var(--brand-navy);
   --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-light: var(--brand-orange-light);
+  --color-brand-orange-bright: var(--brand-orange-bright);
+  --color-brand-orange-dark: var(--brand-orange-dark);
+  --color-brand-gold-light: var(--brand-gold-light);
+  --color-brand-gold-lighter: var(--brand-gold-lighter);
   --color-brand-black: var(--brand-black);
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-card: var(--surface-card);
+  --color-surface-border: var(--surface-border);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
 }
 
 html {

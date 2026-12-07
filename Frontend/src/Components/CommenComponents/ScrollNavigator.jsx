@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { ArrowUp, Phone } from "lucide-react";
+import { SHOP_PHONE_E164, SHOP_WHATSAPP_URL } from "../../utils/shopContact";
 
 const ScrollNavigator = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -17,7 +18,7 @@ const ScrollNavigator = () => {
     <>
       <div className="fixed right-4 bottom-5 z-30 flex flex-col items-center gap-3">
         <a
-          href="tel:+919659133504"
+          href={`tel:${SHOP_PHONE_E164}`}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1687C8] text-white shadow-md transition hover:scale-105 hover:bg-[#006b60]"
           aria-label="Call us"
           title="Call us"
@@ -25,7 +26,7 @@ const ScrollNavigator = () => {
           <Phone size={22} aria-hidden="true" />
         </a>
         <a
-          href="https://wa.me/919659133504"
+          href={SHOP_WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition hover:scale-105 hover:bg-[#1fb956]"

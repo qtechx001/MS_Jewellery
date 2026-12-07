@@ -13,38 +13,38 @@ const Platinum = ({ products: catalogProducts, loading, error }) => {
   );
 
   return (
-    <section className="w-full bg-[#fffdf8] py-4">
+    <section className="w-full bg-surface-canvas py-4">
       <PageContainer>
         <div className="min-w-0">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col items-start text-left">
-              <span className="mb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-[#a67b2e]">
+              <span className="mb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-brand-orange-light">
                 Curated Collection
               </span>
-              <h2 className="font-serif text-2xl font-bold tracking-wide text-[#201a13] sm:text-3xl">
+              <h2 className="font-serif text-2xl font-bold tracking-wide text-brand-blue-dark sm:text-3xl">
                 Platinum Jewellery
               </h2>
               <div className="mt-2 flex items-center justify-start gap-3" aria-hidden="true">
-                <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#d9a441]" />
-                <span className="h-1.5 w-1.5 rotate-45 bg-[#d9a441]" />
-                <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#d9a441]" />
+                <span className="h-px w-12 bg-gradient-to-r from-transparent to-brand-orange" />
+                <span className="h-1.5 w-1.5 rotate-45 bg-brand-orange" />
+                <span className="h-px w-12 bg-gradient-to-l from-transparent to-brand-orange" />
               </div>
             </div>
             <a
               href="/explore?category=Platinum%20Jewellery"
-              className="inline-flex items-center gap-2 self-end text-xs font-semibold text-[#6f5426] transition-colors hover:text-[#b47a16]"
+              className="inline-flex items-center gap-2 self-end text-xs font-semibold text-brand-blue transition-colors hover:text-brand-orange"
             >
               View All
-              <FaArrowRight className="text-[10px] text-[#b47a16]" />
+              <FaArrowRight className="text-[10px] text-brand-orange" />
             </a>
           </div>
 
           {loading ? (
-            <p className="py-8 text-center text-sm text-[#777066]" role="status">Loading platinum products...</p>
+            <p className="py-8 text-center text-sm text-text-muted" role="status">Loading platinum products...</p>
           ) : error ? (
-            <p className="py-8 text-center text-sm text-[#777066]" role="alert">Products could not be loaded.</p>
+            <p className="py-8 text-center text-sm text-text-muted" role="alert">Products could not be loaded.</p>
           ) : products.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[#777066]">No platinum products available.</p>
+            <p className="py-8 text-center text-sm text-text-muted">No platinum products available.</p>
           ) : (
             <Swiper
               modules={[Autoplay]}

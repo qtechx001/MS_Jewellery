@@ -12,34 +12,6 @@ const METAL_BACKGROUNDS = {
   diamond: "/images/metal/diamondmetal.png",
   platinum: "/images/metal/platinummetal.png",
 };
-const METAL_TEXT_COLORS = {
-  gold: {
-    eyebrow: "text-[#b58a32]",
-    title: "text-[#fff8e7]",
-    details: "text-[#fffdf7]",
-  },
-  silver: {
-    eyebrow: "text-[#183c30]",
-    title: "text-[#10382d]",
-    details: "text-[#172f26]",
-  },
-  diamond: {
-    eyebrow: "text-[#70420f]",
-    title: "text-[#70420f]",
-    details: "text-[#283c32]",
-  },
-  platinum: {
-    eyebrow: "text-[#d1a42d]",
-    title: "text-[#fff1bd]",
-    details: "text-[#fffdf7]",
-  },
-};
-const DEFAULT_TEXT_COLORS = {
-  eyebrow: "text-[#294438]",
-  title: "text-[#12372d]",
-  details: "text-[#26382f]",
-};
-
 function getMetalKey(name = "") {
   return METAL_ORDER.find((metal) => name.toLowerCase().includes(metal));
 }
@@ -91,20 +63,20 @@ export default function MetalsShowcase() {
 
   return (
     <section
-      className="bg-[#fbf7ed] py-3 sm:py-4"
+      className="bg-surface-canvas py-3 sm:py-4"
       aria-label="Explore our metal collections"
     >
       <PageContainer>
         {loading ? (
-          <p className="py-12 text-center text-sm text-[#756b5b]" role="status">
+          <p className="py-12 text-center text-sm text-text-muted" role="status">
             Loading metals...
           </p>
         ) : error ? (
-          <p className="py-12 text-center text-sm text-[#756b5b]" role="alert">
+          <p className="py-12 text-center text-sm text-text-muted" role="alert">
             Metals could not be loaded. Please try again later.
           </p>
         ) : metals.length === 0 ? (
-          <p className="py-12 text-center text-sm text-[#756b5b]">
+          <p className="py-12 text-center text-sm text-text-muted">
             No active metals are available.
           </p>
         ) : (
@@ -114,49 +86,39 @@ export default function MetalsShowcase() {
                 metal.name
               )}`;
               const metalKey = getMetalKey(metal.name);
-                const isSilver = metalKey === "silver";
               const background = METAL_BACKGROUNDS[metalKey];
-              const textColors = METAL_TEXT_COLORS[metalKey] || DEFAULT_TEXT_COLORS;
 
               return (
                 <article
                   key={metal.id}
-                  className="group relative flex min-h-[170px] flex-col justify-center overflow-hidden rounded-xl border border-[#d8b66c] bg-[#f7e8c8] bg-cover bg-center px-5 py-5 shadow-[0_3px_12px_rgba(113,79,24,0.12)] transition-shadow hover:shadow-[0_8px_24px_rgba(31,53,39,0.2)] sm:min-h-[190px] sm:px-8 sm:py-6 lg:min-h-[205px]"
+                className="group relative flex min-h-[170px] flex-col justify-center overflow-hidden rounded-xl border border-brand-orange/35 bg-brand-blue-dark bg-cover bg-center px-5 py-5 shadow-md transition-shadow hover:shadow-lg sm:min-h-[190px] sm:px-8 sm:py-6 lg:min-h-[205px]"
                   style={background ? { backgroundImage: `url('${background}')` } : undefined}
                 >
-                  {isSilver && (
-                    <div
-                      className="pointer-events-none absolute inset-y-0 left-0 z-0 w-[68%] bg-gradient-to-r from-[#f4f4ed]/80 via-[#f4f4ed]/50 to-transparent"
-                      aria-hidden="true"
-                    />
-                  )}
+                <div
+                  className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-r from-brand-blue-dark/95 via-brand-blue-dark/75 to-transparent"
+                  aria-hidden="true"
+                />
 
                   <div className="relative z-[1] w-full max-w-[68%] sm:max-w-[62%]">
-                    <h3
-                      className={`mt-1 font-serif text-2xl font-bold leading-tight drop-shadow-sm sm:text-3xl ${textColors.title}`}
-                    >
+                  <h3 className="mt-1 font-serif text-2xl font-bold leading-tight text-[var(--surface-card)] drop-shadow-sm sm:text-3xl">
                       {metal.name}
                     </h3>
 
                     {metal.purity && (
-                      <p
-                        className={`mt-1 text-xs font-bold uppercase tracking-wide ${textColors.details}`}
-                      >
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wide text-brand-orange-light">
                         {metal.purity}
                       </p>
                     )}
 
                     {metal.description && (
-                      <p
-                        className={`mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed ${textColors.details}`}
-                      >
+                    <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed text-[var(--surface-card)]">
                         {metal.description}
                       </p>
                     )}
 
                     <Link
                       to={exploreUrl}
-                      className="mt-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f6d274] to-[#dcae44] px-4 py-2 text-xs font-bold text-[#382a10] shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174a38] sm:mt-4"
+                    className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2 text-xs font-bold text-brand-black shadow-sm transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-light sm:mt-4"
                     >
                       Explore {metal.name}
                       <ArrowRight
