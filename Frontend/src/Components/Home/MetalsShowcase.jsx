@@ -87,6 +87,10 @@ export default function MetalsShowcase() {
               )}`;
               const metalKey = getMetalKey(metal.name);
               const background = METAL_BACKGROUNDS[metalKey];
+              const overlayGradient =
+                metalKey === "silver"
+                  ? "from-brand-blue-dark/95 via-brand-blue-dark/90 to-transparent"
+                  : "from-brand-blue-dark/95 via-brand-blue-dark/75 to-transparent";
               const hasNoTextOverlay = ["silver", "diamond", "platinum"].includes(
                 metalKey
               );
@@ -102,7 +106,7 @@ export default function MetalsShowcase() {
                 >
                   {!hasNoTextOverlay && (
                     <div
-                      className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-r from-brand-blue-dark/95 via-brand-blue-dark/75 to-transparent"
+                      className={`pointer-events-none absolute inset-0 z-0 bg-gradient-to-r ${overlayGradient}`}
                       aria-hidden="true"
                     />
                   )}
