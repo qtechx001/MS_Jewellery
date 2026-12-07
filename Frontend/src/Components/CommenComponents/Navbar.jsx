@@ -162,7 +162,7 @@ const Navbar = () => {
     "relative flex min-w-[52px] flex-col items-center gap-1 text-black transition duration-300 hover:text-[#0571BA]";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[#0571BA] bg-white text-black shadow-sm transition duration-300 group-hover:border-[#F28900] group-hover:text-[#0571BA]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#0571BA] bg-white text-[#F28900] shadow-sm transition duration-300 group-hover:border-[#F28900] group-hover:text-[#0571BA]";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -376,6 +376,8 @@ const Navbar = () => {
                       {categories.map((category) => {
                         const categoryId = category.id || category.catId;
                         const selectedId = selectedCategory?.id || selectedCategory?.catId;
+                        const isSelected =
+                          selectedId === categoryId || isCategoryActive(category.name);
                         const image = getCategoryImage(category);
 
                         return (
@@ -384,17 +386,19 @@ const Navbar = () => {
                             onMouseEnter={() => setSelectedCategory(category)}
                             onFocus={() => setSelectedCategory(category)}
                             className={`flex items-center rounded-lg pr-2 transition ${
-                              selectedId === categoryId || isCategoryActive(category.name)
-                                ? "bg-[#fff0cf]"
-                                : "hover:bg-[#fffaf0]"
+                              isSelected
+                                ? "bg-[#0571BA]/10"
+                                : "hover:bg-[#0571BA]/10"
                             }`}
                           >
                             <button
                               type="button"
                               onClick={() => handleCategoryClick(category)}
                               aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                              className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium ${
-                                isCategoryActive(category.name) ? "text-[#8c5e13] hover:text-[#0571BA]" : "text-[#30271b] hover:text-[#0571BA]"
+                              className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm transition-colors ${
+                                isSelected
+                                  ? "font-semibold text-[#0571BA]"
+                                  : "font-medium text-[#30271b] hover:text-[#0571BA]"
                               }`}
                             >
                               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#fbf5e9]">
@@ -410,7 +414,7 @@ const Navbar = () => {
                               type="button"
                               aria-label={`Show ${category.name} subcategories`}
                               onClick={() => setSelectedCategory(category)}
-                              className="rounded-md p-2 text-[#b47a25] transition hover:text-[#0571BA]"
+                              className="rounded-md p-2 text-[#0571BA] transition"
                             >
                               <ChevronRight size={16} />
                             </button>
@@ -613,7 +617,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-black transition hover:text-[#0571BA]"
+                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-[#F28900] transition hover:text-[#0571BA]"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
@@ -635,7 +639,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[48px] flex-col items-center gap-1 text-black transition hover:text-[#0571BA]"
+                  className="group flex min-w-[48px] flex-col items-center gap-1 text-[#F28900] transition hover:text-[#0571BA]"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
