@@ -32,7 +32,7 @@ export default function AboutPage() {
                 <Icon size={23} className="shrink-0 text-brand-orange sm:h-[25px] sm:w-[25px]" strokeWidth={1.7} aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="break-words font-serif text-sm font-bold leading-tight text-brand-blue-dark sm:text-lg">{value}</p>
-                  <p className="mt-0.5 text-[10px] leading-tight text-[var(--text-muted)] sm:text-xs">{label}</p>
+                  <p className="mt-0.5 text-[10px] leading-tight text-brand-blue-dark/75 sm:text-xs">{label}</p>
                 </div>
               </div>
             ))}
@@ -48,7 +48,7 @@ export default function AboutPage() {
               <img src="/images/goldproduct.png" alt="Gold jewellery crafted with care" className="mt-6 h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:mt-10 sm:h-64 sm:rounded-2xl lg:mt-12 lg:h-72" loading="lazy" />
               <div className="col-span-2 flex min-w-0 items-center gap-3 rounded-xl border border-brand-blue/20 bg-brand-blue/5 px-3 py-3 sm:px-4">
                 <Heart size={22} className="shrink-0 text-brand-orange" aria-hidden="true" />
-                <p className="min-w-0 text-justify text-xs leading-5 text-[var(--text-muted)] sm:text-sm">
+                <p className="min-w-0 text-justify text-xs leading-5 text-brand-blue-dark/75 sm:text-sm">
                   Jewellery made to celebrate life&apos;s milestones and become part of your story.
                 </p>
               </div>
@@ -56,10 +56,10 @@ export default function AboutPage() {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-brand-orange">About MS Jewellery</p>
               <h2 className="mt-2 font-serif text-2xl font-bold leading-tight text-brand-blue-dark sm:text-3xl lg:text-4xl">Crafting Brighter Moments</h2>
-              <p className="mt-4 text-justify text-sm leading-7 text-[var(--text-muted)]">
+              <p className="mt-4 text-justify text-sm leading-7 text-brand-blue-dark/75">
                 MS Jewellery is a trusted jewellery brand dedicated to offering gold, diamond and silver jewellery for every occasion. We bring together thoughtful designs and a tradition of craftsmanship to help you find pieces worth treasuring.
               </p>
-              <p className="mt-3 text-justify text-sm leading-7 text-[var(--text-muted)]">
+              <p className="mt-3 text-justify text-sm leading-7 text-brand-blue-dark/75">
                 From everyday favourites to pieces for life&apos;s biggest celebrations, we welcome you to discover jewellery chosen with care and a personal touch.
               </p>
               <div className="mt-5 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 sm:mt-6 sm:gap-3">
@@ -71,7 +71,7 @@ export default function AboutPage() {
                 ].map(({ icon: Icon, label }) => (
                   <div key={label} className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] px-3 py-3">
                     <Icon size={19} className="shrink-0 text-brand-orange" aria-hidden="true" />
-                    <span className="min-w-0 text-xs font-semibold leading-snug text-[var(--text-primary)]">{label}</span>
+                    <span className="min-w-0 text-xs font-semibold leading-snug text-brand-blue-dark">{label}</span>
                   </div>
                 ))}
               </div>
@@ -144,7 +144,7 @@ export default function AboutPage() {
               Why Choose MS Jewellery?
             </h2>
 
-            <p className="mt-3 text-sm leading-7 text-[var(--text-muted)] sm:text-base">
+            <p className="mt-3 text-sm leading-7 text-brand-blue-dark/75 sm:text-base">
               More than jewellery, we offer thoughtful designs and a personal
               experience for life's special moments.
             </p>
@@ -206,7 +206,7 @@ export default function AboutPage() {
                   {title}
                 </h3>
 
-                <p className="mt-2 text-justify text-sm leading-6 text-[var(--text-muted)]">
+                <p className="mt-2 text-justify text-sm leading-6 text-brand-blue-dark/75">
                   {description}
                 </p>
 
@@ -232,7 +232,7 @@ export default function AboutPage() {
               Our History
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[var(--text-muted)] sm:text-base">
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-brand-blue-dark/75 sm:text-base">
               A journey shaped by tradition, meaningful moments, and a commitment
               to bringing beautiful jewellery into your life.
             </p>
@@ -332,7 +332,7 @@ export default function AboutPage() {
                         </div>
 
                         <div className="flex items-center justify-between gap-2 px-3 py-3">
-                          <span className="text-xs font-medium text-[var(--text-muted)]">
+                          <span className="text-xs font-medium text-brand-blue-dark/75">
                             Tradition &amp; Elegance
                           </span>
                           <Gem size={16} className="shrink-0 text-brand-orange" />
@@ -361,7 +361,7 @@ export default function AboutPage() {
                         </span>
 
                         <div className="relative">
-                          <span className="inline-flex rounded-full border border-brand-blue/20 bg-brand-blue/5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-blue sm:text-xs">
+                          <span className="inline-flex rounded-full border border-brand-blue/20 bg-brand-blue/5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-blue-dark sm:text-xs">
                             {year}
                           </span>
 
@@ -369,7 +369,7 @@ export default function AboutPage() {
                             {title}
                           </h3>
 
-                          <p className="mt-3 text-justify text-sm leading-6 text-[var(--text-muted)] sm:leading-7">
+                          <p className="mt-3 text-justify text-sm leading-6 text-brand-blue-dark/75 sm:leading-7">
                             {description}
                           </p>
 
@@ -391,7 +391,7 @@ export default function AboutPage() {
 
             <Link
               to="/explore"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-7 py-3 text-sm font-bold text-brand-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-orange/70 bg-brand-blue-dark px-7 py-3 text-sm font-bold text-brand-orange-light shadow-sm transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
             >
               Explore Our Collections
               <ArrowRight size={17} aria-hidden="true" />
