@@ -698,7 +698,10 @@ const Navbar = () => {
                           setAccountOpen(false);
                           navigate("/login");
                         }}
-                        className="w-full rounded-lg bg-brand-blue-dark px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-orange hover:text-brand-black"
+                        className="w-full rounded-lg px-3 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+                        style={{
+                          background: "linear-gradient(135deg, var(--brand-emerald) 0%, var(--brand-blue) 60%, var(--brand-forest) 100%)",
+                        }}
                       >
                         Login / Register
                       </button>
