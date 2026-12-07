@@ -50,7 +50,8 @@ const Footer = () => {
 
         const activeCategories = response.data
           .filter((category) => (category.status || "Active") === "Active")
-          .sort((first, second) => Number(first.id) - Number(second.id));
+          .sort((first, second) => Number(first.id) - Number(second.id))
+          .slice(0, 7);
         setCategories(activeCategories);
       } catch (error) {
         if (!controller.signal.aborted) {
