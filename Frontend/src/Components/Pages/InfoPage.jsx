@@ -113,25 +113,25 @@ const policySections = [
 
 export default function InfoPage() {
   return (
-    <main className="min-h-screen bg-slate-50 pb-12">
+    <main className="min-h-screen bg-[var(--surface-canvas)] pb-12">
       <PageHeader title="Privacy Policy" />
 
       <PageContainer className="py-7 sm:py-10">
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-brand-blue/20 bg-white p-4 shadow-sm sm:p-5">
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-brand-blue/20 bg-[var(--surface-card)] p-4 shadow-sm sm:p-5">
           <span className="mt-0.5 rounded-full bg-brand-blue/10 p-2 text-brand-blue">
             <ShieldCheck size={18} aria-hidden="true" />
           </span>
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-6 text-slate-600 sm:text-sm">
+            <p className="text-xs leading-6 text-[var(--text-muted)] sm:text-sm">
               This policy applies to information handled through the MS Jewellery website and related shop services. It explains our current practices in plain language; the information requested depends on the service you use.
             </p>
-            <p className="shrink-0 text-[11px] font-semibold text-slate-500">Last updated: 10 November 2026</p>
+            <p className="shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">Last updated: 10 November 2026</p>
           </div>
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8">
           <aside className="lg:sticky lg:top-24">
-            <nav aria-label="Privacy policy sections" className="rounded-2xl border border-brand-blue/15 bg-white p-4 shadow-sm sm:p-5">
+            <nav aria-label="Privacy policy sections" className="rounded-2xl border border-brand-blue/15 bg-[var(--surface-card)] p-4 shadow-sm sm:p-5">
               <h2 className="font-serif text-lg font-bold text-brand-blue-dark">On this page</h2>
               <ul className="mt-3 grid grid-cols-1 gap-1 min-[480px]:grid-cols-2 lg:grid-cols-1">
                 {sections.map(({ id, label, icon: Icon }) => (
@@ -145,7 +145,7 @@ export default function InfoPage() {
                           block: "start"
                         });
                       }}
-                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-brand-blue/5 hover:text-brand-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--text-muted)] transition hover:bg-brand-blue/5 hover:text-brand-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
                     >
                       <Icon size={15} className="shrink-0 text-brand-orange" aria-hidden="true" />
                       {label}
@@ -154,11 +154,11 @@ export default function InfoPage() {
                 ))}
               </ul>
             </nav>
-            <div className="mt-4 rounded-2xl bg-brand-blue-dark p-5 text-white">
+            <div className="mt-4 rounded-2xl bg-brand-blue-dark p-5 text-[var(--surface-card)]">
               <MessageCircle size={21} className="text-brand-orange" aria-hidden="true" />
               <h2 className="mt-3 font-serif text-lg font-bold">Questions about your data?</h2>
-              <p className="mt-1 text-xs leading-5 text-white/70">Contact our team and tell us how we can help.</p>
-              <Link to="/contactus" className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-brand-orange transition hover:text-white">
+              <p className="mt-1 text-xs leading-5 text-[color-mix(in_srgb,var(--surface-card)_70%,transparent)]">Contact our team and tell us how we can help.</p>
+              <Link to="/contactus" className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-brand-orange transition hover:text-[var(--surface-card)]">
                 Contact us <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
@@ -169,7 +169,7 @@ export default function InfoPage() {
               <section
                 key={id}
                 id={id}
-                className="scroll-mt-24 rounded-2xl border border-brand-blue/15 bg-white p-5 shadow-sm sm:p-7"
+                className="scroll-mt-24 rounded-2xl border border-brand-blue/15 bg-[var(--surface-card)] p-5 shadow-sm sm:p-7"
               >
                 <div className="mb-3 flex items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-blue/10 text-xs font-bold text-brand-blue" aria-hidden="true">
@@ -177,14 +177,14 @@ export default function InfoPage() {
                   </span>
                   <h2 className="font-serif text-xl font-bold text-brand-blue-dark sm:text-2xl">{title}</h2>
                 </div>
-                <div className="space-y-3 pl-0 text-sm leading-7 text-slate-600 sm:pl-11 [&_li]:relative [&_li]:pl-5 [&_li]:before:absolute [&_li]:before:left-1 [&_li]:before:top-[0.7rem] [&_li]:before:h-1.5 [&_li]:before:w-1.5 [&_li]:before:rounded-full [&_li]:before:bg-brand-orange [&_p+p]:mt-3 [&_strong]:font-semibold [&_strong]:text-slate-800 [&_ul]:space-y-2 [&_ul]:pl-0">
+                <div className="space-y-3 pl-0 text-sm leading-7 text-[var(--text-muted)] sm:pl-11 [&_li]:relative [&_li]:pl-5 [&_li]:before:absolute [&_li]:before:left-1 [&_li]:before:top-[0.7rem] [&_li]:before:h-1.5 [&_li]:before:w-1.5 [&_li]:before:rounded-full [&_li]:before:bg-brand-orange [&_p+p]:mt-3 [&_strong]:font-semibold [&_strong]:text-[var(--text-primary)] [&_ul]:space-y-2 [&_ul]:pl-0">
                   {content}
                 </div>
               </section>
             ))}
 
             <div className="rounded-2xl border border-brand-blue/20 bg-brand-blue/5 p-5 sm:p-6">
-              <p className="text-sm leading-6 text-slate-700">
+              <p className="text-sm leading-6 text-[var(--text-primary)]">
                 To ask a privacy question or make a request about your information, use our <Link to="/contactus" className="font-semibold text-brand-blue underline decoration-brand-orange underline-offset-4 hover:text-brand-blue-dark">Contact Us page</Link>.
               </p>
             </div>
