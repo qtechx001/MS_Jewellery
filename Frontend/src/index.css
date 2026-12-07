@@ -40,13 +40,13 @@
   }
 
   .top-brand-header {
-    border-color: color-mix(in srgb, var(--brand-blue) 30%, transparent);
-    background: #ffffff;
-    color: var(--brand-black);
+    border-color: color-mix(in srgb, var(--brand-orange) 40%, transparent);
+    background: var(--brand-blue-dark);
+    color: var(--surface-card);
   }
 
-  .top-brand-header__blue {
-    color: var(--brand-blue);
+  .top-brand-header__light {
+    color: var(--surface-card);
   }
 
   .top-brand-header__orange {
@@ -54,7 +54,7 @@
   }
 
   .top-brand-header__divider {
-    background: color-mix(in srgb, var(--brand-blue) 30%, transparent);
+    background: color-mix(in srgb, var(--surface-card) 30%, transparent);
   }
 
   .top-brand-header__rule {
@@ -169,6 +169,7 @@
   --brand-blue: #0571ba;
   --brand-orange: #f28900;
   --brand-black: #000000;
+  --brand-blue-dark: color-mix(in srgb, var(--brand-blue) 65%, var(--brand-black));
   --surface-canvas: #f8f8f4;
   --surface-card: #ffffff;
   --surface-border: #e6e9e3;
@@ -178,8 +179,10 @@
 
 @theme inline {
   --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-dark: var(--brand-blue-dark);
   --color-brand-orange: var(--brand-orange);
   --color-brand-black: var(--brand-black);
+  --color-surface-card: var(--surface-card);
 }
 
 html {
