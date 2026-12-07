@@ -39,6 +39,28 @@
     isolation: isolate;
   }
 
+  .top-brand-header {
+    border-color: rgb(5 113 186 / 30%);
+    background: #ffffff;
+    color: var(--brand-black);
+  }
+
+  .top-brand-header__blue {
+    color: var(--brand-blue);
+  }
+
+  .top-brand-header__orange {
+    color: var(--brand-orange);
+  }
+
+  .top-brand-header__divider {
+    background: rgb(5 113 186 / 30%);
+  }
+
+  .top-brand-header__rule {
+    background: linear-gradient(90deg, transparent, var(--brand-blue) 40%, var(--brand-orange) 60%, transparent);
+  }
+
   .site-navbar {
     border-bottom-width: 1px;
     border-color: rgb(201 154 59 / 55%);
@@ -144,6 +166,9 @@
   --brand-forest: #064638;
   --brand-emerald: #087768;
   --brand-gold: #c99a3b;
+  --brand-blue: #0571ba;
+  --brand-orange: #f28900;
+  --brand-black: #000000;
   --surface-canvas: #f8f8f4;
   --surface-card: #ffffff;
   --surface-border: #e6e9e3;
