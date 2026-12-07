@@ -606,7 +606,7 @@ const Navbar = () => {
                     closeMenus();
                     setAddEnquiryOpen(true);
                   }}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-blue px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-orange hover:text-brand-black"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-brand-orange/70 bg-brand-blue-dark px-4 text-sm font-semibold text-brand-orange-light shadow-sm transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
                 >
                   <MessageCircle size={16} />
                   Add Enquiry
@@ -656,7 +656,7 @@ const Navbar = () => {
                 </button>
 
                 {accountOpen && (
-                  <div className="absolute right-0 top-full z-50 mt-3 w-52 rounded-xl border border-[#e6d5b2] bg-[#fffdf7] p-2 text-[#173f33] shadow-xl">
+                  <div className="absolute right-0 top-full z-50 mt-3 w-52 rounded-xl border border-brand-blue/20 bg-surface-canvas p-2 text-brand-blue-dark shadow-xl">
                     {user ? (
                       <>
                         <button
@@ -665,7 +665,7 @@ const Navbar = () => {
                             setAccountOpen(false);
                             navigate("/profile");
                           }}
-                          className="w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-[#f8f0df]"
+                          className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-brand-blue-dark hover:bg-brand-blue/20"
                         >
                           My Profile
                         </button>
@@ -677,7 +677,7 @@ const Navbar = () => {
                               setAccountOpen(false);
                               navigate("/admin");
                             }}
-                            className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#174a38] hover:bg-[#f8f0df]"
+                            className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-brand-blue-dark hover:bg-brand-blue/20"
                           >
                             Admin Panel
                           </button>
@@ -685,7 +685,7 @@ const Navbar = () => {
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-brand-blue/20"
                         >
                           <LogOut size={16} />
                           Logout
@@ -784,7 +784,7 @@ const Navbar = () => {
                   closeMenus();
                   setAddEnquiryOpen(true);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-orange hover:text-brand-black"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-brand-orange/70 bg-brand-blue-dark px-4 py-2.5 text-sm font-semibold text-brand-orange-light shadow-sm transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
               >
                 <MessageCircle size={17} />
                 Add Enquiry
