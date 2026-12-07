@@ -166,7 +166,7 @@ export default function AllLoans() {
       trend: "All gold loans",
       sub: "Loan portfolio",
       icon: <FiLayers />,
-      iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+      iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
       trendColor: "#86EFAC",
       pulse: true,
@@ -202,7 +202,7 @@ export default function AllLoans() {
       trend: loading ? "—" : `${formatCurrency(incompletePaymentTotal)} total due`,
       sub: "Total incomplete payment due",
       icon: <FiCreditCard />,
-      iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+      iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
       trendColor: "#FCD34D",
       pulse: false,
@@ -301,7 +301,7 @@ export default function AllLoans() {
   return (
     <main className="space-y-6 p-2 sm:p-2">
 
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
@@ -331,7 +331,7 @@ export default function AllLoans() {
             <button type="button" onClick={() => setStickerPrintOpen(true)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20 focus:outline-none focus:ring-4 focus:ring-white/20">
               <FiPrinter size={16} /> Loan Sticker Print
             </button>
-            <Link to="/admin/loans/createloan" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white bg-white px-4 py-2.5 text-sm font-bold text-[#064A41] transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30">
+            <Link to="/admin/loans/createloan" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white bg-white px-4 py-2.5 text-sm font-bold text-[#0A416E] transition hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30">
               <FiPlus size={16} /> Create Loan
             </Link>
           </div>
@@ -366,7 +366,7 @@ export default function AllLoans() {
           <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <span className="sr-only">Search loans</span>
           <input type="search" placeholder="Search loans by number, customer..." value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setCurrentPage(1); }}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-3 pl-10 pr-4 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10" />
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-3 pl-10 pr-4 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#1687C8] focus:bg-white focus:ring-4 focus:ring-emerald-700/10" />
         </label>
 
         
@@ -376,14 +376,14 @@ export default function AllLoans() {
           controlClassName="w-full min-w-0 sm:w-auto"
         />
           <select aria-label="Filter loans by status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}
-            className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10 sm:w-[190px] sm:min-w-[142px] sm:shrink-0 sm:px-4">
+            className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10 sm:w-[190px] sm:min-w-[142px] sm:shrink-0 sm:px-4">
             <option value="All">All Statuses</option>
             {["Active", "Incomplete Loan", "Suspended", "Awaiting Gold Release", "Inactive", "Completed", "Pending"].map((status) => <option key={status} value={status}>{status}</option>)}
           </select>
         <div className="col-span-2 flex justify-end sm:ml-auto sm:col-span-1">
           <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
-            <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#064A41] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
-            <button type="button" onClick={() => setViewMode("grid")} aria-label="Card view" aria-pressed={viewMode === "grid"} className={`rounded-lg p-2.5 transition-all ${viewMode === "grid" ? "bg-[#064A41] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>
+            <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
+            <button type="button" onClick={() => setViewMode("grid")} aria-label="Card view" aria-pressed={viewMode === "grid"} className={`rounded-lg p-2.5 transition-all ${viewMode === "grid" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>
           </div>
         </div>
 
@@ -396,7 +396,7 @@ export default function AllLoans() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px] border-separate border-spacing-0 text-left">
-              <thead><tr className="bg-[#064A41] text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-50/90">
+              <thead><tr className="bg-[#0A416E] text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-50/90">
                 {["S No", "Loan Number", "Customer", "Invest Shop", "Principal", "Interest Due", "Maturity", "Status", "Actions"].map((title) => <th key={title} scope="col" className="whitespace-nowrap first:rounded-tl-xl last:rounded-tr-xl px-4 py-4">{title}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-slate-100/80">
@@ -405,8 +405,8 @@ export default function AllLoans() {
                     : paginatedLoans.map((loan, index) => (
                       <tr key={loan.id} className="text-sm transition-colors hover:bg-emerald-50/55">
                         <td className="whitespace-nowrap text-xs font-medium tabular-nums text-slate-400 px-4 py-4">{(activePage - 1) * pageSize + index + 1}</td>
-                        <td className="whitespace-nowrap font-bold text-[#064A41] px-4 py-4">{loan.loan_number}</td>
-                        <td className="px-4 py-4"><div className="flex min-w-[145px] items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-bold uppercase text-[#087263] ring-1 ring-inset ring-emerald-800/5">{String(loan.customer_name || "?").trim().charAt(0)}</span><span className="min-w-0"><span className="block truncate font-semibold text-slate-800">{loan.customer_name || "—"}</span><span className="mt-0.5 block text-xs text-slate-400">{loan.customer_code || "—"}</span></span></div></td>
+                        <td className="whitespace-nowrap font-bold text-[#0A416E] px-4 py-4">{loan.loan_number}</td>
+                        <td className="px-4 py-4"><div className="flex min-w-[145px] items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-bold uppercase text-[#075B93] ring-1 ring-inset ring-emerald-800/5">{String(loan.customer_name || "?").trim().charAt(0)}</span><span className="min-w-0"><span className="block truncate font-semibold text-slate-800">{loan.customer_name || "—"}</span><span className="mt-0.5 block text-xs text-slate-400">{loan.customer_code || "—"}</span></span></div></td>
                         <td className="max-w-[180px] truncate px-4 py-4 text-slate-600" title={loan.invest_shop || ""}>{loan.invest_shop || "—"}</td>
                         <td className="whitespace-nowrap font-bold tabular-nums text-slate-800 px-4 py-4">{formatCurrency(loan.outstanding_principal ?? loan.principal_amount)}</td>
                         <td className="whitespace-nowrap px-4 py-4"><span className="font-semibold text-slate-700">{formatCurrency(loan.interest_due)}</span><span className="mt-1 block text-xs text-slate-500">{rateText(loan.interest_rate)}%</span></td>
@@ -419,9 +419,9 @@ export default function AllLoans() {
                         <td className="whitespace-nowrap px-4 py-4">
                           <div className="flex items-center gap-1">
                             {loan.loan_status === "Active" && Number(loan.outstanding_principal ?? loan.principal_amount) > 0 && loan.release_status !== "Released" && (
-                              <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay loan ${loan.loan_number}`} title="Pay loan" className="rounded-lg bg-[#064A41] px-2.5 py-2 text-xs font-bold text-white transition hover:bg-[#087263] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-50">Pay</button>
+                              <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay loan ${loan.loan_number}`} title="Pay loan" className="rounded-lg bg-[#0A416E] px-2.5 py-2 text-xs font-bold text-white transition hover:bg-[#075B93] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-50">Pay</button>
                             )}
-                            <Link to={`/admin/loans/details/${loan.id}`} aria-label={`View loan ${loan.loan_number}`} title="View loan" className="rounded-lg p-2 text-slate-400 transition hover:bg-teal-50 hover:text-[#008577] focus:outline-none focus:ring-2 focus:ring-teal-600/30"><FiEye size={16} /></Link>
+                            <Link to={`/admin/loans/details/${loan.id}`} aria-label={`View loan ${loan.loan_number}`} title="View loan" className="rounded-lg p-2 text-slate-400 transition hover:bg-teal-50 hover:text-[#1687C8] focus:outline-none focus:ring-2 focus:ring-teal-600/30"><FiEye size={16} /></Link>
                             {Number(loan.outstanding_principal ?? loan.principal_amount) > 0 && loan.loan_status !== "Completed" && !["Released", "Released with Balance"].includes(loan.release_status) && <Link to={`/admin/loans/edit/${loan.id}`} aria-label={`Edit loan ${loan.loan_number}`} title="Edit loan" className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600/30"><FiEdit2 size={16} /></Link>}
                             {loan.release_status === "Pending Release" && Number(loan.outstanding_principal ?? loan.principal_amount) === 0 && <Link to={`/admin/loans/completeloan/${loan.id}`} aria-label={`Complete loan ${loan.loan_number}`} title="Complete Loan" className="rounded-lg p-2 text-amber-600 transition hover:bg-amber-50 hover:text-amber-800"><FiCheckCircle size={16} /></Link>}
                             <button type="button" disabled={refreshing} onClick={() => printLoanAgreement(loan.id)} aria-label={`Print or download loan ${loan.loan_number}`} title="Print / Download PDF" className="rounded-lg p-2 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-50"><FiPrinter size={16} /></button>
@@ -441,23 +441,23 @@ export default function AllLoans() {
               {paginatedLoans.map((loan) => (
                 <article key={loan.id} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/[0.06]">
                   <div className="flex items-start justify-between gap-3">
-                    <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Loan Number</p><h2 className="mt-1 font-extrabold text-[#064A41]">{loan.loan_number}</h2></div>
+                    <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Loan Number</p><h2 className="mt-1 font-extrabold text-[#0A416E]">{loan.loan_number}</h2></div>
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold ${getStatusStyle(displayStatus(loan))}`}><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />{displayStatus(loan)}</span>
                   </div>
                   <div className="mt-4 border-t border-slate-100 pt-4">
-                    <div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-bold uppercase text-[#087263]">{String(loan.customer_name || "?").trim().charAt(0)}</span><div className="min-w-0"><p className="truncate font-semibold text-slate-800">{loan.customer_name || "—"}</p><p className="mt-0.5 text-xs text-slate-400">{loan.customer_code || "—"}</p></div></div>
+                    <div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-bold uppercase text-[#075B93]">{String(loan.customer_name || "?").trim().charAt(0)}</span><div className="min-w-0"><p className="truncate font-semibold text-slate-800">{loan.customer_name || "—"}</p><p className="mt-0.5 text-xs text-slate-400">{loan.customer_code || "—"}</p></div></div>
                     <p className="mt-2 text-xs text-slate-500">{loan.customer_mobile || "Mobile number unavailable"}</p>
                     <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                      <div><dt className="text-xs font-medium text-slate-400">Principal</dt><dd className="mt-1 font-bold text-[#064A41]">{formatCurrency(loan.outstanding_principal ?? loan.principal_amount)}</dd></div>
+                      <div><dt className="text-xs font-medium text-slate-400">Principal</dt><dd className="mt-1 font-bold text-[#0A416E]">{formatCurrency(loan.outstanding_principal ?? loan.principal_amount)}</dd></div>
                       <div><dt className="text-xs text-slate-500">Maturity</dt><dd className={`mt-1 font-semibold ${isOverdueActiveLoan(loan, todayUtc) ? "text-rose-700" : "text-slate-700"}`}>{dateText(loan.maturity_date)}{isOverdueActiveLoan(loan, todayUtc) && <span className="ml-2 text-[10px] font-bold uppercase text-rose-700">Overdue</span>}{isLoanReviewDue(loan, todayUtc) && <span className="ml-2 text-[10px] font-bold uppercase text-amber-800">Review</span>}</dd></div>
                       <div><dt className="text-xs font-medium text-slate-400">Interest Due</dt><dd className="mt-1 font-semibold text-slate-700">{formatCurrency(loan.interest_due)}</dd><dd className="text-xs text-slate-500">{rateText(loan.interest_rate)}%</dd></div>
                       <div><dt className="text-xs font-medium text-slate-400">Interest Amount</dt><dd className="mt-1 font-semibold text-slate-700">{loan.fixed_interest_amount == null ? "—" : formatCurrency(loan.fixed_interest_amount)}</dd></div>
                     </dl>
                     <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                      <Link to={`/admin/loans/details/${loan.id}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#008577] hover:underline"><FiEye /> View details</Link>
+                      <Link to={`/admin/loans/details/${loan.id}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1687C8] hover:underline"><FiEye /> View details</Link>
                       <div className="flex items-center gap-1">
                         {loan.loan_status === "Active" && Number(loan.outstanding_principal ?? loan.principal_amount) > 0 && loan.release_status !== "Released" && (
-                          <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay loan ${loan.loan_number}`} title="Pay loan" className="rounded-lg bg-[#064A41] px-2.5 py-2 text-xs font-bold text-white transition hover:bg-[#087263] disabled:cursor-not-allowed disabled:opacity-50">Pay</button>
+                          <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay loan ${loan.loan_number}`} title="Pay loan" className="rounded-lg bg-[#0A416E] px-2.5 py-2 text-xs font-bold text-white transition hover:bg-[#075B93] disabled:cursor-not-allowed disabled:opacity-50">Pay</button>
                         )}
                         <button type="button" disabled={refreshing} onClick={() => printLoanAgreement(loan.id)} aria-label={`Print or download loan ${loan.loan_number}`} title="Print / Download PDF" className="rounded-lg p-2 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"><FiPrinter size={16} /></button>
                         {loan.release_status === "Pending Release" && Number(loan.outstanding_principal ?? loan.principal_amount) === 0 && <Link to={`/admin/loans/completeloan/${loan.id}`} aria-label={`Complete loan ${loan.loan_number}`} title="Complete Loan" className="rounded-lg p-2 text-amber-600 transition hover:bg-amber-50 hover:text-amber-800"><FiCheckCircle size={16} /></Link>}
@@ -501,7 +501,7 @@ export default function AllLoans() {
         if (event.target === event.currentTarget) setReleaseSelectorOpen(false);
       }}>
         <section role="dialog" aria-modal="true" aria-labelledby="select-gold-release-title" className="my-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-          <div className="flex items-center justify-between bg-gradient-to-r from-[#064A41] to-[#087568] px-5 py-4 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#0A416E] to-[#087568] px-5 py-4 text-white">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-200">All Loans</p>
               <h2 id="select-gold-release-title" className="mt-1 text-lg font-black">Select a loan for gold release</h2>
@@ -522,7 +522,7 @@ export default function AllLoans() {
             ) : (
               <>
                 <label className="block text-sm font-semibold text-slate-700">Customer with completed loans
-                  <select value={selectedReleaseCustomerId} onChange={(event) => setSelectedReleaseCustomerId(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#008577]">
+                  <select value={selectedReleaseCustomerId} onChange={(event) => setSelectedReleaseCustomerId(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
                     <option value="">Select a customer</option>
                     {releaseEligibleCustomers.map((customer) => <option key={customer.id} value={String(customer.id)}>
                       {customer.full_name} · {customer.customer_code || `ID ${customer.id}`}{customer.mobile ? ` · ${customer.mobile}` : ""}
@@ -537,13 +537,13 @@ export default function AllLoans() {
                   ) : selectedReleaseLoans.map((loan) => (
                     <div key={loan.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#064A41]">{loan.loan_number}</p>
+                        <p className="truncate text-sm font-bold text-[#0A416E]">{loan.loan_number}</p>
                         <p className="mt-1 text-xs text-slate-500">Outstanding: <strong className="text-slate-700">{formatCurrency(loan.outstanding_principal ?? loan.principal_amount)}</strong></p>
                       </div>
                       <button type="button" onClick={() => {
                         setReleaseSelectorOpen(false);
                         setReleaseLoan(loan);
-                      }} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#064A41] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#087263]">
+                      }} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0A416E] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#075B93]">
                         <FiCheckCircle size={14} /> Open release
                       </button>
                     </div>
@@ -576,7 +576,7 @@ export default function AllLoans() {
         if (event.target === event.currentTarget) setPaySelectorOpen(false);
       }}>
         <section role="dialog" aria-modal="true" aria-labelledby="select-loan-payment-title" className="my-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-          <div className="flex items-center justify-between bg-gradient-to-r from-[#064A41] to-[#087568] px-5 py-4 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#0A416E] to-[#087568] px-5 py-4 text-white">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-200">All Loans</p>
               <h2 id="select-loan-payment-title" className="mt-1 text-lg font-black">Select a customer to {paySelectorMode === "renew" ? "renew" : "pay"}</h2>
@@ -593,7 +593,7 @@ export default function AllLoans() {
                 <label className="block text-sm font-semibold text-slate-700">Customer
                   <select value={selectedPayCustomerId} onChange={(event) => {
                     setSelectedPayCustomerId(event.target.value);
-                  }} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#008577]">
+                  }} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
                     <option value="">Select a customer</option>
                     {loanCustomers.map((customer) => <option key={customer.id} value={String(customer.id)}>
                       {customer.full_name} · {customer.customer_code || `ID ${customer.id}`}{customer.mobile ? ` · ${customer.mobile}` : ""}
@@ -609,13 +609,13 @@ export default function AllLoans() {
                   ) : selectedCustomerLoans.map((loan) => (
                     <div key={loan.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#064A41]">{loan.loan_number}</p>
+                        <p className="truncate text-sm font-bold text-[#0A416E]">{loan.loan_number}</p>
                         <p className="mt-1 text-xs text-slate-500">Outstanding: <strong className="text-slate-700">{formatCurrency(loan.outstanding_principal ?? loan.principal_amount)}</strong> · Maturity: {dateText(loan.maturity_date)}</p>
                       </div>
                       <button type="button" disabled={refreshing} onClick={() => {
                         setPaySelectorOpen(false);
                         setPaymentLoan(loan);
-                      }} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#064A41] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#087263] disabled:cursor-not-allowed disabled:opacity-50">
+                      }} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0A416E] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#075B93] disabled:cursor-not-allowed disabled:opacity-50">
                         {paySelectorMode === "renew" ? <><FiRefreshCw size={14} /> Renew</> : <><FiCreditCard size={14} /> Pay</>}
                       </button>
                     </div>

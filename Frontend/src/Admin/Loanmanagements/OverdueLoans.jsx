@@ -142,7 +142,7 @@ export default function OverdueLoans() {
               trend: "Principal balance",
               sub: "Across overdue loans",
               icon: <FiClock />,
-              iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+              iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
               cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
               trendColor: "#86EFAC",
               pulse: true,
@@ -157,7 +157,7 @@ export default function OverdueLoans() {
               trend: "Authorized manual review only",
               sub: "15-month milestone",
               icon: <FiAlertCircle />,
-              iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+              iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
               cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
               trendColor: reviewRequiredCount > 0 ? "#FCD34D" : "#7DD3FC",
               pulse: false,
@@ -173,7 +173,7 @@ export default function OverdueLoans() {
         <label className="relative block min-w-0 flex-1">
           <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <span className="sr-only">Search overdue loans and customers</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Search loan, customer, mobile, address, guarantor..." className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10" />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Search loan, customer, mobile, address, guarantor..." className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10" />
         </label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <DateRangeFilter onApply={setDateRange} />
@@ -181,15 +181,15 @@ export default function OverdueLoans() {
             aria-label="Filter overdue loans by status"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="min-w-[150px] rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10"
+            className="min-w-[150px] rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10"
           >
             <option value="All">Select Status</option>
             <option value="Active">Active</option>
             <option value="Suspended">Suspended</option>
           </select>
           <div className="flex self-start rounded-xl border border-slate-200 bg-slate-100/80 p-1 sm:self-auto">
-            <button type="button" onClick={() => setViewMode("table")} aria-label="Table view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#064A41] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
-            <button type="button" onClick={() => setViewMode("card")} aria-label="Card view" aria-pressed={viewMode === "card"} className={`rounded-lg p-2.5 transition-all ${viewMode === "card" ? "bg-[#064A41] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>
+            <button type="button" onClick={() => setViewMode("table")} aria-label="Table view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
+            <button type="button" onClick={() => setViewMode("card")} aria-label="Card view" aria-pressed={viewMode === "card"} className={`rounded-lg p-2.5 transition-all ${viewMode === "card" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>
           </div>
         </div>
       </section>
@@ -208,7 +208,7 @@ export default function OverdueLoans() {
               <col className="[width:15%]" />
             </colgroup>
             <thead>
-              <tr className="bg-[#064A41] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">
+              <tr className="bg-[#0A416E] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">
                 {["S No", "Loan / Pledge", "Customer", "Loan Amount", "Outstanding", "Maturity", "Overdue", "Actions"].map((heading) => (
                   <th key={heading} scope="col" className="whitespace-nowrap px-4 py-4">{heading}</th>
                 ))}
@@ -222,7 +222,7 @@ export default function OverdueLoans() {
                   : filteredLoans.map((loan, index) => (
                     <tr key={loan.id} className="text-sm transition-colors hover:bg-rose-50/30">
                       <td className="align-top text-slate-500 px-4 py-4">{index + 1}</td>
-                      <td className="break-words align-top leading-snug px-4 py-4"><span className="block font-bold text-[#064A41]">{loan.loan_number}</span>{isLoanReviewDue(loan, today) && <span className="mt-1 inline-flex rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-800">15-month review</span>}</td>
+                      <td className="break-words align-top leading-snug px-4 py-4"><span className="block font-bold text-[#0A416E]">{loan.loan_number}</span>{isLoanReviewDue(loan, today) && <span className="mt-1 inline-flex rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-800">15-month review</span>}</td>
                       <td className="break-words align-top leading-snug px-4 py-4"><span className="block font-semibold text-slate-800">{loan.customer_name || "—"}</span><span className="mt-1 block text-[11px] text-slate-500">{loan.customer_mobile || "Mobile number unavailable"}</span></td>
                       <td className="whitespace-nowrap align-top font-medium text-slate-700 px-4 py-4"><span className="block">{money(loan.principal_amount)}</span><span className="mt-1 block text-[11px] text-slate-500">{Number(loan.interest_rate || 0).toFixed(2)}% interest</span></td>
                       <td className="whitespace-nowrap align-top font-bold text-rose-700 px-4 py-4">{money(loan.outstanding_principal ?? loan.principal_amount)}</td>
@@ -230,7 +230,7 @@ export default function OverdueLoans() {
                       <td className="align-top px-4 py-4"><span className="inline-flex whitespace-nowrap rounded-full bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700">{loan.overdue_days} {loan.overdue_days === 1 ? "day" : "days"}</span></td>
                       <td className="align-top px-4 py-4">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay or renew loan ${loan.loan_number}`} className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#064A41] px-2 py-1.5 text-[11px] font-bold text-white hover:bg-[#087263] disabled:cursor-not-allowed disabled:opacity-50"><FiCreditCard size={12} /> Pay</button>
+                          <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay or renew loan ${loan.loan_number}`} className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#0A416E] px-2 py-1.5 text-[11px] font-bold text-white hover:bg-[#075B93] disabled:cursor-not-allowed disabled:opacity-50"><FiCreditCard size={12} /> Pay</button>
                           <Link to={`/admin/loans/details/${loan.id}`} aria-label={`View loan ${loan.loan_number}`} className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100"><FiEye size={12} /> View</Link>
                         </div>
                       </td>
@@ -249,7 +249,7 @@ export default function OverdueLoans() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Loan / Pledge</p>
-                    <h2 className="mt-1 break-words font-bold text-[#064A41]">{loan.loan_number}</h2>
+                    <h2 className="mt-1 break-words font-bold text-[#0A416E]">{loan.loan_number}</h2>
                   </div>
                   <span className="inline-flex shrink-0 rounded-full bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700">{loan.overdue_days} {loan.overdue_days === 1 ? "day" : "days"} overdue</span>
                 </div>
@@ -269,7 +269,7 @@ export default function OverdueLoans() {
                   <Detail label="Maturity" value={<>{dateText(loan.maturity_date)}<span className="mt-1 block text-[10px] text-slate-500">Grace: {Number(loan.grace_period_days) || 0} days</span></>} />
                 </dl>
                 <div className="mt-4 flex justify-end gap-2 border-t border-slate-100 pt-4">
-                  <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay or renew loan ${loan.loan_number}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#064A41] px-3 py-2 text-xs font-bold text-white hover:bg-[#087263] disabled:cursor-not-allowed disabled:opacity-50"><FiCreditCard /> Pay</button>
+                  <button type="button" disabled={refreshing} onClick={() => setPaymentLoan(loan)} aria-label={`Pay or renew loan ${loan.loan_number}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A416E] px-3 py-2 text-xs font-bold text-white hover:bg-[#075B93] disabled:cursor-not-allowed disabled:opacity-50"><FiCreditCard /> Pay</button>
                   <Link to={`/admin/loans/details/${loan.id}`} aria-label={`View loan ${loan.loan_number}`} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"><FiEye /> View Loan</Link>
                 </div>
               </article>

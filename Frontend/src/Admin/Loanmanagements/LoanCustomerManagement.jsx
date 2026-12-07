@@ -105,7 +105,7 @@ const documentSlotKey = (type, side) => `${type}:${side}`;
 const normalizeMobile = (value) => String(value || "").replace(/[\s()-]/g, "");
 const normalizeEmail = (value) => String(value || "").trim().toLowerCase();
 
-const inputClass = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#008577] focus:ring-2 focus:ring-emerald-100";
+const inputClass = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100";
 const labelClass = "block text-xs font-semibold text-slate-600";
 
 function CustomerField({ label, name, value, onChange, type = "text", required = false, placeholder = "" }) {
@@ -599,7 +599,7 @@ export default function LoanCustomerManagement() {
             trend: "All loan customers",
             sub: "Registered borrowers",
             icon: <FiUsers />,
-            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
             trendColor: "#86EFAC",
             pulse: true,
@@ -627,7 +627,7 @@ export default function LoanCustomerManagement() {
             trend: "Awaiting verification",
             sub: "Pending KYC approval",
             icon: <FiUser />,
-            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
             trendColor: pendingCount > 0 ? "#FCD34D" : "#86EFAC",
             pulse: false,
@@ -663,7 +663,7 @@ export default function LoanCustomerManagement() {
               aria-label="Table view"
               aria-pressed={viewMode === "table"}
               title="Table view"
-              className={`inline-flex items-center justify-center rounded-md p-2 text-xs font-semibold transition ${viewMode === "table" ? "bg-[#003B3B] text-white" : "text-slate-600 hover:bg-slate-100"}`}
+              className={`inline-flex items-center justify-center rounded-md p-2 text-xs font-semibold transition ${viewMode === "table" ? "bg-[#0A3556] text-white" : "text-slate-600 hover:bg-slate-100"}`}
             >
               <FiList size={16} />
             </button>
@@ -673,7 +673,7 @@ export default function LoanCustomerManagement() {
               aria-label="Card view"
               aria-pressed={viewMode === "card"}
               title="Card view"
-              className={`inline-flex items-center justify-center rounded-md p-2 text-xs font-semibold transition ${viewMode === "card" ? "bg-[#003B3B] text-white" : "text-slate-600 hover:bg-slate-100"}`}
+              className={`inline-flex items-center justify-center rounded-md p-2 text-xs font-semibold transition ${viewMode === "card" ? "bg-[#0A3556] text-white" : "text-slate-600 hover:bg-slate-100"}`}
             >
               <FiGrid size={16} />
             </button>
@@ -681,7 +681,7 @@ export default function LoanCustomerManagement() {
              <button
           type="button"
           onClick={openAddCustomer}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#003B3B] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#008577]"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0A3556] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1687C8]"
         >
           <FiPlus /> Add New Customer
         </button>
@@ -693,7 +693,7 @@ export default function LoanCustomerManagement() {
         {viewMode === "table" ? <div className="overflow-x-auto rounded-xl">
           <table className="w-full min-w-[850px] border-separate border-spacing-0 overflow-hidden rounded-xl text-left">
             <thead>
-              <tr className="bg-[#003B3B] text-[10px] font-bold uppercase tracking-wide text-white">
+              <tr className="bg-[#0A3556] text-[10px] font-bold uppercase tracking-wide text-white">
                 <th className="px-4 py-4">S No</th>
                 <th className="px-4 py-4">Customer</th>
                 <th className="px-4 py-4">Mobile</th>
@@ -717,7 +717,7 @@ export default function LoanCustomerManagement() {
                       {customerPhotoPreviews[String(customer.id)] ? (
                         <img src={customerPhotoPreviews[String(customer.id)]} alt={`${customer.full_name} profile`} className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover" />
                       ) : (
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-[#008577]">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-[#1687C8]">
                           {customer.full_name.trim().charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -756,12 +756,12 @@ export default function LoanCustomerManagement() {
                         onClick={() => navigate("/admin/loans/createloan", { state: { customerId: customer.id } })}
                         aria-label={`Create loan for ${customer.full_name}`}
                         title="Create loan"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#008577] px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-[#006b62]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1687C8] px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-[#006b62]"
                       >
                         <FiPlus /> Create Loan
                       </button>
                       <button type="button" onClick={() => navigate(`/admin/loans/customers/${customer.id}`)} aria-label={`View ${customer.full_name}`} title="View customer" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><FiEye /></button>
-                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#008577] hover:bg-emerald-50"><FiEdit2 /></button>
+                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-emerald-50"><FiEdit2 /></button>
                       <button type="button" onClick={() => handleDelete(customer)} aria-label={`Delete ${customer.full_name}`} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><FiTrash2 /></button>
                     </div>
                   </td>
@@ -784,7 +784,7 @@ export default function LoanCustomerManagement() {
                         {customerPhotoPreviews[String(customer.id)] ? (
                           <img src={customerPhotoPreviews[String(customer.id)]} alt={`${customer.full_name} profile`} className="h-12 w-12 shrink-0 rounded-full border border-slate-200 object-cover" />
                         ) : (
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-lg font-bold text-[#008577]">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-lg font-bold text-[#1687C8]">
                             {customer.full_name.trim().charAt(0).toUpperCase()}
                           </span>
                         )}
@@ -811,12 +811,12 @@ export default function LoanCustomerManagement() {
                         type="button"
                         onClick={() => navigate("/admin/loans/createloan", { state: { customerId: customer.id } })}
                         aria-label={`Create loan for ${customer.full_name}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#008577] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#006b62]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#006b62]"
                       >
                         <FiPlus /> Create Loan
                       </button>
                       <button type="button" onClick={() => navigate(`/admin/loans/customers/${customer.id}`)} aria-label={`View ${customer.full_name}`} title="View customer" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><FiEye /></button>
-                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#008577] hover:bg-emerald-50"><FiEdit2 /></button>
+                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-emerald-50"><FiEdit2 /></button>
                       <button type="button" onClick={() => handleDelete(customer)} aria-label={`Delete ${customer.full_name}`} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><FiTrash2 /></button>
                     </div>
                   </article>
@@ -837,7 +837,7 @@ export default function LoanCustomerManagement() {
           <section className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="customer-form-title">
             <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
-                <h2 id="customer-form-title" className="text-lg font-extrabold text-[#003B3B]">{editingCustomer ? "Edit Customer" : "Add New Customer"}</h2>
+                <h2 id="customer-form-title" className="text-lg font-extrabold text-[#0A3556]">{editingCustomer ? "Edit Customer" : "Add New Customer"}</h2>
                 <p className="text-xs text-slate-500">Enter borrower details and KYC status.</p>
               </div>
               <button type="button" onClick={closeForm} aria-label="Close form" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><FiX size={20} /></button>
@@ -880,9 +880,9 @@ export default function LoanCustomerManagement() {
                     </legend>
                     <div className="mt-2 flex flex-wrap gap-3">
                       {["Male", "Female", "Other"].map((gender) => (
-                        <label key={gender} className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-[#008577]">
+                        <label key={gender} className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-[#1687C8]">
                           <input
-                            className="accent-[#008577]"
+                            className="accent-[#1687C8]"
                             type="radio"
                             name="gender"
                             value={gender}
@@ -905,7 +905,7 @@ export default function LoanCustomerManagement() {
                 </label>
                 <section className="space-y-3 rounded-xl border border-slate-200 p-4">
                   <div>
-                    <h3 className="text-sm font-bold text-[#003B3B]">Guarantor / Surety Details</h3>
+                    <h3 className="text-sm font-bold text-[#0A3556]">Guarantor / Surety Details</h3>
                     <p className="mt-1 text-xs text-slate-500">All guarantor details are optional.</p>
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -936,11 +936,11 @@ export default function LoanCustomerManagement() {
                     </div>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#008577]/30 px-3 py-2 text-sm font-semibold text-[#00695C] transition hover:bg-emerald-50">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#00695C] transition hover:bg-emerald-50">
                       <FiPlus /> {uploadingPhoto ? "Uploading..." : form.photo_url ? "Choose Replacement" : "Choose Photo"}
                       <input type="file" accept="image/png,image/jpeg" onChange={handlePhotoUpload} disabled={uploadingPhoto} className="sr-only" />
                     </label>
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#008577]/30 px-3 py-2 text-sm font-semibold text-[#00695C] transition hover:bg-emerald-50">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#00695C] transition hover:bg-emerald-50">
                       <FiCamera /> Take Photo
                       <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={handlePhotoUpload} disabled={uploadingPhoto} className="sr-only" />
                     </label>
@@ -949,7 +949,7 @@ export default function LoanCustomerManagement() {
                 </div>
                         <section className="space-y-3 rounded-xl border border-slate-200 p-4">
                   <div>
-                    <h3 className="text-sm font-bold text-[#003B3B]">KYC Documents</h3>
+                    <h3 className="text-sm font-bold text-[#0A3556]">KYC Documents</h3>
                     <p className="mt-1 text-xs text-slate-500">Select a document type, then upload both front and back as PDF, PNG, or JPG (up to 10 MB each).</p>
                   </div>
                   <>
@@ -989,17 +989,17 @@ export default function LoanCustomerManagement() {
                                   </div>
                                 )}
                                 {!staged && saved && (
-                                  <button type="button" onClick={() => handleOpenDocument(saved)} className="mt-2 block max-w-full truncate text-left text-xs font-medium text-[#008577] underline">
+                                  <button type="button" onClick={() => handleOpenDocument(saved)} className="mt-2 block max-w-full truncate text-left text-xs font-medium text-[#1687C8] underline">
                                     Saved: {saved.original_name}
                                   </button>
                                 )}
                                 {!staged && !saved && <p className="mt-2 text-xs text-slate-400">No file selected</p>}
                                 <div className="mt-3 flex flex-col gap-2">
-                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#008577] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#00695C] ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
+                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#00695C] ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
                                     <FiPlus /> {staged || saved ? "Replace File" : "Choose File"}
                                     <input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity} className="sr-only" />
                                   </label>
-                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#008577]/30 px-3 py-2 text-xs font-semibold text-[#00695C] transition hover:bg-emerald-50 ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
+                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-xs font-semibold text-[#00695C] transition hover:bg-emerald-50 ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
                                     <FiCamera /> Take Photo
                                     <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity} className="sr-only" />
                                   </label>
@@ -1040,7 +1040,7 @@ export default function LoanCustomerManagement() {
                                 <p className="truncate text-xs text-slate-500">{document.original_name} · {(document.file_size / (1024 * 1024)).toFixed(2)} MB</p>
                               </div>
                               <div className="flex shrink-0 gap-1">
-                                <button type="button" onClick={() => handleOpenDocument(document)} aria-label={`Open ${document.original_name}`} className="rounded-lg p-2 text-[#008577] hover:bg-emerald-50"><FiDownload /></button>
+                                <button type="button" onClick={() => handleOpenDocument(document)} aria-label={`Open ${document.original_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-emerald-50"><FiDownload /></button>
                                 <button type="button" onClick={() => handleDeleteDocument(document)} aria-label={`Delete ${document.original_name}`} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><FiTrash2 /></button>
                               </div>
                             </li>
@@ -1056,7 +1056,7 @@ export default function LoanCustomerManagement() {
               </div>
               <footer className="flex justify-end gap-2 border-t border-slate-100 p-4">
                 <button type="button" onClick={closeForm} disabled={saving || uploadingPhoto} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Close</button>
-                <button type="submit" disabled={saving || uploadingPhoto} className="rounded-lg bg-[#003B3B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#008577] disabled:opacity-60">
+                <button type="submit" disabled={saving || uploadingPhoto} className="rounded-lg bg-[#0A3556] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8] disabled:opacity-60">
                   {saving ? "Saving..." : editingCustomer ? "Save Changes" : "Add Customer"}
                 </button>
               </footer>

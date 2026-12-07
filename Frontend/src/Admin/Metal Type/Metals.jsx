@@ -216,7 +216,7 @@ const Metals = () => {
             trend: "All metal types",
             sub: "Catalog metals",
             icon: <FiLayers />,
-            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
             trendColor: "#86EFAC",
             pulse: true,
@@ -244,7 +244,7 @@ const Metals = () => {
             trend: "Inactive metals",
             sub: "Disabled from store",
             icon: <FiAlertCircle />,
-            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
             trendColor: "#FCD34D",
             pulse: false,
@@ -283,7 +283,7 @@ const Metals = () => {
               onClick={() => setViewMode("table")}
               aria-label="Table view"
               aria-pressed={viewMode === "table"}
-              className={`rounded-lg p-2 transition ${viewMode === "table" ? "bg-[#003B3B] text-white" : "text-gray-400 hover:text-slate-700"}`}
+              className={`rounded-lg p-2 transition ${viewMode === "table" ? "bg-[#0A3556] text-white" : "text-gray-400 hover:text-slate-700"}`}
             >
               <FiList size={18} />
             </button>
@@ -292,7 +292,7 @@ const Metals = () => {
               onClick={() => setViewMode("cards")}
               aria-label="Card view"
               aria-pressed={viewMode === "cards"}
-              className={`rounded-lg p-2 transition ${viewMode === "cards" ? "bg-[#003B3B] text-white" : "text-gray-400 hover:text-slate-700"}`}
+              className={`rounded-lg p-2 transition ${viewMode === "cards" ? "bg-[#0A3556] text-white" : "text-gray-400 hover:text-slate-700"}`}
             >
               <FiGrid size={18} />
             </button>
@@ -300,7 +300,7 @@ const Metals = () => {
           <button
             type="button"
             onClick={openAddModal}
-            className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#003B3B] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#008577] xl:col-span-1 xl:w-auto"
+            className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A3556] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1687C8] xl:col-span-1 xl:w-auto"
           >
             <FiPlus size={18} /> Add Metal
           </button>
@@ -310,7 +310,7 @@ const Metals = () => {
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left">
-            <thead className="bg-[#003B3B]">
+            <thead className="bg-[#0A3556]">
               <tr>
                 <th className="text-xs font-bold uppercase tracking-wide text-white px-4 py-4">S No</th>
                 <th className="text-xs font-bold uppercase tracking-wide text-white px-4 py-4">Metal</th>
@@ -386,7 +386,7 @@ const Metals = () => {
                   {metal.image ? (
                     <img src={getMetalImageUrl(metal.image)} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-gray-200 object-cover" />
                   ) : (
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#003B3B] text-sm font-bold text-white">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0A3556] text-sm font-bold text-white">
                       {index + 1}
                     </span>
                   )}
@@ -469,7 +469,7 @@ const Metals = () => {
                         type="button"
                         onClick={addPurity}
                         disabled={!purityInput.trim()}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#003B3B] px-3 py-2.5 text-sm font-bold text-white transition hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0A3556] px-3 py-2.5 text-sm font-bold text-white transition hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <FiPlus aria-hidden="true" /> Add
                       </button>
@@ -546,7 +546,7 @@ const Metals = () => {
               <button type="button" onClick={closeModal} disabled={saving} className="rounded-xl px-5 py-2.5 text-sm font-bold text-gray-600 transition hover:bg-gray-200 disabled:opacity-50">
                 Cancel
               </button>
-              <button type="submit" disabled={saving || !formData.name.trim()} className="rounded-xl bg-[#003B3B] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={saving || !formData.name.trim()} className="rounded-xl bg-[#0A3556] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-50">
                 {saving ? "Saving..." : editingMetal ? "Save Changes" : "Save Metal"}
               </button>
             </div>

@@ -36,7 +36,7 @@ const ReviewCard = ({ review }) => (
     <div className="flex items-center gap-3">
       <div
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-        style={{ background: "linear-gradient(135deg, #004D40, #0F766E)" }}
+        style={{ background: "linear-gradient(135deg, #0571BA, #0F766E)" }}
       >
         {initials(review.user_name)}
       </div>
@@ -91,9 +91,9 @@ const ReviewCard = ({ review }) => (
         {review.admin_reply && (
           <div
             className="rounded-xl p-3 text-xs leading-snug text-gray-600 italic"
-            style={{ background: "rgba(0,77,64,0.06)", borderLeft: "3px solid #004D40" }}
+            style={{ background: "rgba(0,77,64,0.06)", borderLeft: "3px solid #0571BA" }}
           >
-            <span className="font-bold not-italic" style={{ color: "#004D40" }}>MS Jewellery: </span>
+            <span className="font-bold not-italic" style={{ color: "#0571BA" }}>MS Jewellery: </span>
             {review.admin_reply}
           </div>
         )}
@@ -154,7 +154,7 @@ const ReviewsSection = () => {
           <div className="flex items-center justify-center py-10">
             <div
               className="h-9 w-9 animate-spin rounded-full border-[3px]"
-              style={{ borderColor: "#004D40", borderTopColor: "transparent" }}
+              style={{ borderColor: "#0571BA", borderTopColor: "transparent" }}
             />
           </div>
         ) : (

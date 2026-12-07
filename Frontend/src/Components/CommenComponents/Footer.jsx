@@ -81,29 +81,29 @@ const Footer = () => {
   ];
 
   const columnHeading =
-    "font-serif text-xl font-semibold text-[#f5d994]";
+    "font-serif text-xl font-semibold text-[#ffbf63]";
 
   const goldDivider =
-    "relative mb-6 mt-4 h-px w-full bg-gradient-to-r from-[#b88a37]/20 via-[#e5c477] to-[#b88a37]/20";
+    "relative mb-6 mt-4 h-px w-full bg-gradient-to-r from-[#bd6500]/20 via-[#f28900] to-[#bd6500]/20";
 
   const footerLink =
-    "group flex items-center gap-2.5 text-[14px] text-white/75 transition-all duration-300 hover:translate-x-1 hover:text-[#f5d994]";
+    "group flex items-center gap-2.5 text-[14px] text-white/75 transition-all duration-300 hover:translate-x-1 hover:text-[#ffbf63]";
 
   return (
-    <footer className="relative overflow-hidden bg-[#003b30] text-white">
+    <footer className="relative overflow-hidden bg-[#0a2942] text-white">
 
       {/* Luxury background decoration */}
-      <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full border border-[#d9b568]/10" />
-      <div className="pointer-events-none absolute -right-28 bottom-12 h-80 w-80 rounded-full border border-[#d9b568]/10" />
+      <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full border border-[#f28900]/10" />
+      <div className="pointer-events-none absolute -right-28 bottom-12 h-80 w-80 rounded-full border border-[#f28900]/10" />
 
       <div className="pointer-events-none absolute left-0 top-0 h-full w-24 opacity-[0.08]">
-        <div className="h-full border-r border-[#e5c477]" />
+        <div className="h-full border-r border-[#f28900]" />
       </div>
 
       <PageContainer>
 
         {/* Trust strip */}
-        <div className="grid grid-cols-1 border-b border-[#d9b568]/50 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 border-b border-[#f28900]/50 sm:grid-cols-2 lg:grid-cols-4">
 
           {[
             {
@@ -131,16 +131,16 @@ const Footer = () => {
               key={item.title}
               className={`flex items-center justify-center gap-4 px-3 py-6 ${
                 index !== 3
-                  ? "lg:border-r lg:border-[#d9b568]/40"
+                  ? "lg:border-r lg:border-[#f28900]/40"
                   : ""
               }`}
             >
-              <span className="shrink-0 text-[#e6c16e]">
+              <span className="shrink-0 text-[#f7a43a]">
                 {item.icon}
               </span>
 
               <div>
-                <h3 className="text-[11px] font-bold tracking-[0.12em] text-[#f5d994] sm:text-xs">
+                <h3 className="text-[11px] font-bold tracking-[0.12em] text-[#ffbf63] sm:text-xs">
                   {item.title}
                 </h3>
                 <p className="mt-1 text-xs text-white/65">
@@ -162,7 +162,7 @@ const Footer = () => {
               <img
                 src="/images/MS_Jewel.png"
                 alt="MS Jewellery"
-                className="h-24 w-60 object-contain object-left"
+                className="h-32 w-48 rounded-xl bg-white p-2 object-contain object-left"
               />
             </Link>
 
@@ -181,7 +181,7 @@ const Footer = () => {
                   rel="noreferrer"
                   aria-label={social.label}
                   title={social.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d9b568]/70 text-[#f5d994] transition-all duration-300 hover:-translate-y-1 hover:bg-[#e5c477] hover:text-[#003b30]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#f28900]/70 text-[#ffbf63] transition-all duration-300 hover:-translate-y-1 hover:bg-[#f28900] hover:text-[#0a2942]"
                 >
                   {social.icon}
                 </a>
@@ -194,7 +194,7 @@ const Footer = () => {
 
             <h3 className={columnHeading}>Quick Links</h3>
             <div className={goldDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#003b30] px-2 text-[#e5c477]">
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0a2942] px-2 text-[#f28900]">
                 ❖
               </span>
             </div>
@@ -205,7 +205,7 @@ const Footer = () => {
                   <Link to={link.to} className={footerLink}>
                     <ChevronRight
                       size={15}
-                      className="shrink-0 text-[#e5c477]"
+                      className="shrink-0 text-[#f28900]"
                     />
                     {link.label}
                   </Link>
@@ -219,7 +219,7 @@ const Footer = () => {
 
             <h3 className={columnHeading}>Our Collections</h3>
             <div className={goldDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#003b30] px-2 text-[#e5c477]">
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0a2942] px-2 text-[#f28900]">
                 ❖
               </span>
             </div>
@@ -230,7 +230,7 @@ const Footer = () => {
                   <Link to={collection.to} className={footerLink}>
                     <ChevronRight
                       size={15}
-                      className="shrink-0 text-[#e5c477]"
+                      className="shrink-0 text-[#f28900]"
                     />
                     {collection.label}
                   </Link>
@@ -244,7 +244,7 @@ const Footer = () => {
 
             <h3 className={columnHeading}>Contact Us</h3>
             <div className={goldDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#003b30] px-2 text-[#e5c477]">
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0a2942] px-2 text-[#f28900]">
                 ❖
               </span>
             </div>
@@ -253,9 +253,9 @@ const Footer = () => {
 
               <a
                 href="tel:+919876543210"
-                className="group flex items-start gap-3 text-sm leading-6 text-white/80 transition hover:text-[#f5d994]"
+                className="group flex items-start gap-3 text-sm leading-6 text-white/80 transition hover:text-[#ffbf63]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9b568]/60 text-[#e5c477]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f28900]/60 text-[#f28900]">
                   <Phone size={16} />
                 </span>
                 <span className="break-words pt-1">
@@ -265,9 +265,9 @@ const Footer = () => {
 
               <a
                 href="mailto:support@mystore.com"
-                className="group flex items-start gap-3 text-sm leading-6 text-white/80 transition hover:text-[#f5d994]"
+                className="group flex items-start gap-3 text-sm leading-6 text-white/80 transition hover:text-[#ffbf63]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9b568]/60 text-[#e5c477]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f28900]/60 text-[#f28900]">
                   <Mail size={16} />
                 </span>
                 <span className="break-all pt-1">
@@ -276,7 +276,7 @@ const Footer = () => {
               </a>
 
               <div className="flex items-start gap-3 text-sm leading-6 text-white/80">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9b568]/60 text-[#e5c477]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f28900]/60 text-[#f28900]">
                   <MapPin size={16} />
                 </span>
                 <span className="pt-1">
@@ -297,7 +297,7 @@ const Footer = () => {
             </h3>
 
             <div className={goldDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#003b30] px-2 text-[#e5c477]">
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#0a2942] px-2 text-[#f28900]">
                 ❖
               </span>
             </div>
@@ -309,7 +309,7 @@ const Footer = () => {
 
             <form
               onSubmit={handleSubscribe}
-              className="mt-6 flex overflow-hidden rounded-full border border-[#e5c477] bg-white/5 p-1"
+              className="mt-6 flex overflow-hidden rounded-full border border-[#f28900] bg-white/5 p-1"
             >
               <label
                 htmlFor="footer-subscription-email"
@@ -318,7 +318,7 @@ const Footer = () => {
                 Email address
               </label>
 
-              <span className="flex shrink-0 items-center pl-3 text-[#e5c477]">
+              <span className="flex shrink-0 items-center pl-3 text-[#f28900]">
                 <Mail size={19} />
               </span>
 
@@ -346,7 +346,7 @@ const Footer = () => {
             </form>
 
             {subscribed && (
-              <p role="status" className="mt-3 text-xs text-[#f5d994]">
+              <p role="status" className="mt-3 text-xs text-[#ffbf63]">
                 Thank you for subscribing!
               </p>
             )}
@@ -355,22 +355,22 @@ const Footer = () => {
             <div className="mt-7 grid grid-cols-2 gap-y-5">
 
               <div className="flex items-center gap-2 text-xs text-white/80">
-                <Gem size={18} className="text-[#e5c477]" />
+                <Gem size={18} className="text-[#f28900]" />
                 <span>Exclusive Offers</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-white/80">
-                <ShieldCheck size={18} className="text-[#e5c477]" />
+                <ShieldCheck size={18} className="text-[#f28900]" />
                 <span>New Arrivals</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-white/80">
-                <Truck size={18} className="text-[#e5c477]" />
+                <Truck size={18} className="text-[#f28900]" />
                 <span>Special Collections</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-white/80">
-                <Gem size={18} className="text-[#e5c477]" />
+                <Gem size={18} className="text-[#f28900]" />
                 <span>Member Updates</span>
               </div>
 
@@ -381,11 +381,11 @@ const Footer = () => {
 
         {/* Ornamental bottom divider */}
         <div className="relative flex items-center">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#d9b568] to-[#d9b568]" />
-          <span className="px-4 font-serif text-2xl text-[#e5c477]">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#f28900] to-[#f28900]" />
+          <span className="px-4 font-serif text-2xl text-[#f28900]">
             ❋
           </span>
-          <div className="h-px flex-1 bg-gradient-to-l from-transparent via-[#d9b568] to-[#d9b568]" />
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent via-[#f28900] to-[#f28900]" />
         </div>
 
         {/* Bottom bar */}
@@ -398,25 +398,25 @@ const Footer = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/65">
             <Link
               to="/privacy-policy"
-              className="transition hover:text-[#f5d994]"
+              className="transition hover:text-[#ffbf63]"
             >
               Privacy Policy
             </Link>
 
-            <span className="hidden h-3 w-px bg-[#d9b568]/60 sm:block" />
+            <span className="hidden h-3 w-px bg-[#f28900]/60 sm:block" />
 
             <Link
               to="/terms"
-              className="transition hover:text-[#f5d994]"
+              className="transition hover:text-[#ffbf63]"
             >
               Terms & Conditions
             </Link>
 
-            <span className="hidden h-3 w-px bg-[#d9b568]/60 sm:block" />
+            <span className="hidden h-3 w-px bg-[#f28900]/60 sm:block" />
 
             <Link
               to="/return-policy"
-              className="transition hover:text-[#f5d994]"
+              className="transition hover:text-[#ffbf63]"
             >
               Return Policy
             </Link>

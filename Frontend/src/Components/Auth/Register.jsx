@@ -57,10 +57,10 @@ function Register() {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip font-sans flex flex-col bg-[#faf9f8] relative">
+    <div className="min-h-screen w-full overflow-x-clip font-sans flex flex-col bg-[#f4f7fb] relative">
 
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-pink-100/40 rounded-full blur-[100px] pointer-events-none z-0" />
-      <div className="absolute bottom-0 right-[20%] w-[350px] h-[350px] bg-yellow-100/30 rounded-full blur-[80px] pointer-events-none z-0" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-sky-100/60 rounded-full blur-[100px] pointer-events-none z-0" />
+      <div className="absolute bottom-0 right-[20%] w-[350px] h-[350px] bg-orange-100/45 rounded-full blur-[80px] pointer-events-none z-0" />
 
       <svg width="0" height="0" className="absolute">
         <defs>
@@ -75,21 +75,21 @@ function Register() {
 
       {/* LEFT: Sticky Image */}
       <div className="hidden lg:block lg:w-5/12 flex-shrink-0 relative min-h-[calc(100vh-5rem)]">
-        <div className="absolute inset-0 w-[103%] h-full bg-gradient-to-b from-yellow-300 via-yellow-500 to-yellow-800 z-10" style={{ clipPath: "url(#sCurveReg)" }} />
+        <div className="absolute inset-0 w-[103%] h-full bg-gradient-to-b from-orange-200 via-[#f28900] to-[#bd6500] z-10" style={{ clipPath: "url(#sCurveReg)" }} />
         <div className="absolute inset-0 w-full h-full z-20" style={{ clipPath: "url(#sCurveReg)" }}>
           <img src="/images/registerbanner.png" alt="Register banner" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-primary/85 via-black/20 to-transparent" />
           <div className="absolute bottom-10 left-0 right-[15%] px-10 py-8 z-30">
-            <svg className="w-7 h-7 text-yellow-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-7 h-7 text-[#f28900] mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
             </svg>
             <h2 className="text-2xl font-serif text-white leading-snug mb-5 tracking-wide">Celebrate Every Moment<br />With Timeless Gold</h2>
             <div className="flex items-center gap-3">
-              <div className="h-px w-8 bg-yellow-500/70" />
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-yellow-400">
+              <div className="h-px w-8 bg-[#f28900]/70" />
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-[#f28900]">
                 <path d="M12 22C12 22 19 18 19 12C19 9 17 6.5 14.5 5.5C13.5 5.1 12.5 5 12 5C11.5 5 10.5 5.1 9.5 5.5C7 6.5 5 9 5 12C5 18 12 22 12 22Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <div className="h-px w-8 bg-yellow-500/70" />
+              <div className="h-px w-8 bg-[#f28900]/70" />
             </div>
           </div>
         </div>
@@ -100,16 +100,10 @@ function Register() {
         <div className="w-full max-w-[460px] rounded-3xl border border-white/70 bg-white/55 p-3 shadow-[0_20px_60px_rgba(80,57,20,0.12)] backdrop-blur-2xl sm:p-4">
 
           <div className="text-center mb-2"><div className="flex justify-center mb-1.5 relative">
-              <div className="absolute inset-0 bg-yellow-400/20 blur-xl rounded-full scale-150" />
-              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" className="text-yellow-600 relative z-10">
-                <path d="M12 22C12 22 19 18 19 12C19 9 17 6.5 14.5 5.5C13.5 5.1 12.5 5 12 5C11.5 5 10.5 5.1 9.5 5.5C7 6.5 5 9 5 12C5 18 12 22 12 22Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M12 22C12 22 15.5 17 15.5 11C15.5 7.5 13.5 4 12 2C10.5 4 8.5 7.5 8.5 11C8.5 17 12 22 12 22Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M14.5 5.5C16.5 4.5 19 4.5 21 6C21 11 17 17 12 22" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M9.5 5.5C7.5 4.5 5 4.5 3 6C3 11 7 17 12 22" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <img src="/images/MS_Jewel.png" alt="MS Jewellery" className="h-[66px] w-[100px] rounded-lg bg-white p-1.5 object-contain shadow-sm" />
             </div>
             
-            <p className="text-[11px] text-yellow-700 font-bold tracking-[0.2em] uppercase">Find a little more sparkle</p>
+            <p className="text-[11px] text-[#075b93] font-bold tracking-[0.2em] uppercase">Find a little more sparkle</p>
           </div>
 
           <div className="px-0">
@@ -224,8 +218,8 @@ function Register() {
 
           {/* Premium Quality */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-yellow-500/50 bg-white/5">
-              <svg className="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-[#F28900]/50 bg-white/5">
+              <svg className="w-5 h-5 text-[#F28900]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
               </svg>
             </div>
@@ -239,8 +233,8 @@ function Register() {
 
           {/* Free Shipping */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-yellow-500/50 bg-white/5">
-              <svg className="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-[#F28900]/50 bg-white/5">
+              <svg className="w-5 h-5 text-[#F28900]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
               </svg>
@@ -255,8 +249,8 @@ function Register() {
 
           {/* Secure Payment */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-yellow-500/50 bg-white/5">
-              <svg className="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-[#F28900]/50 bg-white/5">
+              <svg className="w-5 h-5 text-[#F28900]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
@@ -270,8 +264,8 @@ function Register() {
 
           {/* Easy Returns */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-yellow-500/50 bg-white/5">
-              <svg className="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full border border-[#F28900]/50 bg-white/5">
+              <svg className="w-5 h-5 text-[#F28900]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </div>

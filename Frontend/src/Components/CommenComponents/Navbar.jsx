@@ -306,7 +306,7 @@ const Navbar = () => {
         </div>
 
         <PageContainer>
-          <div className="relative flex min-h-[65px] items-center justify-between gap-3 py-1 lg:min-h-[74px] lg:gap-4">
+          <div className="relative flex min-h-[76px] items-center justify-between gap-3 py-1 lg:min-h-[84px] lg:gap-4">
 
             {/* Logo */}
             <Link
@@ -318,7 +318,7 @@ const Navbar = () => {
               <img
                 src="/images/MS_Jewel.png"
                 alt="MS Jewellery"
-                className="h-12 w-24 object-contain sm:h-14 sm:w-28 lg:h-[62px] lg:w-36"
+                className="h-[68px] w-[104px] object-contain sm:w-[112px] lg:h-[76px] lg:w-[118px]"
               />
             </Link>
 

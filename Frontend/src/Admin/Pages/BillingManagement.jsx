@@ -60,7 +60,7 @@ const BILL_IMPORT_HEADERS = [
   "Discount Amount",
   "Exchange Items (JSON)"
 ];
-const inputClass = "mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100";
+const inputClass = "mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100";
 const labelClass = "block text-xs font-semibold text-slate-600";
 
 function decodeArray(value) {
@@ -1890,7 +1890,7 @@ export default function BillingManagement() {
     <main className="min-h-screen space-y-5 bg-[#F4F7F6] p-2 text-slate-800 sm:p-4">
       {!showForm ? (
         <>
-          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
             <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
             <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -1990,7 +1990,7 @@ export default function BillingManagement() {
                   onClick={() => setBillView("list")}
                   aria-label="Show bills as a list"
                   aria-pressed={billView === "list"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "list" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "list" ? "bg-[#0571BA] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
                 >
                   <FiList size={19} />
                 </button>
@@ -1999,7 +1999,7 @@ export default function BillingManagement() {
                   onClick={() => setBillView("grid")}
                   aria-label="Show bills as cards"
                   aria-pressed={billView === "grid"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "grid" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "grid" ? "bg-[#0571BA] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
                 >
                   <FiGrid size={18} />
                 </button>
@@ -2035,7 +2035,7 @@ export default function BillingManagement() {
           <section className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
               <div>
-                <h2 className="text-lg font-black text-[#07564B]">Recent invoices</h2>
+                <h2 className="text-lg font-black text-[#0A3556]">Recent invoices</h2>
                 <p className="mt-1 text-sm text-slate-500">
                   {visibleBills.length} invoice{visibleBills.length === 1 ? "" : "s"} found
                 </p>
@@ -2201,7 +2201,7 @@ export default function BillingManagement() {
         </>
       ) : (
         <form ref={billingFormRef} onSubmit={saveBill} className="flex flex-col space-y-5 pb-24 lg:pb-0">
-          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
             <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
             <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -2504,7 +2504,7 @@ export default function BillingManagement() {
                         <button
                           type="button"
                           onClick={addManualProduct}
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#008577]"
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
                         >
                           <FiPlus aria-hidden="true" /> Add Manual Product
                         </button>
@@ -2526,7 +2526,7 @@ export default function BillingManagement() {
             ) : (
               <div className="w-full overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full min-w-[1200px] border-collapse text-left">
-                  <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs uppercase tracking-wide text-white">
+                  <thead className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] text-xs uppercase tracking-wide text-white">
                     <tr>
                       <th className="font-semibold px-4 py-4">Product</th>
                       <th className="text-right font-semibold px-4 py-4">Qty</th>
@@ -2601,8 +2601,8 @@ export default function BillingManagement() {
               <div className="space-y-4 rounded-lg bg-slate-50 p-4">
                 <div className="flex flex-wrap gap-3">
                   {[["FULL_PAYMENT", "Full Payment"], ["EXCHANGE_GOLD", "Exchange Gold"]].map(([value, label]) => (
-                    <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#008577] bg-emerald-50 text-[#00695C]" : "border-slate-200 bg-white text-slate-600"}`}>
-                      <input type="radio" name="take_order_payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#008577]" />
+                    <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#00695C]" : "border-slate-200 bg-white text-slate-600"}`}>
+                      <input type="radio" name="take_order_payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#1687C8]" />
                       {label}
                     </label>
                   ))}
@@ -2624,8 +2624,8 @@ export default function BillingManagement() {
                 <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
                   <div className="flex flex-wrap gap-3">
                     {[["FULL_PAYMENT", "Full Payment"], ["EXCHANGE_GOLD", "Exchange Gold"]].map(([value, label]) => (
-                      <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#008577] bg-emerald-50 text-[#00695C]" : "border-slate-200 text-slate-600"}`}>
-                        <input type="radio" name="payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#008577]" />{label}
+                      <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#00695C]" : "border-slate-200 text-slate-600"}`}>
+                        <input type="radio" name="payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#1687C8]" />{label}
                       </label>
                     ))}
                   </div>
@@ -2689,7 +2689,7 @@ export default function BillingManagement() {
               <label className="flex items-center justify-between gap-5 text-sm font-medium text-slate-600">
                 <span>Discount (₹)</span>
                 <input
-                  className="h-12 w-44 rounded-xl border border-slate-200 bg-white px-4 text-right text-base font-semibold text-slate-500 outline-none transition focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                  className="h-12 w-44 rounded-xl border border-slate-200 bg-white px-4 text-right text-base font-semibold text-slate-500 outline-none transition focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                   type="number"
                   min="0"
                   max={subtotal}
@@ -2710,7 +2710,7 @@ export default function BillingManagement() {
               <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 sm:grid-cols-2">
                 <label className="text-sm font-medium text-slate-600">
                   <span>GST percentage</span>
-                  <span className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#008577] focus-within:ring-2 focus-within:ring-emerald-100">
+                  <span className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#1687C8] focus-within:ring-2 focus-within:ring-emerald-100">
                     <input
                       className="min-w-0 flex-1 bg-transparent text-right text-base font-semibold text-slate-800 outline-none"
                       type="number"
@@ -2784,7 +2784,7 @@ export default function BillingManagement() {
                       <label className="flex items-center justify-between gap-5 text-sm font-medium text-slate-600">
                         <span>Cash collected now</span>
                         <input
-                          className="h-12 w-44 rounded-xl border border-slate-200 bg-white px-4 text-right text-base font-semibold text-slate-800 outline-none transition focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                          className="h-12 w-44 rounded-xl border border-slate-200 bg-white px-4 text-right text-base font-semibold text-slate-800 outline-none transition focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                           type="number"
                           min="0"
                           max={total}
@@ -2810,7 +2810,7 @@ export default function BillingManagement() {
             </div>
           </section>
           <footer className="hidden justify-end lg:flex">
-            <button type="submit" disabled={saving || !validGst || !validDiscount || !validCashCollected || (paymentType === "EXCHANGE_GOLD" && ((takeOrderBilling && exchangeCredit > subtotal) || !exchanges.length || exchangeExceedsTakeOrderBalance))} className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-3 text-sm font-bold text-white hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-60"><FiSave />{saving ? (editingBillId ? "Updating Bill..." : "Saving Bill...") : (editingBillId ? "Update Bill" : "Save Bill")}</button>
+            <button type="submit" disabled={saving || !validGst || !validDiscount || !validCashCollected || (paymentType === "EXCHANGE_GOLD" && ((takeOrderBilling && exchangeCredit > subtotal) || !exchanges.length || exchangeExceedsTakeOrderBalance))} className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-3 text-sm font-bold text-white hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-60"><FiSave />{saving ? (editingBillId ? "Updating Bill..." : "Saving Bill...") : (editingBillId ? "Update Bill" : "Save Bill")}</button>
           </footer>
           <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,67,55,0.12)] backdrop-blur lg:hidden">
             <div className="mx-auto flex w-full max-w-2xl gap-2">
@@ -3010,7 +3010,7 @@ export default function BillingManagement() {
                 autoFocus
                 value={paymentForm.amount}
                 onChange={(event) => setPaymentForm((current) => ({ ...current, amount: event.target.value }))}
-                className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
               />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -3021,7 +3021,7 @@ export default function BillingManagement() {
                   required
                   value={paymentForm.payment_date}
                   onChange={(event) => setPaymentForm((current) => ({ ...current, payment_date: event.target.value }))}
-                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                 />
               </label>
               <label className="block text-sm font-semibold text-slate-700">
@@ -3030,7 +3030,7 @@ export default function BillingManagement() {
                   required
                   value={paymentForm.payment_method}
                   onChange={(event) => setPaymentForm((current) => ({ ...current, payment_method: event.target.value }))}
-                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                 >
                   {PAYMENT_METHODS.map((method) => <option key={method} value={method}>{method}</option>)}
                 </select>
@@ -3041,14 +3041,14 @@ export default function BillingManagement() {
                   maxLength={100}
                   value={paymentForm.reference_number}
                   onChange={(event) => setPaymentForm((current) => ({ ...current, reference_number: event.target.value }))}
-                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                 />
               </label>
             </div>
             <p className="text-xs text-slate-500">The payment will be posted to the default active fund account, and the bill’s due amount will update automatically.</p>
             <footer className="flex justify-end gap-2 border-t border-slate-100 pt-4">
               <button type="button" onClick={() => setCollectingBill(null)} disabled={paymentSaving} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-              <button type="submit" disabled={paymentSaving} className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-2 text-sm font-bold text-white hover:bg-[#008577] disabled:opacity-60">
+              <button type="submit" disabled={paymentSaving} className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-2 text-sm font-bold text-white hover:bg-[#1687C8] disabled:opacity-60">
                 <FiDollarSign /> {paymentSaving ? "Recording..." : "Record Payment"}
               </button>
             </footer>

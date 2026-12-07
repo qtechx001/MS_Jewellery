@@ -3,7 +3,7 @@
     display: flex;
     min-height: 100vh;
     flex-direction: column;
-    background: #fffefa;
+    background: #f9fbfd;
   }
 
   .public-site > footer {
@@ -13,8 +13,9 @@
   .admin-root {
     min-height: 100vh;
     background:
-      radial-gradient(ellipse at 86% 0%, rgb(221 237 225 / 55%), transparent 34rem),
-      #f5f7f4;
+      radial-gradient(ellipse at 88% 0%, rgb(6 114 185 / 9%), transparent 34rem),
+      radial-gradient(ellipse at 8% 100%, rgb(242 140 0 / 5%), transparent 30rem),
+      #f4f7fb;
   }
 
   .admin-main {
@@ -30,7 +31,7 @@
   }
 
   .glass-footer {
-    border-color: #e4e9e3;
+    border-color: #dce5ef;
     background: rgb(255 255 255 / 82%);
     backdrop-filter: blur(12px);
   }
@@ -63,20 +64,48 @@
 
   .site-navbar {
     border-bottom-width: 1px;
-    border-color: color-mix(in srgb, var(--brand-blue) 70%, transparent);
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--brand-black) 28%, transparent);
+    border-color: color-mix(in srgb, var(--brand-blue) 38%, transparent);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--brand-blue) 12%, transparent);
     backdrop-filter: blur(16px);
   }
 
   .admin-header {
-    border-color: #e4e9e3;
-    background: #fff;
-    box-shadow: 0 8px 28px rgb(23 47 40 / 6%);
+    border-color: #dce5ef;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 8px 28px rgb(18 53 82 / 7%);
     backdrop-filter: blur(14px);
   }
 
   .admin-header-inner {
     min-height: 4.25rem;
+  }
+
+  .admin-root input:not([type="checkbox"]):not([type="radio"]),
+  .admin-root textarea {
+    border-color: #d7e2ec;
+    border-radius: 0.75rem;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .admin-root input:not([type="checkbox"]):not([type="radio"]):focus,
+  .admin-root textarea:focus {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgb(5 113 186 / 12%);
+  }
+
+  .admin-root table thead th {
+    border-color: rgb(5 113 186 / 18%);
+    border-bottom: 2px solid var(--brand-orange);
+    background-color: #0a3556;
+    color: #ffffff;
+  }
+
+  .admin-root table tbody tr {
+    transition: background-color 140ms ease;
+  }
+
+  .admin-root table tbody tr:hover {
+    background-color: #f6f9fc;
   }
 }
 
@@ -126,20 +155,20 @@
 
 
 @theme {
-  /* Primary Brand — Emerald Green */
-  --color-primary: #004D40;
-  --color-primary-light: #008577;
-  --color-primary-dark: #002F28;
+  /* Primary brand — Yuchii blue */
+  --color-primary: #0571ba;
+  --color-primary-light: #1687c8;
+  --color-primary-dark: #084b78;
 
-  /* Secondary — Teal Green */
-  --color-secondary: #0F766E;
-  --color-secondary-light: #14B8A6;
-  --color-secondary-dark: #115E59;
+  /* Secondary — deep blue */
+  --color-secondary: #075b93;
+  --color-secondary-light: #3a9bd2;
+  --color-secondary-dark: #063e65;
 
-  /* Accent — Luxury Gold */
-  --color-accent: #D4A017;
-  --color-accent-light: #F5C45E;
-  --color-accent-dark: #A66B00;
+  /* Accent — Yuchii orange */
+  --color-accent: #f28900;
+  --color-accent-light: #ffa629;
+  --color-accent-dark: #bd6500;
 
   /* Success */
   --color-success: #16A34A;
@@ -151,9 +180,9 @@
   --color-danger: #DC2626;
 
   /* Neutral Colors */
-  --color-background: #F8FAF9;
+  --color-background: #f4f7fb;
   --color-surface: #FFFFFF;
-  --color-border: #E2E8E5;
+  --color-border: #dce5ef;
   --color-muted: #64748B;
 }
 
@@ -163,17 +192,17 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --brand-forest: #064638;
-  --brand-emerald: #087768;
-  --brand-gold: #c99a3b;
+  --brand-forest: #0a2942;
+  --brand-emerald: #075b93;
+  --brand-gold: #f28900;
   --brand-blue: #0571ba;
   --brand-orange: #f28900;
-  --brand-black: #000000;
-  --surface-canvas: #f8f8f4;
+  --brand-black: #10243a;
+  --surface-canvas: #f4f7fb;
   --surface-card: #ffffff;
-  --surface-border: #e6e9e3;
-  --text-primary: #172f28;
-  --text-muted: #64746d;
+  --surface-border: #dce5ef;
+  --text-primary: #17324a;
+  --text-muted: #647587;
 }
 
 @theme inline {

@@ -1284,7 +1284,7 @@ const TackOrders = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/admin/tackAllOrders")}
-                  className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#008577]"
+                  className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
                 >
                   View Take Orders
                 </button>

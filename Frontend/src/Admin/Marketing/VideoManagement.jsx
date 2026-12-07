@@ -190,7 +190,7 @@ const VideoManagement = () => {
                         trend: "All uploaded videos",
                         sub: "Media library",
                         icon: <FiVideo />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                        iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                         cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
                         trendColor: "#86EFAC",
                         pulse: true,
@@ -218,7 +218,7 @@ const VideoManagement = () => {
                         trend: "Currently hidden",
                         sub: "Paused showcase items",
                         icon: <FiSlash />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                        iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                         cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
                         trendColor: "#FCD34D",
                         pulse: false,
@@ -234,17 +234,17 @@ const VideoManagement = () => {
                     <input
                         type="text"
                         placeholder="Search videos by title..."
-                        className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:bg-white focus:border-[#008577] transition-all text-sm font-bold"
+                        className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:bg-white focus:border-[#1687C8] transition-all text-sm font-bold"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
-                        <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-md transition-colors ${viewMode === "table" ? "bg-white text-[#003B3B] shadow-sm" : "text-gray-500 hover:text-[#003B3B]"}`} aria-label="Table mode" title="Table mode"><FiList size={16} /></button>
-                        <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-md transition-colors ${viewMode === "card" ? "bg-white text-[#003B3B] shadow-sm" : "text-gray-500 hover:text-[#003B3B]"}`} aria-label="Card mode" title="Card mode"><FiGrid size={16} /></button>
+                        <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-md transition-colors ${viewMode === "table" ? "bg-white text-[#0A3556] shadow-sm" : "text-gray-500 hover:text-[#0A3556]"}`} aria-label="Table mode" title="Table mode"><FiList size={16} /></button>
+                        <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-md transition-colors ${viewMode === "card" ? "bg-white text-[#0A3556] shadow-sm" : "text-gray-500 hover:text-[#0A3556]"}`} aria-label="Card mode" title="Card mode"><FiGrid size={16} /></button>
                     </div>
-                    <button onClick={() => handleOpenModal()} className="flex items-center justify-center gap-2 bg-[#003B3B] hover:bg-[#008577] text-white px-6 py-2.5 rounded-lg font-bold transition-all shadow-lg shadow-emerald-900/10 active:scale-95"><FiPlus /> Add New Video</button>
+                    <button onClick={() => handleOpenModal()} className="flex items-center justify-center gap-2 bg-[#0A3556] hover:bg-[#1687C8] text-white px-6 py-2.5 rounded-lg font-bold transition-all shadow-lg shadow-emerald-900/10 active:scale-95"><FiPlus /> Add New Video</button>
                 </div>
             </div>
 
@@ -257,7 +257,7 @@ const VideoManagement = () => {
 
             {loading && videos.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm text-slate-800">
-                    <div className="w-12 h-12 border-4 border-[#008577]/20 border-t-[#008577] rounded-full animate-spin mb-4"></div>
+                    <div className="w-12 h-12 border-4 border-[#1687C8]/20 border-t-[#1687C8] rounded-full animate-spin mb-4"></div>
                     <p className="text-gray-500 font-bold">Loading videos...</p>
                 </div>
             ) : (
@@ -265,7 +265,7 @@ const VideoManagement = () => {
                     {viewMode === "table" ? <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
-                                <tr className="bg-gradient-to-r from-[#003B3B] to-[#008577]">
+                                <tr className="bg-gradient-to-r from-[#0A3556] to-[#1687C8]">
                                     <th className="text-xs font-black text-white uppercase tracking-wider text-center px-4 py-4">S No</th>
                                     <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Preview</th>
                                     <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Title</th>
@@ -336,7 +336,7 @@ const VideoManagement = () => {
                                                         <button
                                                             disabled={refreshing}
                                                             onClick={() => handleOpenModal(video)}
-                                                            className="p-2 border border-[#003B3B] bg-[#003B3B] text-white rounded-lg hover:bg-[#008577] hover:border-[#008577] transition-all shadow-sm md:shadow-none"
+                                                            className="p-2 border border-[#0A3556] bg-[#0A3556] text-white rounded-lg hover:bg-[#1687C8] hover:border-[#1687C8] transition-all shadow-sm md:shadow-none"
                                                             title="Edit"
                                                         >
                                                             <FiEdit2 size={16} />
@@ -344,7 +344,7 @@ const VideoManagement = () => {
                                                         <button
                                                             disabled={refreshing}
                                                             onClick={() => handleDelete(video.id)}
-                                                            className="p-2 border border-[#003B3B] bg-[#003B3B] text-white rounded-lg hover:bg-[#008577] hover:border-[#008577] transition-all shadow-sm md:shadow-none"
+                                                            className="p-2 border border-[#0A3556] bg-[#0A3556] text-white rounded-lg hover:bg-[#1687C8] hover:border-[#1687C8] transition-all shadow-sm md:shadow-none"
                                                             title="Delete"
                                                         >
                                                             <FiTrash2 size={16} />
@@ -364,8 +364,8 @@ const VideoManagement = () => {
                     </div> : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 p-4">
                         {filteredVideos.length === 0 ? <div className="col-span-full text-center py-16 text-gray-400 font-bold">No videos found.</div> : filteredVideos.map((video, index) => (
                             <article key={video.id} className="border border-gray-100 rounded-xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
-                                <div className="h-40 bg-gray-100 relative">{video.thumbnail ? <img src={resolveMediaUrl(video.thumbnail)} alt={video.title} className="w-full h-full object-cover" /> : video.type === "youtube" ? <img src={`https://img.youtube.com/vi/${getYoutubeId(video.videoId)}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400"><FiVideo size={32} /></div>}<span className="absolute top-3 left-3 bg-white/90 text-[10px] px-2 py-1 rounded font-black text-[#003B3B]">S No. {index + 1}</span></div>
-                                <div className="p-4 space-y-3"><div><h3 className="font-black text-slate-800 truncate">{video.title || "Untitled Video"}</h3><p className="text-xs text-gray-400 truncate">{video.type === "youtube" ? video.videoId : "Uploaded File"}</p></div><div className="flex gap-2"><button disabled={refreshing} onClick={() => handleOpenModal(video)} className="flex-1 py-2 rounded-lg bg-[#003B3B] text-white text-xs font-bold hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 className="inline mr-1" />Edit</button><button disabled={refreshing} onClick={() => handleDelete(video.id)} className="flex-1 py-2 rounded-lg bg-[#003B3B] text-white text-xs font-bold hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 className="inline mr-1" />Delete</button></div></div>
+                                <div className="h-40 bg-gray-100 relative">{video.thumbnail ? <img src={resolveMediaUrl(video.thumbnail)} alt={video.title} className="w-full h-full object-cover" /> : video.type === "youtube" ? <img src={`https://img.youtube.com/vi/${getYoutubeId(video.videoId)}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400"><FiVideo size={32} /></div>}<span className="absolute top-3 left-3 bg-white/90 text-[10px] px-2 py-1 rounded font-black text-[#0A3556]">S No. {index + 1}</span></div>
+                                <div className="p-4 space-y-3"><div><h3 className="font-black text-slate-800 truncate">{video.title || "Untitled Video"}</h3><p className="text-xs text-gray-400 truncate">{video.type === "youtube" ? video.videoId : "Uploaded File"}</p></div><div className="flex gap-2"><button disabled={refreshing} onClick={() => handleOpenModal(video)} className="flex-1 py-2 rounded-lg bg-[#0A3556] text-white text-xs font-bold hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 className="inline mr-1" />Edit</button><button disabled={refreshing} onClick={() => handleDelete(video.id)} className="flex-1 py-2 rounded-lg bg-[#0A3556] text-white text-xs font-bold hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 className="inline mr-1" />Delete</button></div></div>
                             </article>
                         ))}
                     </div>}
@@ -382,7 +382,7 @@ const VideoManagement = () => {
                     >
                         <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-[#003B3B] rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-900/20">
+                                <div className="w-12 h-12 bg-[#0A3556] rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-900/20">
                                     <FiVideo size={24} />
                                 </div>
                                 <div>
@@ -426,7 +426,7 @@ const VideoManagement = () => {
                                             disabled={thumbUploading}
                                             className="absolute inset-0 opacity-0 cursor-pointer z-10"
                                         />
-                                        <div className={`p-4 rounded-3xl border-2 border-dashed transition-all flex items-center gap-4 ${currentVideo.thumbnail ? 'border-[#008577]/30 bg-emerald-50/30' : 'border-gray-100 bg-gray-50/50 group-hover:border-[#008577]/40'}`}>
+                                        <div className={`p-4 rounded-3xl border-2 border-dashed transition-all flex items-center gap-4 ${currentVideo.thumbnail ? 'border-[#1687C8]/30 bg-emerald-50/30' : 'border-gray-100 bg-gray-50/50 group-hover:border-[#1687C8]/40'}`}>
                                             <div className="w-16 h-16 rounded-xl overflow-hidden bg-white shadow-sm flex-shrink-0 border border-gray-100">
                                                 {currentVideo.thumbnail ? (
                                                     <img src={resolveMediaUrl(currentVideo.thumbnail)} className="w-full h-full object-cover" alt="Preview" />
@@ -440,7 +440,7 @@ const VideoManagement = () => {
                                                 <p className="text-xs font-black text-slate-800">{currentVideo.thumbnail ? "Replace Thumbnail" : "Upload Custom Cover"}</p>
                                                 <p className="text-[9px] text-gray-400 font-bold uppercase mt-1">PNG • JPG • WEBP (MAX 2MB)</p>
                                             </div>
-                                            {thumbUploading && <div className="w-5 h-5 border-2 border-[#008577] border-t-transparent rounded-full animate-spin"></div>}
+                                            {thumbUploading && <div className="w-5 h-5 border-2 border-[#1687C8] border-t-transparent rounded-full animate-spin"></div>}
                                         </div>
                                     </div>
                                 </div>
@@ -452,7 +452,7 @@ const VideoManagement = () => {
                                         <button
                                             type="button"
                                             onClick={() => setCurrentVideo({ ...currentVideo, type: 'youtube', videoId: isEditing && currentVideo.type === 'youtube' ? currentVideo.videoId : '' })}
-                                            className={`py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${currentVideo.type === 'youtube' ? 'bg-white text-[#003B3B] shadow-sm' : 'text-gray-400 hover:bg-white/50'}`}
+                                            className={`py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${currentVideo.type === 'youtube' ? 'bg-white text-[#0A3556] shadow-sm' : 'text-gray-400 hover:bg-white/50'}`}
                                         >
                                             YouTube
                                         </button>
@@ -471,7 +471,7 @@ const VideoManagement = () => {
                                     <select
                                         value={currentVideo.active === false ? "inactive" : "active"}
                                         onChange={(event) => setCurrentVideo({ ...currentVideo, active: event.target.value === "active" })}
-                                        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-[#008577]"
+                                        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-[#1687C8]"
                                     >
                                         <option value="active">Active — visible in showcase</option>
                                         <option value="inactive">Inactive — hidden from showcase</option>
@@ -502,7 +502,7 @@ const VideoManagement = () => {
                                 ) : (
                                     <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
                                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Video File</label>
-                                        <div className={`relative border-2 border-dashed rounded-[2rem] p-8 transition-all group ${currentVideo.videoId && currentVideo.type === 'custom' ? 'border-emerald-500/50 bg-emerald-50/30' : 'border-gray-200 hover:border-[#008577]/50 bg-gray-50/30'}`}>
+                                        <div className={`relative border-2 border-dashed rounded-[2rem] p-8 transition-all group ${currentVideo.videoId && currentVideo.type === 'custom' ? 'border-emerald-500/50 bg-emerald-50/30' : 'border-gray-200 hover:border-[#1687C8]/50 bg-gray-50/30'}`}>
                                             <input
                                                 type="file"
                                                 accept="video/mp4,video/quicktime,video/webm"
@@ -538,7 +538,7 @@ const VideoManagement = () => {
                             <button
                                 type="submit"
                                 disabled={uploading || thumbUploading || saving || !currentVideo.videoId}
-                                className={`w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading || saving || !currentVideo.videoId ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#003B3B] hover:bg-[#008577] text-white shadow-emerald-900/10'}`}
+                                className={`w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading || saving || !currentVideo.videoId ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#0A3556] hover:bg-[#1687C8] text-white shadow-emerald-900/10'}`}
                             >
                                 {uploading || thumbUploading || saving ? "Processing..." : isEditing ? "Save Refinements" : "Launch Showcase"}
                             </button>

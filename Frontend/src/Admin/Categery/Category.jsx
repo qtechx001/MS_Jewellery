@@ -328,7 +328,7 @@ const Category = () => {
                             trend: "All category collections",
                             sub: "Catalog groups",
                             icon: <FiBox />,
-                            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                             cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
                             trendColor: "#86EFAC",
                             pulse: true,
@@ -362,7 +362,7 @@ const Category = () => {
                             trend: "Inactive collections",
                             sub: "Hidden from store",
                             icon: <FiAlertCircle />,
-                            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                             cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
                             trendColor: "#FCD34D",
                             pulse: false,
@@ -412,14 +412,14 @@ const Category = () => {
                     </div>
                    
                     <div className="flex shrink-0 bg-white p-1 rounded-xl border border-gray-200 shadow-sm">
-                        <button onClick={() => setViewMode("table")} className={`p-2 rounded-lg transition-all ${viewMode === 'table' ? 'bg-[#003B3B] text-white' : 'text-gray-400 hover:text-slate-600'}`}>
+                        <button onClick={() => setViewMode("table")} className={`p-2 rounded-lg transition-all ${viewMode === 'table' ? 'bg-[#0A3556] text-white' : 'text-gray-400 hover:text-slate-600'}`}>
                             <FiList size={18} />
                         </button>
-                        <button onClick={() => setViewMode("grid")} className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-[#003B3B] text-white' : 'text-gray-400 hover:text-slate-600'}`}>
+                        <button onClick={() => setViewMode("grid")} className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-[#0A3556] text-white' : 'text-gray-400 hover:text-slate-600'}`}>
                             <FiGrid size={18} />
                         </button>
                     </div>
-                    <button onClick={openAddModal} className="flex w-full items-center justify-center gap-2 whitespace-nowrap py-3 bg-[#003B3B] hover:bg-[#008577] text-white px-5 rounded-md text-sm font-bold transition-all shadow-md active:scale-95 sm:w-auto">
+                    <button onClick={openAddModal} className="flex w-full items-center justify-center gap-2 whitespace-nowrap py-3 bg-[#0A3556] hover:bg-[#1687C8] text-white px-5 rounded-md text-sm font-bold transition-all shadow-md active:scale-95 sm:w-auto">
                         <FiPlus size={18} /> Add New Category
                     </button>
                 </div>
@@ -444,7 +444,7 @@ const Category = () => {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left whitespace-nowrap">
                             <thead>
-                                <tr className="bg-[#003B3B] border-b border-[#008577]">
+                                <tr className="bg-[#0A3556] border-b border-[#1687C8]">
                                     <th className="text-[10px] font-bold text-white uppercase tracking-wider w-10 px-4 py-4">S.NO.</th>
                                     <th className="text-[10px] font-bold text-white uppercase tracking-wider w-10 px-4 py-4">CATEGORY</th>
                                     <th className="text-[10px] font-bold text-white uppercase tracking-wider w-10 px-4 py-4">DESCRIPTION</th>
@@ -582,7 +582,7 @@ const Category = () => {
                         >
                             <FiChevronLeft size={16} />
                         </button>
-                        <button className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#003B3B] text-white text-sm font-bold shadow-sm">
+                        <button className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#0A3556] text-white text-sm font-bold shadow-sm">
                             {currentPage}
                         </button>
                         <button
@@ -733,7 +733,7 @@ const Category = () => {
                             <button
                                 onClick={handleSaveCategory}
                                 disabled={!formData.name}
-                                className="px-6 py-2.5 bg-[#003B3B] hover:bg-[#008577] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2"
+                                className="px-6 py-2.5 bg-[#0A3556] hover:bg-[#1687C8] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2"
                             >
                                 {isEditing ? 'Update Category' : 'Save Category'}
                             </button>

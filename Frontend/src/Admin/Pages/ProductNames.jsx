@@ -224,7 +224,7 @@ export default function ProductNames() {
 
   return (
     <main className="space-y-5 p-4 sm:p-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[#064A41] to-[#087568] p-6 text-white shadow-sm">
+      <header className="rounded-2xl bg-gradient-to-r from-[#0A416E] to-[#087568] p-6 text-white shadow-sm">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-100">Product setup</p>
         <h1 className="mt-1 text-2xl font-extrabold">Bilingual Product Names</h1>
         <p className="mt-2 text-sm text-white/80">Create English and Tamil names for the manual billing product dropdown.</p>
@@ -236,7 +236,7 @@ export default function ProductNames() {
           <label className="block text-sm font-semibold text-slate-700">
             Product Name (English) *
             <input
-              className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
               value={form.name_en}
               onChange={(event) => setForm((current) => ({ ...current, name_en: event.target.value }))}
               maxLength={150}
@@ -249,7 +249,7 @@ export default function ProductNames() {
             Product Name (Tamil) *
             <input
               lang="ta"
-              className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
               value={form.name_ta}
               onChange={(event) => setForm((current) => ({ ...current, name_ta: event.target.value }))}
               maxLength={150}
@@ -262,7 +262,7 @@ export default function ProductNames() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#008577] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8] disabled:opacity-60"
             >
               {editingId ? <FiCheck /> : <FiPlus />}
               {saving ? "Saving..." : editingId ? "Update Name" : "Add Name"}

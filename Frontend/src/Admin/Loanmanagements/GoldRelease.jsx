@@ -57,7 +57,7 @@ function printReleaseForm(loan, recipient, preview) {
     <html lang="en"><head><meta charset="utf-8"><title>Gold Release - ${escapeHtml(loan.loan_number)}</title>
     <style>
       *{box-sizing:border-box}html,body{margin:0;padding:0;color:#172b28;font:10px/1.3 Arial,sans-serif}
-      main{width:100%;max-width:190mm;margin:0 auto;padding:0}.brand{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #087263;padding-bottom:7px}
+      main{width:100%;max-width:190mm;margin:0 auto;padding:0}.brand{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #075B93;padding-bottom:7px}
       h1{margin:0;color:#07564b;font:700 20px Georgia,serif}.brand p{margin:2px 0;color:#52625e}
       h2{margin:10px 0 5px;color:#07564b;font-size:12px;text-transform:uppercase}
       .notice{margin:8px 0;padding:7px;border:1px solid #a7d9c7;background:#effaf5}
@@ -172,7 +172,7 @@ export function GoldReleaseModal({ loan: loanRow, completionPage, onClose, onRel
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="gold-release-modal-title" className="my-auto max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-[#064A41] to-[#087568] p-4 text-white sm:p-5">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-[#0A416E] to-[#087568] p-4 text-white sm:p-5">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">{completionPage ? "Complete loan" : "Gold release"}</p>
             <h2 id="gold-release-modal-title" className="mt-1 truncate text-lg font-black text-white">{loanRow.loan_number} · {loanRow.customer_name || "Customer"}</h2>
@@ -197,10 +197,10 @@ export function GoldReleaseModal({ loan: loanRow, completionPage, onClose, onRel
               {!release && <form onSubmit={handleRelease} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <h3 className="font-bold text-slate-800">Confirm signed handover</h3>
                 <label className="block text-sm font-semibold text-slate-700">Gold received by
-                  <input required maxLength={150} value={recipient} onChange={(event) => setRecipient(event.target.value)} disabled={!fullyPaid || saving} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
+                  <input required maxLength={150} value={recipient} onChange={(event) => setRecipient(event.target.value)} disabled={!fullyPaid || saving} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
                 </label>
                 <label className="block text-sm font-semibold text-slate-700">Release notes <span className="font-normal text-slate-400">(optional)</span>
-                  <textarea maxLength={2000} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} disabled={!fullyPaid || saving} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
+                  <textarea maxLength={2000} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} disabled={!fullyPaid || saving} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
                 </label>
                 <label className="block text-sm font-semibold text-slate-700">Upload signed release document
                   <span className="mt-1 block text-xs font-normal text-slate-500">Required before completing the loan. Accepted: PDF, JPG, or PNG (max 10 MB).</span>
@@ -211,10 +211,10 @@ export function GoldReleaseModal({ loan: loanRow, completionPage, onClose, onRel
                   {signedDocument && <span className="mt-1 block truncate text-xs font-medium text-emerald-700">Selected: {signedDocument.name}</span>}
                 </label>
                 <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
-                  <input type="checkbox" checked={signatureReceived} onChange={(event) => setSignatureReceived(event.target.checked)} disabled={!fullyPaid || saving} className="mt-0.5 h-4 w-4 shrink-0 accent-[#008577]" />
+                  <input type="checkbox" checked={signatureReceived} onChange={(event) => setSignatureReceived(event.target.checked)} disabled={!fullyPaid || saving} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1687C8]" />
                   I verified the signed physical release form, recipient identity, and actual handover of the pledged gold.
                 </label>
-                <button type="submit" disabled={!fullyPaid || !signatureReceived || !recipient.trim() || !signedDocument || saving} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#064A41] px-4 py-3 text-sm font-bold text-white hover:bg-[#087263] disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" disabled={!fullyPaid || !signatureReceived || !recipient.trim() || !signedDocument || saving} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0A416E] px-4 py-3 text-sm font-bold text-white hover:bg-[#075B93] disabled:cursor-not-allowed disabled:opacity-50">
                   {saving ? "Recording release..." : <><FiCheckCircle /> Confirm Gold Released &amp; Complete Loan</>}
                 </button>
               </form>}
@@ -425,7 +425,7 @@ export default function GoldRelease() {
                 trend: completionPage ? "Zero-balance loans" : "Paid in full",
                 sub: completionPage ? "Completed & pending release" : "Ready for gold release",
                 icon: <FiCheckCircle />,
-                iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                 cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
                 trendColor: "#86EFAC",
                 pulse: true,
@@ -455,7 +455,7 @@ export default function GoldRelease() {
                 trend: completionPage ? `${completedCount} completed` : "Unique borrowers",
                 sub: completionPage ? "Settled accounts" : "Awaiting collection",
                 icon: <FiUsers />,
-                iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                 cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
                 trendColor: "#7DD3FC",
                 pulse: false,
@@ -471,25 +471,25 @@ export default function GoldRelease() {
             <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
             <span className="sr-only">Search gold release records</span>
             <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Search loans by number, customer..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-3 pl-12 pr-4 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10" />
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-3 pl-12 pr-4 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#1687C8] focus:bg-white focus:ring-4 focus:ring-emerald-700/10" />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2 sm:ml-auto sm:justify-start sm:gap-3">
             <select aria-label="Filter gold release records by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}
-              className="min-w-[180px] rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10">
+              className="min-w-[180px] rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10">
               <option value="All">All Status</option>
               {completionPage && <option value="Awaiting Gold Release">Awaiting Gold Release</option>}
               {completionPage && <option value="Completed">Completed</option>}
               {!completionPage && <option value="Awaiting Gold Release">Awaiting Gold Release</option>}
             </select>
             <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
-              <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#064A41] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
-              <button type="button" onClick={() => setViewMode("card")} aria-label="Card view" aria-pressed={viewMode === "card"} className={`rounded-lg p-2.5 transition-all ${viewMode === "card" ? "bg-[#064A41] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>
+              <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
+              <button type="button" onClick={() => setViewMode("card")} aria-label="Card view" aria-pressed={viewMode === "card"} className={`rounded-lg p-2.5 transition-all ${viewMode === "card" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>
             </div>
           </div>
         </section>
         {viewMode === "table" ? <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
           <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-separate border-spacing-0 text-left">
-            <thead><tr className="bg-[#064A41] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">{["S No", "Loan Number", "Customer", "Mobile", ...(!completionPage ? ["Loan Amount", "Collected Amount"] : ["Outstanding"]), "Maturity", ...(completionPage ? ["Status"] : []), ""].map((label, index) => <th key={`${label}-${index}`} className="whitespace-nowrap first:rounded-tl-xl last:rounded-tr-xl px-4 py-4">{label}</th>)}</tr></thead>
+            <thead><tr className="bg-[#0A416E] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">{["S No", "Loan Number", "Customer", "Mobile", ...(!completionPage ? ["Loan Amount", "Collected Amount"] : ["Outstanding"]), "Maturity", ...(completionPage ? ["Status"] : []), ""].map((label, index) => <th key={`${label}-${index}`} className="whitespace-nowrap first:rounded-tl-xl last:rounded-tr-xl px-4 py-4">{label}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-100">{loading
               ? <tr><td colSpan="8" className="text-center text-sm text-slate-400 px-4 py-4">Loading loans...</td></tr>
               : !filteredLoans.length
@@ -499,7 +499,7 @@ export default function GoldRelease() {
                   return (
                     <tr key={loan.id} className="cursor-pointer text-sm transition-colors hover:bg-emerald-50/60" onClick={() => navigate(`${pagePath}/${loan.id}`)}>
                       <td className="whitespace-nowrap text-slate-500 px-4 py-4">{index + 1}</td>
-                      <td className="whitespace-nowrap font-bold text-[#064A41] px-4 py-4">{loan.loan_number}</td>
+                      <td className="whitespace-nowrap font-bold text-[#0A416E] px-4 py-4">{loan.loan_number}</td>
                       <td className="px-4 py-4"><span className="block font-semibold text-slate-800">{loan.customer_name || "—"}</span><span className="text-xs text-slate-400">{loan.customer_code || "—"}</span></td>
                       <td className="whitespace-nowrap text-slate-600 px-4 py-4">{loan.customer_mobile || "—"}</td>
                       {!completionPage && <>
@@ -529,7 +529,7 @@ export default function GoldRelease() {
                 const completed = loan.release_status === "Released" || loan.loan_status === "Completed";
                 return <article key={loan.id} className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Loan Number</p><h2 className="mt-1 break-words font-bold text-[#064A41]">{loan.loan_number}</h2><p className="mt-2 font-semibold text-slate-800">{loan.customer_name || "—"}</p><p className="text-xs text-slate-500">{loan.customer_mobile || "Mobile unavailable"}</p></div>
+                    <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Loan Number</p><h2 className="mt-1 break-words font-bold text-[#0A416E]">{loan.loan_number}</h2><p className="mt-2 font-semibold text-slate-800">{loan.customer_name || "—"}</p><p className="text-xs text-slate-500">{loan.customer_mobile || "Mobile unavailable"}</p></div>
                     <span className={`shrink-0 rounded-full px-2.5 py-1.5 text-xs font-bold ${completed ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{completed ? "Completed" : "Awaiting Gold Release"}</span>
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
@@ -559,7 +559,7 @@ export default function GoldRelease() {
   }
 
   if (loading) return <main className="p-6 text-sm text-slate-500">Loading gold release form...</main>;
-  if (!details?.loan) return <main className="space-y-3 p-6"><p className="text-sm text-slate-600">Loan completion record could not be loaded.</p><Link to={pagePath} className="inline-flex items-center gap-2 text-sm font-semibold text-[#008577]"><FiArrowLeft /> {pageTitle}</Link></main>;
+  if (!details?.loan) return <main className="space-y-3 p-6"><p className="text-sm text-slate-600">Loan completion record could not be loaded.</p><Link to={pagePath} className="inline-flex items-center gap-2 text-sm font-semibold text-[#1687C8]"><FiArrowLeft /> {pageTitle}</Link></main>;
 
   const { loan, release } = details;
   const released = Boolean(release);
@@ -579,7 +579,7 @@ export default function GoldRelease() {
 
   return (
     <main className="mx-auto max-w-[1280px] space-y-5 p-4 sm:p-6">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <Link to={pagePath} className="relative mb-5 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:border-white/35 hover:bg-white/15">
@@ -611,7 +611,7 @@ export default function GoldRelease() {
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => printLoanAgreement(loan.id)} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100"><FiPrinter /> Print loan agreement</button>
               {release.signed_document_url && <button type="button" onClick={downloadSignedDocument} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100"><FiDownload /> Download signed release</button>}
-              {hasBalanceDue && <Link to={`/admin/loans/loanreniwel/${loan.id}`} className="inline-flex items-center gap-2 rounded-lg bg-[#064A41] px-3 py-2 text-sm font-bold text-white hover:bg-[#087263]">Collect remaining balance</Link>}
+              {hasBalanceDue && <Link to={`/admin/loans/loanreniwel/${loan.id}`} className="inline-flex items-center gap-2 rounded-lg bg-[#0A416E] px-3 py-2 text-sm font-bold text-white hover:bg-[#075B93]">Collect remaining balance</Link>}
             </div>
           </div>
 
@@ -667,7 +667,7 @@ export default function GoldRelease() {
             <div className="border-b border-slate-100 px-5 py-4"><h2 className="flex items-center gap-2 font-bold text-slate-800"><FiCalendar /> Payment and renewal history</h2><p className="mt-1 text-xs text-slate-500">Every recorded renewal payment and principal allocation for this loan.</p></div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left text-sm">
-                <thead><tr className="bg-[#064A41] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">{["Date", "Period start", "Payment", "Interest accrued", "Interest paid", "Interest discount", "Principal paid", "Balance before", "Balance after", "Previous maturity", "New maturity"].map((label) => <th key={label} className="whitespace-nowrap px-4 py-4">{label}</th>)}</tr></thead>
+                <thead><tr className="bg-[#0A416E] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">{["Date", "Period start", "Payment", "Interest accrued", "Interest paid", "Interest discount", "Principal paid", "Balance before", "Balance after", "Previous maturity", "New maturity"].map((label) => <th key={label} className="whitespace-nowrap px-4 py-4">{label}</th>)}</tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {historyLoading ? <tr><td colSpan="11" className="text-center text-slate-400 px-4 py-4">Loading payment history...</td></tr>
                     : !paymentHistory.length ? <tr><td colSpan="11" className="text-center text-slate-400 px-4 py-4">No renewal payments are recorded for this loan.</td></tr>
@@ -772,11 +772,11 @@ export default function GoldRelease() {
             <h2 className="font-bold text-slate-800">Confirm signed handover</h2>
             <label className="block text-sm font-semibold text-slate-700">Gold received by
               <input required maxLength={150} value={recipient} onChange={(event) => setRecipient(event.target.value)} disabled={(!fullyPaid && loan.loan_status !== "Active") || saving}
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
             </label>
             <label className="block text-sm font-semibold text-slate-700">Release notes {hasBalanceDue ? <span className="text-rose-600">(required: reason for release with balance)</span> : <span className="font-normal text-slate-400">(optional)</span>}
               <textarea required={hasBalanceDue} maxLength={2000} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} disabled={(!fullyPaid && loan.loan_status !== "Active") || saving}
-                className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
+                className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10 disabled:bg-slate-50" />
             </label>
             <label className="block text-sm font-semibold text-slate-700">Upload signed release document
               <span className="mt-1 block text-xs font-normal text-slate-500">Required before handover. Accepted: PDF, JPG, or PNG (max 10 MB).</span>
@@ -793,13 +793,13 @@ export default function GoldRelease() {
               I approve releasing the gold while {money(balanceDue)} remains due. I understand the loan stays active and future interest applies to the remaining principal only.
             </label>}
             <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
-              <input type="checkbox" checked={signatureReceived} onChange={(event) => setSignatureReceived(event.target.checked)} disabled={(!fullyPaid && loan.loan_status !== "Active") || saving} className="mt-0.5 h-4 w-4 shrink-0 accent-[#008577]" />
+              <input type="checkbox" checked={signatureReceived} onChange={(event) => setSignatureReceived(event.target.checked)} disabled={(!fullyPaid && loan.loan_status !== "Active") || saving} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1687C8]" />
               I verified the signed physical release form, recipient identity, and actual handover of the pledged gold.
             </label>
             <button type="submit" disabled={(!fullyPaid && (
               loan.loan_status !== "Active" || !confirmBalanceRelease || !notes.trim()
             )) || !signatureReceived || !recipient.trim() || !signedDocument || saving}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#064A41] px-4 py-3 text-sm font-bold text-white hover:bg-[#087263] disabled:cursor-not-allowed disabled:opacity-50">
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0A416E] px-4 py-3 text-sm font-bold text-white hover:bg-[#075B93] disabled:cursor-not-allowed disabled:opacity-50">
               {saving ? "Recording release..." : fullyPaid
                 ? <><FiCheckCircle /> Confirm Gold Released &amp; Complete Loan</>
                 : <><FiCheckCircle /> Confirm Gold Released &amp; Keep Balance Due</>}
@@ -812,7 +812,7 @@ export default function GoldRelease() {
         <div className="border-b border-slate-100 px-5 py-4"><h2 className="flex items-center gap-2 font-bold text-slate-800"><FiCalendar /> Payment and renewal history</h2><p className="mt-1 text-xs text-slate-500">Payment allocation and balance changes for this loan.</p></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-left text-sm">
-            <thead><tr className="bg-[#064A41] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">{["Date", "Period start", "Payment", "Interest accrued", "Interest paid", "Interest discount", "Principal paid", "Balance before", "Balance after", "Previous maturity", "New maturity"].map((label) => <th key={label} className="whitespace-nowrap px-4 py-4">{label}</th>)}</tr></thead>
+            <thead><tr className="bg-[#0A416E] text-[11px] font-bold uppercase tracking-wide text-emerald-50/90">{["Date", "Period start", "Payment", "Interest accrued", "Interest paid", "Interest discount", "Principal paid", "Balance before", "Balance after", "Previous maturity", "New maturity"].map((label) => <th key={label} className="whitespace-nowrap px-4 py-4">{label}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-100">
               {historyLoading ? <tr><td colSpan="11" className="text-center text-slate-400 px-4 py-4">Loading payment history...</td></tr>
                 : !paymentHistory.length ? <tr><td colSpan="11" className="text-center text-slate-400 px-4 py-4">No renewal payments are recorded for this loan.</td></tr>

@@ -6,7 +6,7 @@ import { formatRateDate } from "../../PrivateRouter/goldRateUtils";
 import useGoldRates from "../../PrivateRouter/useGoldRates";
 import { formatCurrency as currency } from "../../utils/currency";
 
-const inputClassName = "mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-semibold text-slate-800 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#008577] focus:ring-4 focus:ring-emerald-100";
+const inputClassName = "mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-semibold text-slate-800 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-100";
 const HISTORY_PAGE_SIZE = 10;
 
 const rateKey = (metal, purity) => `${String(metal).trim().toLowerCase()}\u0000${String(purity).trim().toLowerCase()}`;
@@ -355,7 +355,7 @@ export default function DailyGoldRate() {
 
   return (
     <main className="space-y-6 p-2 sm:p-6 lg:p-7">
-      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#003B3B] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
         <div className="pointer-events-none absolute -right-10 -top-20 h-60 w-60 rounded-full border-[28px] border-white/5" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -369,7 +369,7 @@ export default function DailyGoldRate() {
         </div>
       </header>
 
-      <section className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-[#003B3B] to-[#00675d] p-5 text-white shadow-md sm:p-6">
+      <section className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-[#0A3556] to-[#00675d] p-5 text-white shadow-md sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-200">Currently applied rate set</p>
@@ -440,7 +440,7 @@ export default function DailyGoldRate() {
       <form onSubmit={handleSave} className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-white shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-5 sm:px-7">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#008577]">{form.id ? "Draft rate set" : "New rate set"}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1687C8]">{form.id ? "Draft rate set" : "New rate set"}</p>
             <h2 className="mt-1 text-xl font-extrabold text-slate-900">{form.id ? "Update Draft Rates" : "Create Rate Set"}</h2>
             <p className="mt-1 text-sm text-slate-500">Save and activate this rate set in one step.</p>
           </div>
@@ -478,11 +478,11 @@ export default function DailyGoldRate() {
                   <h4 className="mb-3 text-sm font-bold text-slate-800">{metal}</h4>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {metalRates.map(({ key, purity, rate_unit }) => (
-                      <label key={key} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs font-bold text-slate-700 transition focus-within:border-[#008577] focus-within:bg-emerald-50/30">
+                      <label key={key} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs font-bold text-slate-700 transition focus-within:border-[#1687C8] focus-within:bg-emerald-50/30">
                         <span className="flex items-center justify-between gap-2"><span>{formatRateLabel(metal, purity)}</span><span className="rounded-md bg-white px-2 py-1 text-[10px] font-semibold text-slate-500">₹ / {rate_unit === "carat" ? "carat" : "gram"}</span></span>
                         <div className="relative mt-2">
                           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">₹</span>
-                          <input className="block w-full rounded-lg border border-slate-200 bg-white py-3 pl-8 pr-3 text-sm font-bold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#008577] focus:ring-4 focus:ring-emerald-100" type="number" min="0.01" step="0.01" value={form.rates[key]} onChange={(event) => setRate(key, event.target.value)} placeholder="Optional" />
+                          <input className="block w-full rounded-lg border border-slate-200 bg-white py-3 pl-8 pr-3 text-sm font-bold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-100" type="number" min="0.01" step="0.01" value={form.rates[key]} onChange={(event) => setRate(key, event.target.value)} placeholder="Optional" />
                         </div>
                       </label>
                     ))}
@@ -549,14 +549,14 @@ export default function DailyGoldRate() {
       </div>}
 
       {historyOpen && <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#008577]">Audit log</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Rate Sets & Change History</h2></div>
+        <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1687C8]">Audit log</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Rate Sets & Change History</h2></div>
         {historyLoading ? <p className="text-sm text-slate-500">Loading rate history...</p> : <>
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-left text-sm">
-                <thead className="bg-[#003B3B] text-xs uppercase tracking-wide text-white"><tr><th className="px-4 py-4">Rate date</th><th className="px-4 py-4">Status</th><th className="px-4 py-4">Effective from</th><th className="px-4 py-4">Updated by</th><th className="px-4 py-4">Last updated</th><th className="px-4 py-4">Action</th></tr></thead>
+                <thead className="bg-[#0A3556] text-xs uppercase tracking-wide text-white"><tr><th className="px-4 py-4">Rate date</th><th className="px-4 py-4">Status</th><th className="px-4 py-4">Effective from</th><th className="px-4 py-4">Updated by</th><th className="px-4 py-4">Last updated</th><th className="px-4 py-4">Action</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">{visibleBatches.map((batch) => <tr key={batch.batch_id} className="transition hover:bg-emerald-50/40">
-                  <td className="font-semibold text-slate-800 px-4 py-4">{formatRateDate(batch.rate_date)}</td><td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${batch.status === "Active" ? "bg-emerald-50 text-emerald-700" : batch.status === "Draft" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{batch.status}</span></td><td className="text-slate-600 px-4 py-4">{new Date(batch.effective_from).toLocaleString()}</td><td className="text-slate-600 px-4 py-4">{batch.updated_by_name || `Admin ${batch.updated_by}`}</td><td className="text-slate-600 px-4 py-4">{new Date(batch.updated_at).toLocaleString()}</td><td className="px-4 py-4">{batch.status === "Draft" || batch.status === "Active" ? <button type="button" onClick={() => handleEditRateBatch(batch)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-bold text-[#008577] transition hover:bg-emerald-50"><FiEdit2 />{batch.status === "Draft" ? "Edit" : "Edit rates"}</button> : <span className="text-slate-400">—</span>}</td>
+                  <td className="font-semibold text-slate-800 px-4 py-4">{formatRateDate(batch.rate_date)}</td><td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${batch.status === "Active" ? "bg-emerald-50 text-emerald-700" : batch.status === "Draft" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{batch.status}</span></td><td className="text-slate-600 px-4 py-4">{new Date(batch.effective_from).toLocaleString()}</td><td className="text-slate-600 px-4 py-4">{batch.updated_by_name || `Admin ${batch.updated_by}`}</td><td className="text-slate-600 px-4 py-4">{new Date(batch.updated_at).toLocaleString()}</td><td className="px-4 py-4">{batch.status === "Draft" || batch.status === "Active" ? <button type="button" onClick={() => handleEditRateBatch(batch)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-bold text-[#1687C8] transition hover:bg-emerald-50"><FiEdit2 />{batch.status === "Draft" ? "Edit" : "Edit rates"}</button> : <span className="text-slate-400">—</span>}</td>
                 </tr>)}</tbody>
               </table>
               {!batches.length && <p className="px-4 py-6 text-center text-sm text-slate-500">No rate sets found.</p>}

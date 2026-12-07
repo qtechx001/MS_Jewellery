@@ -238,7 +238,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       <aside
         className={`
         fixed top-0 left-0 z-50 h-full
-        bg-gradient-to-b from-[#07564B] via-[#064A41] to-[#043D37]
+        bg-gradient-to-b from-[#0a3556] via-[#0a2942] to-[#071e32]
         border-r border-white/10 shadow-[12px_0_40px_rgba(2,28,25,0.18)]
         font-sans
         
@@ -250,7 +250,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       >
         {/* ========== LOGO ========== */}
         <div className="relative overflow-hidden border-b border-white/10 bg-white/[0.025] px-4 py-5">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-emerald-300/10 via-transparent to-amber-300/10" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-sky-300/15 via-transparent to-orange-300/10" />
           <button
             onClick={onClose}
             aria-label="Close navigation menu"
@@ -259,20 +259,20 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             <X className="h-5 w-5" />
           </button>
           <div className={`relative flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-black/15 ring-1 ring-white/30">
+            <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white px-1 shadow-lg shadow-black/15 ring-1 ring-white/30 ${collapsed ? "h-11 w-[3.75rem]" : "h-14 w-[5.25rem]"}`}>
               <img
                 src="/images/MS_Jewel.png"
                 alt="MS Jewellery"
-                className="w-11 h-11 object-contain"
+                className="h-full w-full object-contain"
               />
             </div>
             {!collapsed && (
               <div className="min-w-0 overflow-hidden">
-                <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-[#F5C45E]">
-                  MS Jewellery
-                </p>
-                <p className="text-xs font-medium tracking-wide text-emerald-50/75">
+                <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-white">
                   Admin Panel
+                </p>
+                <p className="text-xs font-medium tracking-wide text-sky-100/75">
+                  Store management
                 </p>
               </div>
             )}
@@ -298,14 +298,14 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     className={`
                       group flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-200
                       ${isAnyChildActive
-                        ? "border-white/10 bg-gradient-to-r from-[#078D7B] to-[#087263] text-white shadow-lg shadow-black/15"
+                        ? "border-white/10 bg-gradient-to-r from-[#1687c8] to-[#075b93] text-white shadow-lg shadow-black/15"
                         : isMenuOpen
                           ? "border-white/10 bg-white/[0.08] text-white"
-                          : "border-transparent text-emerald-50/75 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
+                          : "border-transparent text-sky-50/75 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
                       }
                     `}
                   >
-                    <Icon className={`h-5 w-5 shrink-0 transition-colors ${isAnyChildActive ? "text-[#FFE08A]" : "text-emerald-100/75 group-hover:text-white"}`} />
+                    <Icon className={`h-5 w-5 shrink-0 transition-colors ${isAnyChildActive ? "text-[#F28900]" : "text-sky-100/75 group-hover:text-white"}`} />
 
                     {!collapsed && (
                       <>
@@ -313,7 +313,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                           {item.label}
                         </span>
                         <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-emerald-100/60 transition-transform ${isMenuOpen ? "rotate-180 text-white" : ""
+                          className={`h-4 w-4 shrink-0 text-sky-100/60 transition-transform ${isMenuOpen ? "rotate-180 text-white" : ""
                             }`}
                         />
                       </>
@@ -340,13 +340,13 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium tracking-wide transition-all duration-200
                               ${isActive
                                 ? "bg-white/[0.09] text-white shadow-sm ring-1 ring-inset ring-white/[0.06]"
-                                : "text-emerald-50/65 hover:bg-white/[0.06] hover:text-white"
+                                : "text-sky-50/65 hover:bg-white/[0.06] hover:text-white"
                               }
                             `}
                           >
-                            <SubIcon className={`h-4 w-4 shrink-0 ${isActive ? "text-[#F5C45E]" : "text-emerald-100/55"}`} />
+                            <SubIcon className={`h-4 w-4 shrink-0 ${isActive ? "text-[#F28900]" : "text-sky-100/55"}`} />
                             <span className="flex-1">{sub.label}</span>
-                            {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F5C45E]" />}
+                            {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F28900]" />}
                           </NavLink>
                         );
                       })}
@@ -372,12 +372,12 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 className={`
                   group flex items-center gap-3 rounded-xl border px-4 py-3 transition-all duration-200
                   ${isActive
-                    ? "border-white/10 bg-gradient-to-r from-[#078D7B] to-[#087263] text-white shadow-lg shadow-black/15"
-                    : "border-transparent text-emerald-50/75 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
+                    ? "border-white/10 bg-gradient-to-r from-[#1687c8] to-[#075b93] text-white shadow-lg shadow-black/15"
+                    : "border-transparent text-sky-50/75 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
                   }
                 `}
               >
-                <Icon className={`h-5 w-5 shrink-0 transition-colors ${isActive ? "text-[#FFE08A]" : "text-emerald-100/75 group-hover:text-white"}`} />
+                <Icon className={`h-5 w-5 shrink-0 transition-colors ${isActive ? "text-[#F28900]" : "text-sky-100/75 group-hover:text-white"}`} />
                 {!collapsed && <span className="text-sm font-semibold tracking-wide">{item.label}</span>}
               </NavLink>
             );
@@ -388,10 +388,10 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         {!collapsed && (
           <Link to="/" className="group relative mx-3 mb-4 block h-36 overflow-hidden rounded-2xl border border-white/15 shadow-lg shadow-black/15">
             <img src="/images/Luxury Gold Jewelry Showcase.png" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#032F2B]/95 via-[#063D37]/70 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#071e32]/95 via-[#0a3556]/75 to-transparent" />
             <div className="relative flex h-full flex-col items-start justify-center p-3">
               <span className="max-w-28 text-sm font-semibold leading-snug text-white">Premium Jewellery Collection</span>
-              <span className="mt-2 rounded-lg bg-[#F5C45E] px-2.5 py-1 text-[10px] font-bold text-[#003B3B] transition-colors group-hover:bg-white">View Store →</span>
+              <span className="mt-2 rounded-lg bg-[#f28900] px-2.5 py-1 text-[10px] font-bold text-[#10243a] transition-colors group-hover:bg-white">View Store →</span>
             </div>
           </Link>
         )}
@@ -405,7 +405,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             bg-white border border-slate-200
             shadow-[0_4px_10px_rgba(0,0,0,0.1)]
             items-center justify-center
-            text-emerald-800 transition-all hover:scale-110 hover:text-emerald-950 z-50
+            text-[#0571BA] transition-all hover:scale-110 hover:text-[#084b78] z-50
           "
         >
           <ChevronLeft

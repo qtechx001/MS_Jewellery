@@ -204,7 +204,7 @@ const Profile = () => {
     }
   };
 
-  const inputClass = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#008577] focus:ring-2 focus:ring-emerald-800/10";
+  const inputClass = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-800/10";
   const labelClass = "block text-xs font-semibold text-slate-700";
 
   if (loading) {
@@ -232,7 +232,7 @@ const Profile = () => {
 
     <section className="grid gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm md:grid-cols-[1.15fr_1fr_auto] md:items-center md:px-5">
       <div className="flex min-w-0 items-center gap-4">
-        <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-[#003B3B] text-3xl font-semibold text-white">
+        <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-[#0A3556] text-3xl font-semibold text-white">
           {profile.profile_image
             ? <img src={`${backendUrl}${profile.profile_image}`} alt="" className="h-full w-full rounded-full object-cover" />
             : initials}
@@ -287,7 +287,7 @@ const Profile = () => {
           <div className="sm:col-span-2">
             <p className={labelClass}>Profile Image</p>
             <div className="mt-1.5 flex min-h-[68px] flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#003B3B] text-lg font-semibold text-white">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0A3556] text-lg font-semibold text-white">
                 {profile.profile_image ? <img src={`${backendUrl}${profile.profile_image}`} alt="Profile" className="h-full w-full object-cover" /> : initials}
               </span>
               <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={uploadProfileImage} />
@@ -326,7 +326,7 @@ const Profile = () => {
           </div>
           {[["email", "Email Notifications", "Receive important updates via email"], ["orders", "Order Notifications", "Get notified about new orders and enquiries"]].map(([key, label, description]) => <div key={key} className="flex items-center justify-between gap-3 py-1.5">
             <span><span className="block text-[11px] font-bold text-slate-800">{label}</span><span className="text-[10px] text-slate-500">{description}</span></span>
-            <button type="button" role="switch" aria-checked={Boolean(profile.notification_preferences[key])} aria-label={label} disabled={Boolean(savingPreferences)} onClick={() => void changePreference(key)} className={`relative h-5 w-10 shrink-0 rounded-full transition disabled:opacity-60 ${profile.notification_preferences[key] ? "bg-[#008577]" : "bg-slate-300"}`}>
+            <button type="button" role="switch" aria-checked={Boolean(profile.notification_preferences[key])} aria-label={label} disabled={Boolean(savingPreferences)} onClick={() => void changePreference(key)} className={`relative h-5 w-10 shrink-0 rounded-full transition disabled:opacity-60 ${profile.notification_preferences[key] ? "bg-[#1687C8]" : "bg-slate-300"}`}>
               <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${profile.notification_preferences[key] ? "left-[22px]" : "left-0.5"}`} />
             </button>
           </div>)}

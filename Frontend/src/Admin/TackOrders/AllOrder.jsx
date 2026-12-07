@@ -462,7 +462,7 @@ export default function AllTackOrders() {
                   onClick={() => setViewMode("list")}
                   aria-label="Show take orders as a list"
                   aria-pressed={viewMode === "list"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "list" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "list" ? "bg-[#0571BA] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
                 >
                   <FiList size={19} />
                 </button>
@@ -471,7 +471,7 @@ export default function AllTackOrders() {
                   onClick={() => setViewMode("grid")}
                   aria-label="Show take orders as cards"
                   aria-pressed={viewMode === "grid"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "bg-[#0571BA] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
                 >
                   <FiGrid size={18} />
                 </button>
@@ -624,7 +624,7 @@ export default function AllTackOrders() {
                             type="button"
                             onClick={() => navigate(`/admin/tackAllOrders/${order.id}/bill`)}
                             aria-label={`Create a bill from take order ${order.order_no}`}
-                            className="inline-flex min-h-8 items-center justify-center gap-1 rounded-lg bg-[#00695C] px-2 py-1.5 text-[10px] font-bold text-white transition hover:bg-[#008577]"
+                            className="inline-flex min-h-8 items-center justify-center gap-1 rounded-lg bg-[#00695C] px-2 py-1.5 text-[10px] font-bold text-white transition hover:bg-[#1687C8]"
                           >
                             <FiFileText aria-hidden="true" />
                             Bill
@@ -719,7 +719,7 @@ export default function AllTackOrders() {
                           type="button"
                           onClick={() => navigate(`/admin/tackAllOrders/${order.id}/bill`)}
                           aria-label={`Create a bill from take order ${order.order_no}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#008577]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1687C8]"
                         >
                           <FiFileText aria-hidden="true" />
                           Bill
