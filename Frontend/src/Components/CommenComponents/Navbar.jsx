@@ -251,6 +251,8 @@ const Navbar = () => {
   };
 
   const handleLogout = async () => {
+    if (!window.confirm("Are you sure you want to log out?")) return;
+
     try {
       await logout();
       closeMenus();

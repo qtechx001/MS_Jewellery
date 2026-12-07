@@ -156,7 +156,7 @@ const LoanCard = ({ loan }) => {
 /* ── main component ───────────────────────────── */
 const UserProfile = () => {
   const { user, logout } = useAuth();
-  const { wishlist } = useContext(StoreContext);
+  const { wishlist, toggleWishlist } = useContext(StoreContext);
   const navigate = useNavigate();
 
   const [loans, setLoans]       = useState([]);
@@ -179,8 +179,14 @@ const UserProfile = () => {
   }, []);
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/login", { replace: true });
+    if (!window.confirm("Are you sure you want to log out?")) return;
+
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   if (!user) {
