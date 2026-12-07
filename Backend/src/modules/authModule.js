@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { randomBytes } = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 const { addDateRangeCondition } = require('../utils/dateRange');
@@ -75,6 +76,88 @@ async function getUserById(userId) {
     [userId]
   );
   return users[0] || null;
+}
+
+function billingPhoneCandidates(phone) {
+  const rawPhone = String(phone || '').trim();
+  const digits = rawPhone.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 32) return [];
+
+  let localDigits = digits;
+  if (digits.length === 12 && digits.startsWith('91')) localDigits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith('0')) localDigits = digits.slice(1);
+
+  const candidates = [rawPhone, digits, localDigits];
+  if (localDigits.length === 10) {
+    candidates.push(`91${localDigits}`, `+91${localDigits}`, `0${localDigits}`);
+  }
+  return [...new Set(candidates.filter(Boolean))];
+}
+
+async function findBillingCustomerByPhone(phone, connection = pool) {
+  const candidates = billingPhoneCandidates(phone);
+  if (!candidates.length) return null;
+
+  const placeholders = candidates.map(() => '?').join(', ');
+  const [users] = await connection.execute(
+    `SELECT user_id, name, phone, email, address, role, status
+     FROM users
+     WHERE phone IN (${placeholders})
+     ORDER BY status = 'Active' DESC, user_id DESC
+     LIMIT 1`,
+    candidates
+  );
+  return users[0] || null;
+}
+
+async function saveBillingCustomersToUsers(connection, customers) {
+  if (!Array.isArray(customers)) return;
+
+  for (const customer of customers) {
+    const name = typeof customer?.name === 'string' ? customer.name.trim() : '';
+    const phone = typeof customer?.phone === 'string' ? customer.phone.trim() : '';
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!name || !billingPhoneCandidates(phone).length) continue;
+
+    const existing = await findBillingCustomerByPhone(phone, connection);
+    if (existing && (existing.role !== 'user' || existing.status !== 'Inactive')) continue;
+    const requestedEmail = typeof customer.email === 'string'
+      ? customer.email.trim().toLowerCase()
+      : '';
+    const address = typeof customer.address === 'string' ? customer.address.trim() : '';
+
+    if (existing) {
+      let email = existing.email || null;
+      if (requestedEmail && requestedEmail !== existing.email) {
+        const [emailOwners] = await connection.execute(
+          'SELECT user_id FROM users WHERE email = ? AND user_id <> ? LIMIT 1',
+          [requestedEmail, existing.user_id]
+        );
+        if (!emailOwners.length) email = requestedEmail;
+      }
+      await connection.execute(
+        'UPDATE users SET name = ?, email = ?, address = ? WHERE user_id = ?',
+        [name, email, address || existing.address || null, existing.user_id]
+      );
+      continue;
+    }
+
+    let email = requestedEmail || null;
+    if (email) {
+      const [emailOwners] = await connection.execute(
+        'SELECT user_id FROM users WHERE email = ? LIMIT 1',
+        [email]
+      );
+      if (emailOwners.length) email = null;
+    }
+
+    const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
+    await connection.execute(
+      `INSERT INTO users (username, name, email, phone, password_hash, address, role, status)
+       VALUES (?, ?, ?, ?, ?, ?, 'user', 'Inactive')`,
+      [`billing-${phoneDigits}`, name, email, phoneDigits, passwordHash, address || null]
+    );
+  }
 }
 
 async function getOwnProfile(userId) {
@@ -213,6 +296,7 @@ module.exports = {
   createAccessToken,
   createUser,
   deleteUser,
+  findBillingCustomerByPhone,
   findUserForLogin,
   getOwnProfile,
   getPasswordHash,
@@ -221,6 +305,7 @@ module.exports = {
   initializeAuthModule,
   insertUser,
   listUsers,
+  saveBillingCustomersToUsers,
   updateUser,
   updateUserStatus,
   updateOwnProfile,

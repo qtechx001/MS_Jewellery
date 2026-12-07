@@ -13,6 +13,7 @@ const {
 } = require('../modules/billingModule');
 const { getProductNamesByIds } = require('../modules/productNameModule');
 const { findGoldRateForPurity, getCurrentGoldRates } = require('../modules/goldRateModule');
+const { findBillingCustomerByPhone } = require('../modules/authModule');
 const { parseDateRange } = require('../utils/dateRange');
 
 const PAYMENT_TYPES = new Set(['FULL_PAYMENT', 'EXCHANGE_GOLD']);
@@ -472,6 +473,27 @@ async function getBillings(req, res, next) {
   }
 }
 
+async function getBillingCustomer(req, res, next) {
+  const phone = typeof req.query.phone === 'string' ? req.query.phone.trim() : '';
+  if (!phone || phone.length > 32) {
+    return res.status(400).json({ message: 'Enter a valid phone number' });
+  }
+  try {
+    const savedCustomer = await findBillingCustomerByPhone(phone);
+    const customer = savedCustomer?.role === 'user'
+      ? {
+          name: savedCustomer.name,
+          phone: savedCustomer.phone,
+          email: savedCustomer.email,
+          address: savedCustomer.address
+        }
+      : null;
+    return res.json({ customer });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function postBilling(req, res, next) {
   try {
     const { products, productNamesById, error: productsError } = await resolveSelectedProducts(req.body?.products, {
@@ -719,6 +741,7 @@ async function patchBillingFollowUp(req, res, next) {
 }
 
 module.exports = {
+  getBillingCustomer,
   getBillings,
   getBillingFollowUps,
   mapSelectedProducts,

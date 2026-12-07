@@ -94,6 +94,10 @@ function formatWeight(value, unit = "") {
   return unit ? `${formatted} ${unit}` : formatted;
 }
 
+function phoneDigits(value) {
+  return String(value ?? "").replace(/\D/g, "");
+}
+
 function normalizeBillPayment(bill) {
   const totalAmount = roundCurrency(Math.max(0, Number(bill?.total_amount) || 0));
   const paidAmount = roundCurrency(Math.max(0, Math.min(Number(bill?.paid_amount) || 0, totalAmount)));
@@ -787,6 +791,14 @@ export default function BillingManagement() {
       ? [{ ...EMPTY_CUSTOMER, ...initialTakeOrderCustomer }]
       : [{ ...EMPTY_CUSTOMER }]
   ));
+  const [customerLookupStatuses, setCustomerLookupStatuses] = useState({});
+  const customerLookupTimers = useRef(new Map());
+  const customerLookupRequests = useRef(new Map());
+  useEffect(() => () => {
+    customerLookupTimers.current.forEach((timer) => clearTimeout(timer));
+    customerLookupTimers.current.clear();
+    customerLookupRequests.current.clear();
+  }, []);
   const [products, setProducts] = useState(() => initialTakeOrderItems);
   const [productToAdd, setProductToAdd] = useState({ ...EMPTY_PRODUCT });
   const [productEntryMode, setProductEntryMode] = useState("catalog");
@@ -1618,10 +1630,18 @@ export default function BillingManagement() {
     }
   };
 
+  const clearCustomerLookups = () => {
+    customerLookupTimers.current.forEach((timer) => clearTimeout(timer));
+    customerLookupTimers.current.clear();
+    customerLookupRequests.current.clear();
+    setCustomerLookupStatuses({});
+  };
+
   const resetForm = () => {
     setMobileBillStep("products");
     setTakeOrderBilling(null);
     setEditingBillId(null);
+    clearCustomerLookups();
     setCustomers([{ ...EMPTY_CUSTOMER }]);
     setProducts([]);
     setProductToAdd({ ...EMPTY_PRODUCT });
@@ -1654,6 +1674,7 @@ export default function BillingManagement() {
       : 0;
 
     setMobileBillStep("products");
+    clearCustomerLookups();
     setEditingBillId(bill.id);
     setCustomers(billCustomers.length ? billCustomers : [{ ...EMPTY_CUSTOMER }]);
     setProducts(billProducts.map((product) => ({
@@ -1693,6 +1714,57 @@ export default function BillingManagement() {
 
   const updateRow = (setter, index, field, value) => {
     setter((rows) => rows.map((row, rowIndex) => rowIndex === index ? { ...row, [field]: value } : row));
+  };
+
+  const handleCustomerPhoneChange = (index, phone) => {
+    updateRow(setCustomers, index, "phone", phone);
+
+    const previousTimer = customerLookupTimers.current.get(index);
+    if (previousTimer) clearTimeout(previousTimer);
+
+    const phoneKey = phoneDigits(phone);
+    const requestId = (customerLookupRequests.current.get(index) || 0) + 1;
+    customerLookupRequests.current.set(index, requestId);
+    if (phoneKey.length < 7) {
+      setCustomerLookupStatuses((statuses) => {
+        const nextStatuses = { ...statuses };
+        delete nextStatuses[phoneKey];
+        return nextStatuses;
+      });
+      return;
+    }
+
+    setCustomerLookupStatuses((statuses) => ({ ...statuses, [phoneKey]: "searching" }));
+    const timer = setTimeout(async () => {
+      customerLookupTimers.current.delete(index);
+      if (customerLookupRequests.current.get(index) !== requestId) return;
+      try {
+        const { data } = await api.get("/billings/customers/lookup", { params: { phone } });
+        if (customerLookupRequests.current.get(index) !== requestId) return;
+        const savedCustomer = data?.customer;
+        if (savedCustomer) {
+          setCustomers((rows) => rows.map((row, rowIndex) => {
+            if (rowIndex !== index || phoneDigits(row.phone) !== phoneKey) return row;
+            return {
+              ...row,
+              name: savedCustomer.name || row.name,
+              email: savedCustomer.email || row.email,
+              address: savedCustomer.address || row.address
+            };
+          }));
+        }
+        setCustomerLookupStatuses((statuses) => ({
+          ...statuses,
+          [phoneKey]: savedCustomer ? "found" : "new"
+        }));
+      } catch (error) {
+        if (customerLookupRequests.current.get(index) !== requestId) return;
+        console.error("Failed to look up billing customer:", error);
+        setCustomerLookupStatuses((statuses) => ({ ...statuses, [phoneKey]: "error" }));
+        toast.error(error.response?.data?.message || "Could not look up customer. Enter the details manually.");
+      }
+    }, 450);
+    customerLookupTimers.current.set(index, timer);
   };
 
   const getCatalogProductForBill = (productId) => {
@@ -2289,10 +2361,34 @@ export default function BillingManagement() {
               </div>
               {customers.map((customer, index) => (
                 <div key={`customer-${index}`} className="space-y-3 rounded-lg border border-slate-100 p-4">
-                  {!takeOrderBilling && customers.length > 1 && <div className="flex justify-end"><button type="button" onClick={() => setCustomers((rows) => rows.filter((_, rowIndex) => rowIndex !== index))} className="text-rose-500" aria-label={`Remove customer ${index + 1}`}><FiTrash2 /></button></div>}
+                  {!takeOrderBilling && customers.length > 1 && <div className="flex justify-end"><button type="button" onClick={() => {
+                    const timer = customerLookupTimers.current.get(index);
+                    if (timer) clearTimeout(timer);
+                    customerLookupTimers.current.delete(index);
+                    customerLookupRequests.current.set(index, (customerLookupRequests.current.get(index) || 0) + 1);
+                    setCustomers((rows) => rows.filter((_, rowIndex) => rowIndex !== index));
+                  }} className="text-rose-500" aria-label={`Remove customer ${index + 1}`}><FiTrash2 /></button></div>}
                   <div className="grid gap-3 md:grid-cols-2">
                     <TextField label="Customer Name" value={customer.name} onChange={(value) => updateRow(setCustomers, index, "name", value)} required placeholder="Enter customer name" readOnly={Boolean(takeOrderBilling)} />
-                    <TextField label="Phone Number" value={customer.phone} onChange={(value) => updateRow(setCustomers, index, "phone", value)} type="tel" required placeholder="Enter phone number" readOnly={Boolean(takeOrderBilling)} />
+                    <div>
+                      <TextField label="Phone Number" value={customer.phone} onChange={(value) => handleCustomerPhoneChange(index, value)} type="tel" required placeholder="Enter phone number" readOnly={Boolean(takeOrderBilling)} />
+                      {customerLookupStatuses[phoneDigits(customer.phone)] && (
+                        <p className={`mt-1 text-xs ${
+                          customerLookupStatuses[phoneDigits(customer.phone)] === "error"
+                            ? "text-rose-600"
+                            : customerLookupStatuses[phoneDigits(customer.phone)] === "new"
+                              ? "text-slate-500"
+                              : "text-emerald-700"
+                        }`} role="status">
+                          {{
+                            searching: "Looking up saved customer...",
+                            found: "Saved customer found; details filled in.",
+                            new: "New customer; details will be saved with this bill.",
+                            error: "Customer lookup failed; enter details manually."
+                          }[customerLookupStatuses[phoneDigits(customer.phone)]]}
+                        </p>
+                      )}
+                    </div>
                     <TextField label="Email Address" value={customer.email} onChange={(value) => updateRow(setCustomers, index, "email", value)} type="email" placeholder="Enter email address" readOnly={Boolean(takeOrderBilling)} />
                     <label className={labelClass}>
                       Address

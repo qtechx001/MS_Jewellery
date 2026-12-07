@@ -1,14 +1,16 @@
+const { randomUUID } = require('node:crypto');
 const { pool } = require('../config/db');
+const { findBillingCustomerByPhone, saveBillingCustomersToUsers } = require('./authModule');
 const { insertTransaction } = require('./fundModule');
 const { addDateRangeCondition } = require('../utils/dateRange');
 const AUTO_COLLECT_MIGRATION_KEY = 'mark-existing-bills-collected-v1';
 const TAKE_ORDER_ADVANCE_BALANCE_MIGRATION_KEY = 'repair-take-order-advance-balances-v1';
-const RENUMBER_LEGACY_INVOICES_MIGRATION_KEY = 'renumber-legacy-billing-invoices-v1';
+const RENUMBER_INVOICES_GLOBAL_MIGRATION_KEY = 'renumber-billing-invoices-global-sequence-v1';
 
 async function initializeBillingModule() {
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS billing_invoice_sequences (
-      invoice_date CHAR(8) NOT NULL PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS billing_invoice_global_sequence (
+      sequence_id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
       last_sequence INT UNSIGNED NOT NULL DEFAULT 0
     ) ENGINE=InnoDB
   `);
@@ -124,55 +126,41 @@ async function initializeBillingModule() {
       applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
-  await renumberLegacyInvoicesOnce();
+  await renumberInvoicesGloballyOnce();
   await markExistingBillsCollectedOnce();
   await repairTakeOrderAdvanceBalancesOnce();
 }
 
-async function renumberLegacyInvoicesOnce() {
+async function renumberInvoicesGloballyOnce() {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
     const [migration] = await connection.execute(
       'INSERT IGNORE INTO billing_migrations (migration_key) VALUES (?)',
-      [RENUMBER_LEGACY_INVOICES_MIGRATION_KEY]
+      [RENUMBER_INVOICES_GLOBAL_MIGRATION_KEY]
     );
     if (migration.affectedRows !== 1) {
       await connection.commit();
       return;
     }
 
-    const [legacyBills] = await connection.execute(`
+    const [bills] = await connection.execute(`
       SELECT id, invoice_no FROM billings
-      WHERE invoice_no REGEXP '^BILL-[0-9]{8}-'
-      ORDER BY id ASC
+      WHERE invoice_no REGEXP '^(BILL|MS)-[0-9]{8}-'
+      ORDER BY created_at ASC, id ASC
     `);
-    const [existingInvoices] = await connection.execute(`
-      SELECT invoice_no FROM billings
-      WHERE invoice_no REGEXP '^MS-[0-9]{8}-[0-9]+$'
-    `);
-    const [storedSequences] = await connection.execute(
-      'SELECT invoice_date, last_sequence FROM billing_invoice_sequences FOR UPDATE'
+    const [sequenceRows] = await connection.execute(
+      'SELECT last_sequence FROM billing_invoice_global_sequence WHERE sequence_id = 1 FOR UPDATE'
     );
-    const sequencesByDate = new Map();
-    const setMaxSequence = (invoiceDate, sequence) => {
-      if (!Number.isSafeInteger(sequence) || sequence < 0) {
-        throw new Error(`Invalid invoice sequence for ${invoiceDate}.`);
-      }
-      sequencesByDate.set(invoiceDate, Math.max(sequencesByDate.get(invoiceDate) || 0, sequence));
-    };
-
-    for (const row of storedSequences) {
-      setMaxSequence(String(row.invoice_date), Number(row.last_sequence));
-    }
-    for (const row of existingInvoices) {
-      const match = /^MS-(\d{8})-(\d+)$/.exec(String(row.invoice_no));
-      if (match) setMaxSequence(match[1], Number(match[2]));
+    const storedSequence = Number(sequenceRows[0]?.last_sequence ?? 0);
+    if (!Number.isSafeInteger(storedSequence) || storedSequence < 0) {
+      throw new Error('Invalid global billing invoice sequence.');
     }
 
-    for (const bill of legacyBills) {
+    const migrationToken = randomUUID().replace(/-/g, '').slice(0, 12);
+    const invoiceUpdates = bills.map((bill, index) => {
       const invoiceNo = String(bill.invoice_no);
-      const match = /^BILL-(\d{8})-/.exec(invoiceNo);
+      const match = /^(?:BILL|MS)-(\d{8})-/.exec(invoiceNo);
       if (!match) {
         throw new Error(`Could not determine the invoice date for bill ${bill.id}.`);
       }
@@ -181,30 +169,50 @@ async function renumberLegacyInvoicesOnce() {
       if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10).replace(/-/g, '') !== invoiceDate) {
         throw new Error(`Invalid invoice date in bill ${bill.id}.`);
       }
-      const sequence = (sequencesByDate.get(invoiceDate) || 0) + 1;
-      setMaxSequence(invoiceDate, sequence);
-      const nextInvoiceNo = `MS-${invoiceDate}-${String(sequence).padStart(3, '0')}`;
+      const sequence = index + 1;
+      return {
+        id: bill.id,
+        invoiceNo,
+        temporaryInvoiceNo: `TMP-${migrationToken}-${bill.id}`,
+        nextInvoiceNo: `MS-${invoiceDate}-${String(sequence).padStart(3, '0')}`
+      };
+    });
+
+    for (const update of invoiceUpdates) {
       const [updatedBill] = await connection.execute(
         'UPDATE billings SET invoice_no = ? WHERE id = ? AND invoice_no = ?',
-        [nextInvoiceNo, bill.id, invoiceNo]
+        [update.temporaryInvoiceNo, update.id, update.invoiceNo]
       );
       if (updatedBill.affectedRows !== 1) {
-        throw new Error(`Could not update the invoice number for bill ${bill.id}.`);
+        throw new Error(`Could not prepare the invoice number for bill ${update.id}.`);
+      }
+    }
+    for (const update of invoiceUpdates) {
+      await connection.execute(
+        'UPDATE fund_transactions SET related_reference = ? WHERE related_reference = ?',
+        [update.temporaryInvoiceNo, update.invoiceNo]
+      );
+    }
+    for (const update of invoiceUpdates) {
+      const [updatedBill] = await connection.execute(
+        'UPDATE billings SET invoice_no = ? WHERE id = ? AND invoice_no = ?',
+        [update.nextInvoiceNo, update.id, update.temporaryInvoiceNo]
+      );
+      if (updatedBill.affectedRows !== 1) {
+        throw new Error(`Could not assign the invoice number for bill ${update.id}.`);
       }
       await connection.execute(
         'UPDATE fund_transactions SET related_reference = ? WHERE related_reference = ?',
-        [nextInvoiceNo, invoiceNo]
+        [update.nextInvoiceNo, update.temporaryInvoiceNo]
       );
     }
-
-    for (const [invoiceDate, sequence] of sequencesByDate) {
-      await connection.execute(
-        `INSERT INTO billing_invoice_sequences (invoice_date, last_sequence)
-         VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE last_sequence = GREATEST(last_sequence, ?)`,
-        [invoiceDate, sequence, sequence]
-      );
-    }
+    const lastSequence = Math.max(storedSequence, invoiceUpdates.length);
+    await connection.execute(
+      `INSERT INTO billing_invoice_global_sequence (sequence_id, last_sequence)
+       VALUES (1, ?)
+       ON DUPLICATE KEY UPDATE last_sequence = GREATEST(last_sequence, ?)`,
+      [lastSequence, lastSequence]
+    );
     await connection.commit();
   } catch (error) {
     await connection.rollback();
@@ -376,7 +384,9 @@ async function findBillingUserId(connection, customers) {
     'SELECT user_id FROM loan_customers WHERE mobile = ? AND user_id IS NOT NULL LIMIT 1',
     [phone]
   );
-  return rows[0]?.user_id ?? null;
+  if (rows[0]?.user_id != null) return rows[0].user_id;
+  const user = await findBillingCustomerByPhone(phone, connection);
+  return user?.role === 'user' ? user.user_id : null;
 }
 
 function getInvoiceDateKey(date = new Date()) {
@@ -396,14 +406,12 @@ function getInvoiceDateKey(date = new Date()) {
 async function nextInvoiceNumber(connection) {
   const invoiceDate = getInvoiceDateKey();
   await connection.execute(
-    `INSERT INTO billing_invoice_sequences (invoice_date, last_sequence)
-     VALUES (?, 1)
-     ON DUPLICATE KEY UPDATE last_sequence = last_sequence + 1`,
-    [invoiceDate]
+    `INSERT INTO billing_invoice_global_sequence (sequence_id, last_sequence)
+     VALUES (1, 1)
+     ON DUPLICATE KEY UPDATE last_sequence = last_sequence + 1`
   );
   const [rows] = await connection.execute(
-    'SELECT last_sequence FROM billing_invoice_sequences WHERE invoice_date = ? FOR UPDATE',
-    [invoiceDate]
+    'SELECT last_sequence FROM billing_invoice_global_sequence WHERE sequence_id = 1 FOR UPDATE'
   );
   const sequence = Number(rows[0]?.last_sequence);
   if (!Number.isSafeInteger(sequence) || sequence < 1) {
@@ -431,6 +439,7 @@ async function createBilling(billing) {
   try {
     await connection.beginTransaction();
     const invoiceNo = await nextInvoiceNumber(connection);
+    await saveBillingCustomersToUsers(connection, billing.customers);
     const userId = await findBillingUserId(connection, billing.customers);
     const [result] = await connection.execute(
       `INSERT INTO billings
@@ -629,6 +638,7 @@ async function createBillingFromTackOrder(orderId, billingOptions) {
     }
     const billing = billingFromTackOrder(order, billingOptions);
     billing.invoice_no = await nextInvoiceNumber(connection);
+    await saveBillingCustomersToUsers(connection, billing.customers);
     const userId = await findBillingUserId(connection, billing.customers);
     const [result] = await connection.execute(
       `INSERT INTO billings
@@ -832,7 +842,7 @@ module.exports = {
   listBillingFollowUps,
   listBillings,
   markExistingBillsCollectedOnce,
-  renumberLegacyInvoicesOnce,
+  renumberInvoicesGloballyOnce,
   repairTakeOrderAdvanceBalancesOnce,
   recordBillingPayment,
   updateBillingFollowUpStatus,

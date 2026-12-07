@@ -1,6 +1,7 @@
 const express = require('express');
 const {
   getBillingFollowUps,
+  getBillingCustomer,
   getBillings,
   patchBillingFollowUp,
   postBilling,
@@ -14,6 +15,7 @@ const requireAdmin = require('../middleware/requireAdmin');
 const router = express.Router();
 
 router.use(requireAdmin);
+router.get('/customers/lookup', getBillingCustomer);
 router.get('/', getBillings);
 router.post('/', postBilling);
 router.get('/:id/follow-ups', getBillingFollowUps);

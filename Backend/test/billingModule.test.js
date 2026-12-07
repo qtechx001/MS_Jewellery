@@ -6,7 +6,7 @@ const {
   createBillingFromTackOrder,
   initializeBillingModule,
   markExistingBillsCollectedOnce,
-  renumberLegacyInvoicesOnce,
+  renumberInvoicesGloballyOnce,
   recordBillingPayment,
   repairTakeOrderAdvanceBalancesOnce,
   updateBilling
@@ -35,7 +35,7 @@ test('billing startup adds the missing take-order link column and index', async 
 
   try {
     await initializeBillingModule();
-    assert.ok(queries.some((query) => query.includes('CREATE TABLE IF NOT EXISTS billing_invoice_sequences')));
+    assert.ok(queries.some((query) => query.includes('CREATE TABLE IF NOT EXISTS billing_invoice_global_sequence')));
     assert.ok(queries.some((query) => query.includes('tack_order_id BIGINT UNSIGNED NULL')));
     assert.ok(queries.some((query) => query.includes('cash_refund_amount DECIMAL(12,2)')));
     assert.ok(queries.some((query) => query.includes('CREATE INDEX idx_billings_tack_order_id')));
@@ -45,19 +45,22 @@ test('billing startup adds the missing take-order link column and index', async 
   }
 });
 
-test('legacy invoice numbers are renumbered per date and advance stored sequences', async () => {
+test('all invoice numbers share a global sequence across dates', async () => {
   const originalGetConnection = pool.getConnection;
-  const updates = [];
-  const fundReferenceUpdates = [];
-  const savedSequences = new Map();
+  const temporaryBillUpdates = [];
+  const finalBillUpdates = [];
+  const temporaryReferenceUpdates = [];
+  const finalReferenceUpdates = [];
+  let savedSequence = 0;
   let migrationApplied = false;
-  const legacyBills = [
-    { id: 1, invoice_no: 'BILL-20261207-AAAABBBB' },
-    { id: 2, invoice_no: 'BILL-20261207-CCCCDDDD' },
-    { id: 3, invoice_no: 'BILL-20261205-EEEEFFFF' },
-    { id: 4, invoice_no: 'BILL-20261205-GGGGHHHH' },
-    { id: 5, invoice_no: 'BILL-20261205-IIIJJJJJ' },
-    { id: 6, invoice_no: 'BILL-20261204-KKKKLLLL' }
+  const existingBills = [
+    { id: 1, invoice_no: 'BILL-20261204-AAAABBBB' },
+    { id: 2, invoice_no: 'MS-20261205-001' },
+    { id: 3, invoice_no: 'MS-20261205-002' },
+    { id: 4, invoice_no: 'MS-20261205-003' },
+    { id: 5, invoice_no: 'MS-20261207-001' },
+    { id: 6, invoice_no: 'MS-20261207-002' },
+    { id: 7, invoice_no: 'MS-20261207-003' }
   ];
   pool.getConnection = async () => ({
     beginTransaction: async () => {},
@@ -67,23 +70,20 @@ test('legacy invoice numbers are renumbered per date and advance stored sequence
         migrationApplied = true;
         return [{ affectedRows: 1 }];
       }
-      if (query.includes('SELECT id, invoice_no FROM billings')) return [legacyBills];
-      if (query.includes('SELECT invoice_no FROM billings')) {
-        return [[{ invoice_no: 'MS-20261207-003' }]];
-      }
-      if (query.includes('SELECT invoice_date, last_sequence')) {
-        return [[{ invoice_date: '20261207', last_sequence: 2 }]];
-      }
+      if (query.includes('SELECT id, invoice_no FROM billings')) return [existingBills];
+      if (query.includes('SELECT last_sequence FROM billing_invoice_global_sequence')) return [[]];
       if (query.startsWith('UPDATE billings SET invoice_no')) {
-        updates.push(values);
+        if (values[0].startsWith('TMP-')) temporaryBillUpdates.push(values);
+        else finalBillUpdates.push(values);
         return [{ affectedRows: 1 }];
       }
       if (query.startsWith('UPDATE fund_transactions SET related_reference')) {
-        fundReferenceUpdates.push(values);
+        if (values[0].startsWith('TMP-')) temporaryReferenceUpdates.push(values);
+        else finalReferenceUpdates.push(values);
         return [{ affectedRows: 1 }];
       }
-      if (query.includes('INSERT INTO billing_invoice_sequences')) {
-        savedSequences.set(values[0], Math.max(savedSequences.get(values[0]) || 0, values[1]));
+      if (query.includes('INSERT INTO billing_invoice_global_sequence')) {
+        savedSequence = values[0];
         return [{ affectedRows: 1 }];
       }
       throw new Error(`Unexpected billing query: ${query}`);
@@ -94,21 +94,22 @@ test('legacy invoice numbers are renumbered per date and advance stored sequence
   });
 
   try {
-    await renumberLegacyInvoicesOnce();
-    await renumberLegacyInvoicesOnce();
+    await renumberInvoicesGloballyOnce();
+    await renumberInvoicesGloballyOnce();
 
-    assert.deepEqual(updates.map(([invoiceNo, id]) => [id, invoiceNo]), [
-      [1, 'MS-20261207-004'],
-      [2, 'MS-20261207-005'],
-      [3, 'MS-20261205-001'],
-      [4, 'MS-20261205-002'],
-      [5, 'MS-20261205-003'],
-      [6, 'MS-20261204-001']
+    assert.equal(temporaryBillUpdates.length, existingBills.length);
+    assert.deepEqual(finalBillUpdates.map(([invoiceNo, id]) => [id, invoiceNo]), [
+      [1, 'MS-20261204-001'],
+      [2, 'MS-20261205-002'],
+      [3, 'MS-20261205-003'],
+      [4, 'MS-20261205-004'],
+      [5, 'MS-20261207-005'],
+      [6, 'MS-20261207-006'],
+      [7, 'MS-20261207-007']
     ]);
-    assert.equal(fundReferenceUpdates.length, legacyBills.length);
-    assert.equal(savedSequences.get('20261207'), 5);
-    assert.equal(savedSequences.get('20261205'), 3);
-    assert.equal(savedSequences.get('20261204'), 1);
+    assert.equal(temporaryReferenceUpdates.length, existingBills.length);
+    assert.equal(finalReferenceUpdates.length, existingBills.length);
+    assert.equal(savedSequence, existingBills.length);
   } finally {
     pool.getConnection = originalGetConnection;
   }
@@ -118,17 +119,45 @@ test('new bills are saved as fully collected without creating payment entries', 
   const originalGetConnection = pool.getConnection;
   const originalExecute = pool.execute;
   const insertedBills = [];
+  const insertedUsers = [];
   let invoiceSequence = 0;
   let nextBillId = 42;
+  let savedCustomer = null;
   pool.getConnection = async () => ({
     beginTransaction: async () => {},
     execute: async (query, values) => {
-      if (query.includes('INSERT INTO billing_invoice_sequences')) {
+      if (query.includes('INSERT INTO billing_invoice_global_sequence')) {
         invoiceSequence += 1;
         return [{ affectedRows: 1 }];
       }
-      if (query.includes('SELECT last_sequence FROM billing_invoice_sequences')) {
+      if (query.includes('SELECT last_sequence FROM billing_invoice_global_sequence')) {
         return [[{ last_sequence: invoiceSequence }]];
+      }
+      if (query.includes('SELECT user_id, name, phone, email, address, role')) {
+        return [savedCustomer ? [savedCustomer] : []];
+      }
+      if (query.includes('SELECT user_id FROM users WHERE email = ? LIMIT 1')) return [[]];
+      if (query.includes('INSERT INTO users')) {
+        insertedUsers.push(values);
+        savedCustomer = {
+          user_id: 17,
+          name: values[1],
+          email: values[2],
+          phone: values[3],
+          address: values[5],
+          role: 'user',
+          status: 'Inactive'
+        };
+        return [{ insertId: 17 }];
+      }
+      if (query.includes('UPDATE users SET name = ?, email = ?, address = ?')) {
+        savedCustomer = {
+          ...savedCustomer,
+          name: values[0],
+          email: values[1],
+          address: values[2]
+        };
+        return [{ affectedRows: 1 }];
       }
       if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
       if (query.includes('INSERT INTO billings')) {
@@ -161,7 +190,12 @@ test('new bills are saved as fully collected without creating payment entries', 
 
   try {
     const billInput = {
-      customers: [{ phone: '123' }],
+      customers: [{
+        name: 'New Customer',
+        phone: '9876543210',
+        email: 'new.customer@example.com',
+        address: 'Market road'
+      }],
       products: [],
       exchanges: [],
       payment_type: 'FULL_PAYMENT',
@@ -185,6 +219,11 @@ test('new bills are saved as fully collected without creating payment entries', 
     assert.equal(insertedBills[0][12], 0);
     assert.equal(insertedBills[0][13], 0);
     assert.equal(insertedBills[0][14], 17);
+    assert.equal(insertedUsers.length, 1);
+    assert.equal(savedCustomer.name, 'New Customer');
+    assert.equal(savedCustomer.phone, '9876543210');
+    assert.equal(savedCustomer.email, 'new.customer@example.com');
+    assert.equal(savedCustomer.address, 'Market road');
     assert.equal(bill.user_id, 17);
     assert.equal(bill.payment_method, 'UPI');
     assert.equal(bill.paid_amount, 250);
@@ -410,11 +449,11 @@ test('take-order bills support legacy unit prices and record collection atomical
   pool.getConnection = async () => ({
     beginTransaction: async () => events.push('begin'),
     execute: async (query, values) => {
-      if (query.includes('INSERT INTO billing_invoice_sequences')) {
+      if (query.includes('INSERT INTO billing_invoice_global_sequence')) {
         invoiceSequence += 1;
         return [{ affectedRows: 1 }];
       }
-      if (query.includes('SELECT last_sequence FROM billing_invoice_sequences')) {
+      if (query.includes('SELECT last_sequence FROM billing_invoice_global_sequence')) {
         return [[{ last_sequence: invoiceSequence }]];
       }
       if (query.includes('FROM tack_orders')) return [[order]];
@@ -512,11 +551,11 @@ test('take-order Exchange Gold collection uses the server-calculated remaining b
   pool.getConnection = async () => ({
     beginTransaction: async () => {},
     execute: async (query, values) => {
-      if (query.includes('INSERT INTO billing_invoice_sequences')) {
+      if (query.includes('INSERT INTO billing_invoice_global_sequence')) {
         invoiceSequence += 1;
         return [{ affectedRows: 1 }];
       }
-      if (query.includes('SELECT last_sequence FROM billing_invoice_sequences')) {
+      if (query.includes('SELECT last_sequence FROM billing_invoice_global_sequence')) {
         return [[{ last_sequence: invoiceSequence }]];
       }
       if (query.includes('FROM tack_orders')) return [[order]];
