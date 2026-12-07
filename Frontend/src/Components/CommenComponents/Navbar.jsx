@@ -154,7 +154,7 @@ const Navbar = () => {
     after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all after:duration-300
     ${
       isActive
-        ? "text-[#F28900] after:w-8"
+        ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
         : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
     }`;
 
@@ -355,7 +355,7 @@ const Navbar = () => {
                   aria-expanded={openDropdown === "categories"}
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "categories" || hasCategoryFilter
-                      ? "text-[#F28900] after:w-8"
+                      ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
                       : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
@@ -392,7 +392,7 @@ const Navbar = () => {
                               onClick={() => handleCategoryClick(category)}
                               aria-current={isCategoryActive(category.name) ? "page" : undefined}
                               className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium ${
-                                isCategoryActive(category.name) ? "text-[#8c5e13]" : "text-[#30271b]"
+                                isCategoryActive(category.name) ? "text-[#8c5e13] hover:text-[#0571BA]" : "text-[#30271b] hover:text-[#0571BA]"
                               }`}
                             >
                               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#fbf5e9]">
@@ -408,7 +408,7 @@ const Navbar = () => {
                               type="button"
                               aria-label={`Show ${category.name} subcategories`}
                               onClick={() => setSelectedCategory(category)}
-                              className="rounded-md p-2 text-[#b47a25] transition hover:text-[#7c5318]"
+                              className="rounded-md p-2 text-[#b47a25] transition hover:text-[#0571BA]"
                             >
                               <ChevronRight size={16} />
                             </button>
@@ -428,7 +428,7 @@ const Navbar = () => {
                               key={subcategory}
                               type="button"
                               onClick={() => handleCategoryClick(selectedCategory, subcategory)}
-                              className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-[#514638] transition hover:bg-[#fff8e9] hover:text-[#8c5e13]"
+                              className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-[#514638] transition hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                             >
                               {subcategory}
                             </button>
@@ -458,7 +458,7 @@ const Navbar = () => {
                   aria-expanded={openDropdown === "metals"}
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "metals" || hasMetalFilter
-                      ? "text-[#F28900] after:w-8"
+                      ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
                       : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
@@ -485,8 +485,8 @@ const Navbar = () => {
                         type="button"
                         onClick={() => handleMetalClick(metal.name)}
                         aria-current={isMetalActive(metal.name) ? "page" : undefined}
-                        className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm font-medium transition hover:bg-[#fff8e9] hover:text-[#8c5e13] ${
-                          isMetalActive(metal.name) ? "bg-[#fff0cf] text-[#8c5e13]" : "text-[#30271b]"
+                        className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm font-medium transition hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
+                          isMetalActive(metal.name) ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-[#30271b]"
                         }`}
                       >
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#efe5d4] bg-[#fbf5e9]">
@@ -515,7 +515,7 @@ const Navbar = () => {
                   aria-haspopup="true"
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "pages" || isInfoPageActive
-                      ? "text-[#F28900] after:w-8"
+                      ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
                       : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
@@ -537,8 +537,8 @@ const Navbar = () => {
                         className={({ isActive }) =>
                           `block rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                             isActive
-                              ? "bg-[#fff0cf] text-[#8c5e13]"
-                              : "text-[#30271b] hover:bg-[#fff8e9] hover:text-[#8c5e13]"
+                              ? "bg-[#0571BA]/10 text-[#0571BA] hover:text-[#0571BA]"
+                              : "text-[#30271b] hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                           }`
                         }
                       >
@@ -792,7 +792,7 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive
-                      ? "bg-[#0571BA] text-white"
+                      ? "bg-[#0571BA]/10 text-[#0571BA]"
                       : "text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                   }`
                 }
@@ -806,7 +806,7 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive && !hasCollectionFilter
-                      ? "bg-[#0571BA] text-white"
+                      ? "bg-[#0571BA]/10 text-[#0571BA]"
                       : "text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                   }`
                 }
@@ -821,8 +821,8 @@ const Navbar = () => {
                     openDropdown === "categories" ? null : "categories"
                   )
                 }
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 hover:text-[#F28900] ${
-                  hasCategoryFilter ? "bg-[#0571BA] text-white" : "text-black"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
+                  hasCategoryFilter ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-black"
                 }`}
               >
                 Category
@@ -842,8 +842,8 @@ const Navbar = () => {
                       type="button"
                       onClick={() => handleCategoryClick(category)}
                       aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10 hover:text-[#F28900] ${
-                        isCategoryActive(category.name) ? "bg-[#0571BA] font-semibold text-white" : "text-black/80"
+                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
+                        isCategoryActive(category.name) ? "bg-[#0571BA]/10 font-semibold text-[#0571BA]" : "text-black/80"
                       }`}
                     >
                       {category.name}
@@ -859,8 +859,8 @@ const Navbar = () => {
                     openDropdown === "metals" ? null : "metals"
                   )
                 }
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 hover:text-[#F28900] ${
-                  hasMetalFilter ? "bg-[#0571BA] text-white" : "text-black"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
+                  hasMetalFilter ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-black"
                 }`}
               >
                 Metal
@@ -880,8 +880,8 @@ const Navbar = () => {
                       type="button"
                       onClick={() => handleMetalClick(metal.name)}
                       aria-current={isMetalActive(metal.name) ? "page" : undefined}
-                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10 hover:text-[#F28900] ${
-                        isMetalActive(metal.name) ? "bg-[#0571BA] font-semibold text-white" : "text-black/80"
+                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
+                        isMetalActive(metal.name) ? "bg-[#0571BA]/10 font-semibold text-[#0571BA]" : "text-black/80"
                       }`}
                     >
                       {metal.name}
@@ -894,8 +894,8 @@ const Navbar = () => {
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
                 aria-expanded={openDropdown === "pages"}
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 hover:text-[#F28900] ${
-                  isInfoPageActive ? "bg-[#0571BA] text-white" : "text-black"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
+                  isInfoPageActive ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-black"
                 }`}
               >
                 Pages
@@ -915,7 +915,7 @@ const Navbar = () => {
                       className={({ isActive }) =>
                         `block rounded-lg px-3 py-2.5 text-sm transition ${
                           isActive
-                            ? "bg-[#0571BA] font-semibold text-white"
+                            ? "bg-[#0571BA]/10 font-semibold text-[#0571BA] hover:text-[#0571BA]"
                             : "text-black/80 hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                         }`
                       }
