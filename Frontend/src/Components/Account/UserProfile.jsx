@@ -262,7 +262,7 @@ const UserProfile = () => {
               </button>
             )}
             <button type="button" onClick={handleLogout}
-              className="flex items-center justify-center gap-2 rounded-full bg-red-500/90 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-white transition hover:bg-red-600">
+              className="flex items-center justify-center gap-2 rounded-full border border-brand-orange/70 bg-brand-blue-dark px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark">
               <FiLogOut size={14} /> Logout
             </button>
           </div>
