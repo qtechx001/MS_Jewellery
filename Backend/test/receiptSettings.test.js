@@ -4,6 +4,7 @@ const {
   DEFAULT_RECEIPT_SETTINGS,
   normalizeSettings
 } = require('../src/controllers/receiptSettingsController');
+const { mergeReceiptSettings } = require('../src/modules/receiptSettingsModule');
 
 test('normalizes receipt settings and fills omitted values with defaults', () => {
   const result = normalizeSettings({ shopName: '  My Shop  ' });
@@ -11,6 +12,23 @@ test('normalizes receipt settings and fills omitted values with defaults', () =>
   assert.equal(result.settings.shopName, 'My Shop');
   assert.equal(result.settings.logoUrl, DEFAULT_RECEIPT_SETTINGS.logoUrl);
   assert.equal(result.settings.footerMessage, DEFAULT_RECEIPT_SETTINGS.footerMessage);
+  assert.equal(
+    result.settings.address,
+    'No. 84/A, Dharmaraja Koil Street, Tirupattur District, Tamil Nadu – 635601'
+  );
+  assert.equal(result.settings.phone, '+91 88707 00108');
+});
+
+test('replaces known legacy receipt contact details while preserving custom settings', () => {
+  const result = mergeReceiptSettings({
+    address: 'No.58 Vaitheeshwaran Nagar, Tirupattur - 635653',
+    phone: '+91 96591 33504',
+    email: 'shop@example.com'
+  });
+
+  assert.equal(result.address, DEFAULT_RECEIPT_SETTINGS.address);
+  assert.equal(result.phone, DEFAULT_RECEIPT_SETTINGS.phone);
+  assert.equal(result.email, 'shop@example.com');
 });
 
 test('accepts supported receipt logo paths, URLs, and embedded images', () => {

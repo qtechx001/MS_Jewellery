@@ -21,6 +21,12 @@ import {
   ChevronRight,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
+import {
+  SHOP_ADDRESS,
+  SHOP_PHONE_E164,
+  SHOP_PHONE_LABEL,
+  SHOP_WHATSAPP_URL
+} from "../../utils/shopContact";
 
 const Footer = () => {
   const [email, setEmail] = useState("");
@@ -65,7 +71,7 @@ const Footer = () => {
     },
     {
       label: "WhatsApp",
-      href: "https://wa.me/919876543210",
+      href: SHOP_WHATSAPP_URL,
       icon: <FaWhatsapp />,
     },
     {
@@ -252,14 +258,14 @@ const Footer = () => {
             <div className="space-y-5">
 
               <a
-                href="tel:+919876543210"
+                href={`tel:${SHOP_PHONE_E164}`}
                 className="group flex items-start gap-3 text-sm leading-6 text-[color-mix(in_srgb,var(--surface-card)_80%,transparent)] transition hover:text-brand-orange-light"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/60 text-brand-orange">
                   <Phone size={16} />
                 </span>
                 <span className="break-words pt-1">
-                  +91 98765 43210
+                  {SHOP_PHONE_LABEL}
                 </span>
               </a>
 
@@ -280,9 +286,7 @@ const Footer = () => {
                   <MapPin size={16} />
                 </span>
                 <span className="pt-1">
-                  Chennai, Tamil Nadu,
-                  <br />
-                  India
+                  {SHOP_ADDRESS}
                 </span>
               </div>
 

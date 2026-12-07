@@ -12,10 +12,13 @@ import {
 } from "lucide-react";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import {
+  SHOP_ADDRESS,
+  SHOP_PHONE_E164,
+  SHOP_PHONE_LABEL,
+  SHOP_WHATSAPP_URL
+} from "../../utils/shopContact";
 
-const SHOP_PHONE = "9659133504";
-const SHOP_PHONE_LABEL = "+91 96591 33504";
-const SHOP_ADDRESS = "No.58 Vaitheeshwaran Nagar, Tirupattur - 635653";
 const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP_ADDRESS)}`;
 
 export default function ContactPage() {
@@ -35,7 +38,7 @@ export default function ContactPage() {
       "",
       form.message.trim()
     ].join("\n");
-    window.open(`https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    window.open(`${SHOP_WHATSAPP_URL}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   };
 
   const inputClass =
@@ -48,8 +51,8 @@ export default function ContactPage() {
       <PageContainer>
         <section className="grid grid-cols-1 divide-y divide-brand-blue/15 rounded-b-2xl border border-t-0 border-brand-blue/15 bg-[var(--surface-card)] shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label="Contact options">
           {[
-            { icon: Phone, title: "Call Us", detail: SHOP_PHONE_LABEL, href: `tel:+91${SHOP_PHONE}` },
-            { icon: MessageCircle, title: "WhatsApp", detail: "Chat with our team", href: `https://wa.me/${SHOP_PHONE}` },
+            { icon: Phone, title: "Call Us", detail: SHOP_PHONE_LABEL, href: `tel:${SHOP_PHONE_E164}` },
+            { icon: MessageCircle, title: "WhatsApp", detail: "Chat with our team", href: SHOP_WHATSAPP_URL },
             { icon: MapPin, title: "Visit Us", detail: "Tirupattur Showroom", href: MAP_URL }
           ].map(({ icon: Icon, title, detail, href }) => (
             <a
@@ -141,7 +144,7 @@ export default function ContactPage() {
               <div>
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">Need Assistance?</h3>
                 <p className="mt-1 text-xs text-[var(--text-muted)]">Call or WhatsApp our team for help with your enquiry.</p>
-                <a href={`tel:+91${SHOP_PHONE}`} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-blue hover:text-brand-blue-dark">
+                <a href={`tel:${SHOP_PHONE_E164}`} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-blue hover:text-brand-blue-dark">
                   <Phone size={13} aria-hidden="true" /> {SHOP_PHONE_LABEL}
                 </a>
               </div>

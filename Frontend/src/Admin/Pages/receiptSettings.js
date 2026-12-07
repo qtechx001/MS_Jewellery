@@ -1,11 +1,12 @@
 import api from "../../api";
+import { SHOP_ADDRESS, SHOP_PHONE_LABEL } from "../../utils/shopContact";
 
 export const DEFAULT_RECEIPT_SETTINGS = {
   shopName: "MS Jewellery",
   logoUrl: "/images/MS_Jewel.png",
-  address: "Tirupattur – Singarapet Road, Tirupattur, Tirupathur, Tirupattur, Tamil Nadu, 635600, India",
+  address: SHOP_ADDRESS,
   gstNumber: "",
-  phone: "",
+  phone: SHOP_PHONE_LABEL,
   email: "",
   footerMessage: "Thank you for choosing us. We value your trust and look forward to serving you again."
 };
