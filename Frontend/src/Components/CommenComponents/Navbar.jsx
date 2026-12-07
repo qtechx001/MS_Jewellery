@@ -162,7 +162,7 @@ const Navbar = () => {
     "relative flex min-w-[52px] flex-col items-center gap-1 text-brand-black transition duration-300 hover:text-brand-blue";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light shadow-sm transition duration-300 group-hover:border-brand-orange group-hover:bg-brand-orange group-hover:text-brand-blue-dark";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light shadow-sm transition duration-300 group-hover:border-brand-orange-light group-hover:bg-brand-orange-light group-hover:text-brand-blue-dark";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -591,7 +591,7 @@ const Navbar = () => {
                   <button
                     type="submit"
                     aria-label="Submit search"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange hover:bg-brand-orange hover:text-brand-blue-dark"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
                   >
                     <Search size={20} />
                   </button>
@@ -718,7 +718,7 @@ const Navbar = () => {
                   setWishlistOpen(true);
                 }}
                 aria-label="Wishlist"
-                className="relative rounded-full bg-brand-blue-dark p-2 text-brand-orange-light transition hover:bg-brand-orange hover:text-brand-blue-dark"
+                className="relative rounded-full bg-brand-blue-dark p-2 text-brand-orange-light transition hover:bg-brand-orange-light hover:text-brand-blue-dark"
               >
                 <Heart size={21} />
                 {wishlistCount > 0 && (
@@ -733,7 +733,7 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
-                className="rounded-full border border-brand-blue-dark bg-brand-blue-dark p-2 text-white transition hover:border-brand-orange hover:bg-brand-orange hover:text-brand-black"
+                className="rounded-full border border-brand-blue-dark bg-brand-blue-dark p-2 text-white transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
               >
                 {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
               </button>
@@ -765,7 +765,7 @@ const Navbar = () => {
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange hover:bg-brand-orange hover:text-brand-blue-dark"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
               >
                 <Search size={18} />
               </button>
