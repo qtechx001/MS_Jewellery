@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   CalendarDays,
   ChevronRight,
@@ -126,24 +126,7 @@ function RateCard({ group, current }) {
 }
 
 export default function TodayGoldRate() {
-  const { current, loading, error, refresh } = useGoldRates();
-  const [isRatesOpen, setIsRatesOpen] = useState(false);
-  const [selectedMetal, setSelectedMetal] = useState(null);
-
-  useEffect(() => {
-    if (!isRatesOpen) return undefined;
-
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") setIsRatesOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      document.body.style.overflow = "";
-    };
-  }, [isRatesOpen]);
+  const { current, loading, openRates } = useGoldRates();
 
   return (
     <section className="bg-[var(--surface-canvas)] py-4 sm:py-6" aria-labelledby="today-gold-rate-title">
@@ -174,10 +157,7 @@ export default function TodayGoldRate() {
                   <button
                     key={metal}
                     type="button"
-                    onClick={() => {
-                      setSelectedMetal(metal);
-                      setIsRatesOpen(true);
-                    }}
+                    onClick={() => openRates(metal)}
                     aria-label={`View ${metal} rates`}
                     className="flex min-w-0 items-center gap-2 border-[color-mix(in_srgb,var(--surface-card)_15%,transparent)] text-left transition hover:brightness-110 focus-visible:rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange min-[480px]:justify-center min-[480px]:border-r min-[480px]:last:border-r-0 min-[480px]:last:pr-0 min-[480px]:sm:flex-col min-[480px]:sm:gap-1 min-[480px]:sm:border-r min-[480px]:sm:pr-3 md:border-r"
                   >
@@ -202,10 +182,7 @@ export default function TodayGoldRate() {
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedMetal(null);
-                  setIsRatesOpen(true);
-                }}
+                onClick={() => openRates()}
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-2.5 text-xs font-bold text-brand-black shadow-md transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--surface-card)] focus-visible:ring-offset-2 focus-visible:ring-offset-brand-blue-dark sm:px-5"
               >
                 View Today&apos;s Rates <ChevronRight size={15} aria-hidden="true" />
@@ -214,20 +191,51 @@ export default function TodayGoldRate() {
           </div>
         </div>
       </PageContainer>
+    </section>
+  );
+}
 
-      {isRatesOpen && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-brand-blue-dark/70 p-3 backdrop-blur-sm sm:p-6"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsRatesOpen(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="metal-rates-dialog-title"
-            className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-brand-blue/20 bg-[var(--surface-canvas)] shadow-2xl sm:rounded-3xl"
-          >
+export function MetalRatesDialog() {
+  const {
+    current,
+    loading,
+    error,
+    refresh,
+    isRatesOpen,
+    selectedMetal,
+    closeRates
+  } = useGoldRates();
+
+  useEffect(() => {
+    if (!isRatesOpen) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") closeRates();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = "";
+    };
+  }, [isRatesOpen, closeRates]);
+
+  if (!isRatesOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-brand-blue-dark/70 p-3 backdrop-blur-sm sm:p-6"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) closeRates();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="metal-rates-dialog-title"
+        className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-brand-blue/20 bg-[var(--surface-canvas)] shadow-2xl sm:rounded-3xl"
+      >
             <header className="flex items-start justify-between gap-4 bg-gradient-to-r from-brand-blue-dark via-brand-blue to-brand-blue-dark px-4 py-4 text-[var(--surface-card)] sm:px-6 sm:py-5">
               <div className="min-w-0">
                 <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-brand-orange sm:text-[10px]">Today&apos;s Market Rates</p>
@@ -240,7 +248,7 @@ export default function TodayGoldRate() {
               </div>
               <button
                 type="button"
-                onClick={() => setIsRatesOpen(false)}
+                onClick={closeRates}
                 aria-label="Close rates"
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[color-mix(in_srgb,var(--surface-card)_25%,transparent)] text-[var(--surface-card)] transition hover:bg-[color-mix(in_srgb,var(--surface-card)_10%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
               >
@@ -284,9 +292,7 @@ export default function TodayGoldRate() {
                 </button>
               </footer>
             </div>
-          </section>
-        </div>
-      )}
-    </section>
+      </section>
+    </div>
   );
 }

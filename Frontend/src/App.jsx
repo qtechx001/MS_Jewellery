@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "./Components/CommenComponents/Navbar";
 import Header from "./Components/CommenComponents/Header";
 import Footer from "./Components/CommenComponents/Footer";
+import { MetalRatesDialog } from "./Components/Home/TodayGoldRate";
 
 import "react-toastify/dist/ReactToastify.css";
 import ScrollToTop from "./Components/CommenComponents/ScrollToTop";
@@ -24,6 +25,7 @@ function App() {
       <ScrollNavigator/>
       <Outlet />
       <Footer />
+      <MetalRatesDialog />
     </section>
   );
 }

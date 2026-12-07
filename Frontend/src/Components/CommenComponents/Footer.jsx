@@ -21,6 +21,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
+import useGoldRates from "../../PrivateRouter/useGoldRates";
 import {
   SHOP_ADDRESS,
   SHOP_PHONE_E164,
@@ -29,6 +30,7 @@ import {
 } from "../../utils/shopContact";
 
 const Footer = () => {
+  const { openRates } = useGoldRates();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -45,7 +47,7 @@ const Footer = () => {
     { label: "Home", to: "/" },
     { label: "About Us", to: "/about" },
     { label: "Explore", to: "/explore" },
-    { label: "Metal Rates", to: "/metal" },
+    { label: "Metal Rates" },
     { label: "Contact Us", to: "/contactus" },
   ];
 
@@ -208,13 +210,28 @@ const Footer = () => {
             <ul className="space-y-4">
               {links.map((link) => (
                 <li key={link.label}>
-                  <Link to={link.to} className={footerLink}>
-                    <ChevronRight
-                      size={15}
-                      className="shrink-0 text-brand-orange"
-                    />
-                    {link.label}
-                  </Link>
+                  {link.label === "Metal Rates" ? (
+                    <button
+                      type="button"
+                      onClick={() => openRates()}
+                      aria-haspopup="dialog"
+                      className={`${footerLink} w-full border-0 bg-transparent p-0 text-left font-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange`}
+                    >
+                      <ChevronRight
+                        size={15}
+                        className="shrink-0 text-brand-orange"
+                      />
+                      {link.label}
+                    </button>
+                  ) : (
+                    <Link to={link.to} className={footerLink}>
+                      <ChevronRight
+                        size={15}
+                        className="shrink-0 text-brand-orange"
+                      />
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
