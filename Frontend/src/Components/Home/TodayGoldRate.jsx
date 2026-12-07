@@ -151,8 +151,8 @@ export default function TodayGoldRate() {
         <div className="relative isolate overflow-hidden rounded-2xl border border-brand-blue/30 bg-gradient-to-r from-brand-blue-dark via-brand-blue to-brand-blue-dark px-4 py-5 text-[var(--surface-card)] shadow-lg sm:px-6 sm:py-6 lg:px-8">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[42%] bg-cover bg-center opacity-35 sm:block"
-            style={{ backgroundImage: "linear-gradient(90deg, var(--brand-blue-dark) 0%, transparent 100%), url('/images/goldproduct.png')" }}
+            className="pointer-events-none absolute inset-0 -z-10 hidden bg-cover bg-center opacity-35 sm:block"
+            style={{ backgroundImage: "url('/images/goldproduct.png')" }}
           />
           <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 -z-10 h-48 w-48 rounded-full border-[22px] border-brand-orange/10" />
 
