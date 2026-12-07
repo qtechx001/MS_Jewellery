@@ -240,7 +240,7 @@ const UserProfile = () => {
               onClick={() => setActiveTab(id)}
               className={`inline-flex w-full min-w-0 items-center justify-start gap-2 rounded-lg px-3 py-3 text-left text-xs font-bold transition sm:text-sm ${
                 activeTab === id
-                  ? "bg-brand-blue-dark text-brand-orange-light shadow-sm"
+                ? "bg-brand-blue-dark text-white shadow-sm"
                   : "text-brand-blue-dark/70 hover:bg-brand-orange-light/15 hover:text-brand-blue-dark"
               }`}
             >
