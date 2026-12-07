@@ -316,7 +316,7 @@ const Navbar = () => {
               aria-label="MS Jewellery home"
             >
               <img
-                src="/images/ms-jewellery.svg"
+                src="/images/MS_Jewel.png"
                 alt="MS Jewellery"
                 className="h-12 w-24 object-contain sm:h-14 sm:w-28 lg:h-[62px] lg:w-36"
               />

@@ -160,7 +160,7 @@ const Footer = () => {
 
             <Link to="/" className="inline-flex items-center">
               <img
-                src="/images/ms-jewellery.svg"
+                src="/images/MS_Jewel.png"
                 alt="MS Jewellery"
                 className="h-24 w-60 object-contain object-left"
               />

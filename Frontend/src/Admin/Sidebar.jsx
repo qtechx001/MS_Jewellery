@@ -261,7 +261,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           <div className={`relative flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-black/15 ring-1 ring-white/30">
               <img
-                src="/images/ms-jewellery.svg"
+                src="/images/MS_Jewel.png"
                 alt="MS Jewellery"
                 className="w-11 h-11 object-contain"
               />

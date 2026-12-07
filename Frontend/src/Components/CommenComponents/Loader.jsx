@@ -7,7 +7,7 @@ const Loader = () => (
         <span className="absolute inset-0 rounded-full border-2 border-[#E9E2D2]" />
         <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[#C69A32] border-r-[#C69A32]" />
         <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full bg-[#FBF8EF] p-2">
-          <img src="/images/ms-jewellery.svg" alt="MS Jewellery" className="h-full w-full object-contain" />
+          <img src="/images/MS_Jewel.png" alt="MS Jewellery" className="h-full w-full object-contain" />
         </div>
       </div>
 

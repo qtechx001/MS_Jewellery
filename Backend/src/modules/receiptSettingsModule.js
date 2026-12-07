@@ -2,7 +2,7 @@ const { pool } = require('../config/db');
 
 const DEFAULT_RECEIPT_SETTINGS = {
   shopName: 'MS Jewellery',
-  logoUrl: '/images/ms-jewellery.svg',
+  logoUrl: '/images/MS_Jewel.png',
   address: 'Tirupattur – Singarapet Road, Tirupattur, Tirupathur, Tirupattur, Tamil Nadu, 635600, India',
   gstNumber: '',
   phone: '',
