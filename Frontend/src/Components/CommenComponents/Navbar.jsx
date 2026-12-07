@@ -162,7 +162,7 @@ const Navbar = () => {
     "relative flex min-w-[52px] flex-col items-center gap-1 text-black transition duration-300 hover:text-[#0571BA]";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[#0571BA] bg-[#0571BA] text-white shadow-sm transition duration-300 group-hover:border-[#F28900] group-hover:bg-[#F28900]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white shadow-sm transition duration-300 group-hover:bg-[#F28900]";
 
   const handleSearch = (event) => {
     event.preventDefault();
