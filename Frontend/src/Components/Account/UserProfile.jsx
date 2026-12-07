@@ -8,6 +8,7 @@ import {
 import { FaRegGem } from "react-icons/fa";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
+import { useConfirmation } from "../../PrivateRouter/ConfirmationContext";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import api from "../../api";
@@ -157,6 +158,7 @@ const LoanCard = ({ loan }) => {
 const UserProfile = () => {
   const { user, logout } = useAuth();
   const { wishlist, toggleWishlist } = useContext(StoreContext);
+  const confirm = useConfirmation();
   const navigate = useNavigate();
 
   const [loans, setLoans]       = useState([]);
@@ -179,7 +181,12 @@ const UserProfile = () => {
   }, []);
 
   const handleLogout = async () => {
-    if (!window.confirm("Are you sure you want to log out?")) return;
+    const confirmed = await confirm({
+      title: "Log out?",
+      message: "Are you sure you want to log out of your account?",
+      confirmLabel: "Log Out"
+    });
+    if (!confirmed) return;
 
     try {
       await logout();
