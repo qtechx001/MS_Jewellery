@@ -59,11 +59,11 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip font-sans flex bg-[#faf9f8] relative selection:bg-primary selection:text-white">
+    <div className="min-h-screen w-full overflow-x-clip font-sans flex bg-[#f4f7fb] relative selection:bg-primary selection:text-white">
 
       {/* Background Accents */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-pink-100/40 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 right-[20%] w-[400px] h-[400px] bg-yellow-100/30 rounded-full blur-[80px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-sky-100/60 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-0 right-[20%] w-[400px] h-[400px] bg-orange-100/45 rounded-full blur-[80px] pointer-events-none" />
 
       <svg width="0" height="0" className="absolute">
         <defs>
@@ -76,7 +76,7 @@ function Login() {
       {/* LEFT IMAGE */}
       <div className="hidden lg:block lg:w-5/12 relative min-h-screen z-20 drop-shadow-[20px_0_30px_rgba(0,0,0,0.15)]">
         <div
-          className="absolute inset-0 bg-gradient-to-b from-yellow-200 via-yellow-500 to-yellow-700 w-[101.5%] h-full z-10"
+          className="absolute inset-0 bg-gradient-to-b from-orange-200 via-[#f28900] to-[#bd6500] w-[101.5%] h-full z-10"
           style={{ clipPath: 'url(#sCurve)' }}
         />
         <div
@@ -97,9 +97,9 @@ function Login() {
               Discover beautifully crafted gold jewellery for life's most meaningful moments.
             </p>
             <div className="flex items-center gap-3 mt-6">
-              <div className="h-[2px] w-10 bg-gradient-to-r from-yellow-400 to-transparent" />
-              <span className="text-yellow-400 text-sm drop-shadow-lg shadow-yellow-400">✦</span>
-              <div className="h-[2px] w-10 bg-gradient-to-l from-yellow-400 to-transparent" />
+              <div className="h-[2px] w-10 bg-gradient-to-r from-[#f28900] to-transparent" />
+              <span className="text-[#f28900] text-sm drop-shadow-lg shadow-orange-400">✦</span>
+              <div className="h-[2px] w-10 bg-gradient-to-l from-[#f28900] to-transparent" />
             </div>
           </div>
         </div>
@@ -111,17 +111,14 @@ function Login() {
 
           {/* Logo & Header */}
           <div className="text-center mb-5">
-            <div className="flex justify-center mb-2 relative">
-              <div className="absolute inset-0 bg-yellow-400/20 blur-xl rounded-full scale-150" />
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" className="text-yellow-600 relative z-10 drop-shadow-sm">
-                <path d="M12 22C12 22 19 18 19 12C19 9 17 6.5 14.5 5.5C13.5 5.1 12.5 5 12 5C11.5 5 10.5 5.1 9.5 5.5C7 6.5 5 9 5 12C5 18 12 22 12 22Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M12 22C12 22 15.5 17 15.5 11C15.5 7.5 13.5 4 12 2C10.5 4 8.5 7.5 8.5 11C8.5 17 12 22 12 22Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M14.5 5.5C16.5 4.5 19 4.5 21 6C21 11 17 17 12 22" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M9.5 5.5C7.5 4.5 5 4.5 3 6C3 11 7 17 12 22" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
+            <div className="mb-2 flex justify-center">
+              <img
+                src="/images/MS_Jewel.png"
+                alt="MS Jewellery"
+                className="h-24 w-36 rounded-xl bg-white p-2 object-contain shadow-sm"
+              />
             </div>
-            
-            <p className="text-xs text-yellow-700 font-bold tracking-[0.2em] uppercase mb-4">A little more sparkle, every day</p>
+            <p className="text-xs text-[#075b93] font-bold tracking-[0.2em] uppercase mb-4">A little more sparkle, every day</p>
             <h3 className="text-xl font-serif text-gray-800 mb-1">Welcome Back</h3>
             <p className="text-gray-500 text-sm">Sign in to explore jewellery made for every occasion.</p>
           </div>
@@ -226,7 +223,7 @@ function Login() {
             </div>
 
             <div className="flex justify-center">
-              <Link to="/" className="inline-flex items-center gap-2 rounded-xl border border-yellow-200 bg-white px-4 py-2 text-sm font-semibold text-yellow-800 shadow-sm transition hover:border-yellow-300 hover:bg-yellow-50 focus:outline-none focus:ring-2 focus:ring-yellow-500/30">
+              <Link to="/" className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-[#084b78] shadow-sm transition hover:border-orange-300 hover:bg-orange-50 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
                 <Home size={16} aria-hidden="true" /> Home
               </Link>
             </div>

@@ -346,7 +346,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
     { label: "Closed", value: stats.closed, note: "Closed or not interested", icon: X, color: "rose" }
   ], [stats]);
 
-  const inputClass = "mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-normal text-slate-800 outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-800/10";
+  const inputClass = "mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-normal text-slate-800 outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-800/10";
 
   if (isForm) {
     return <main
@@ -366,7 +366,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
           : ""}
       >
       {!isPopup && !isPublicEnquiry ? (
-        <header className="relative isolate overflow-hidden mb-5 rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+        <header className="relative isolate overflow-hidden mb-5 rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
           <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
           <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -403,7 +403,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
               <Field label={<>Customer Name <b className="text-rose-600">*</b></>} className="xl:col-span-3"><input required maxLength={150} value={form.customer_name} onChange={(event) => setField("customer_name", event.target.value)} placeholder="Enter customer name" className={inputClass} /></Field>
               <Field label={<>Mobile Number <b className="text-rose-600">*</b></>} className="xl:col-span-2"><input required maxLength={32} type="tel" value={form.phone} onChange={(event) => setField("phone", event.target.value)} placeholder="Enter mobile number" className={inputClass} /></Field>
-              <a href={`https://wa.me/${whatsAppNumber(form.phone)}`} target="_blank" rel="noreferrer" className={`mt-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-white xl:col-span-1 ${form.phone ? "bg-[#008577] hover:bg-[#00695C]" : "pointer-events-none bg-slate-300"}`}><MessageCircle size={15} />WhatsApp</a>
+              <a href={`https://wa.me/${whatsAppNumber(form.phone)}`} target="_blank" rel="noreferrer" className={`mt-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-white xl:col-span-1 ${form.phone ? "bg-[#1687C8] hover:bg-[#00695C]" : "pointer-events-none bg-slate-300"}`}><MessageCircle size={15} />WhatsApp</a>
               <Field label="Email Address" className="xl:col-span-2"><input type="email" maxLength={254} value={form.email} onChange={(event) => setField("email", event.target.value)} placeholder="Enter email address" className={inputClass} /></Field>
               <Field label="Alternate Number" className="xl:col-span-2"><input type="tel" maxLength={32} value={form.alternate_phone} onChange={(event) => setField("alternate_phone", event.target.value)} placeholder="Enter alternate number" className={inputClass} /></Field>
               <Field label="Address" className="sm:col-span-2 xl:col-span-2"><textarea maxLength={2000} value={form.address} onChange={(event) => setField("address", event.target.value)} placeholder="Enter address" className={`${inputClass} min-h-[58px] resize-y`} /></Field>
@@ -453,7 +453,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
 
         {!isPublicEnquiry && <aside className="space-y-3">
           <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <h2 className="flex items-center gap-2 text-xs font-extrabold text-slate-900"><MessageCircle size={16} className="text-[#008577]" />Enquiry Status</h2>
+            <h2 className="flex items-center gap-2 text-xs font-extrabold text-slate-900"><MessageCircle size={16} className="text-[#1687C8]" />Enquiry Status</h2>
             <div className="mt-3 space-y-1">
               {STATUSES.map((status) => <label key={status} className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[11px] ${form.status === status ? "bg-emerald-50 font-bold text-slate-800" : "text-slate-600"}`}><input type="radio" name="status" value={status} checked={form.status === status} onChange={() => setField("status", status)} className="accent-emerald-700" />{status}</label>)}
             </div>
@@ -535,7 +535,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
     </section>
 
     <section aria-label="Search and filter enquiries" className="grid min-w-0 gap-2.5 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-      <label className="relative w-full min-w-0 lg:max-w-sm"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><span className="sr-only">Search enquiries</span><input value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="Search by name, phone, email, product..." className="min-h-9 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-xs outline-none focus:border-[#008577]" /></label>
+      <label className="relative w-full min-w-0 lg:max-w-sm"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><span className="sr-only">Search enquiries</span><input value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="Search by name, phone, email, product..." className="min-h-9 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-xs outline-none focus:border-[#1687C8]" /></label>
       <div className="grid min-w-0 grid-cols-2 gap-2 lg:flex lg:items-center lg:justify-end">
         <select aria-label="Filter by status" value={statusFilter} onChange={(event) => { setPage(1); setStatusFilter(event.target.value); }} className="min-h-9 w-full min-w-0 truncate rounded-lg border border-slate-200 px-3 text-xs text-slate-700 lg:w-auto"><option value="">All Status</option>{STATUSES.map((status) => <option key={status}>{status}</option>)}</select>
         <select aria-label="Filter by product" value={productFilter} onChange={(event) => { setPage(1); setProductFilter(event.target.value); }} className="min-h-9 w-full min-w-0 truncate rounded-lg border border-slate-200 px-3 text-xs text-slate-700 lg:w-auto"><option value="">All Products</option>{categories.map((category) => <option key={category.catId || category.id || category.name} value={category.name}>{category.name}</option>)}</select>
@@ -552,7 +552,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
     <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
       {viewMode === "table" ? <div className="overflow-x-auto">
         <table className="w-full min-w-[980px] text-left">
-          <thead><tr className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-[10px] uppercase tracking-wide text-emerald-50/90"><th className="rounded-tl-2xl px-4 py-4">S No</th><th className="px-4 py-4">Customer</th><th className="px-4 py-4">Enquiry Details</th><th className="px-4 py-4">Product</th><th className="px-4 py-4">Date &amp; Time</th><th className="px-4 py-4">Status</th><th className="rounded-tr-2xl text-right px-4 py-4">Action</th></tr></thead>
+          <thead><tr className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] text-[10px] uppercase tracking-wide text-emerald-50/90"><th className="rounded-tl-2xl px-4 py-4">S No</th><th className="px-4 py-4">Customer</th><th className="px-4 py-4">Enquiry Details</th><th className="px-4 py-4">Product</th><th className="px-4 py-4">Date &amp; Time</th><th className="px-4 py-4">Status</th><th className="rounded-tr-2xl text-right px-4 py-4">Action</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {loading
               ? <tr><td colSpan="7" className="text-center text-sm text-slate-500 px-4 py-4">Loading enquiries…</td></tr>
@@ -642,7 +642,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
         </div>
         <p className="mt-4 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">{selected.message || "No message provided."}</p>
         <div className="mt-4 flex flex-wrap justify-between gap-2"><span className={`inline-flex items-center rounded-full px-3 py-1.5 text-[11px] font-bold ${statusStyle[selected.status] || statusStyle["New Enquiry"]}`}>{selected.status}</span><div className="flex gap-2">
-          {selected.phone && <a href={`https://wa.me/${whatsAppNumber(selected.phone)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#008577] px-3 py-2 text-xs font-bold text-white"><MessageCircle size={14} />WhatsApp</a>}
+          {selected.phone && <a href={`https://wa.me/${whatsAppNumber(selected.phone)}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-bold text-white"><MessageCircle size={14} />WhatsApp</a>}
           <button type="button" onClick={() => void deleteEnquiry(selected)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700"><Trash2 size={14} />Delete</button>
         </div></div>
       </section>

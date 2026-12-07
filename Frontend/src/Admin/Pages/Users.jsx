@@ -274,7 +274,7 @@ const Users = () => {
             trend: "Users table count",
             sub: "Registered accounts",
             icon: <FiUserPlus />,
-            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
             trendColor: "#86EFAC",
             pulse: true,
@@ -314,7 +314,7 @@ const Users = () => {
             trend: "Active accounts",
             sub: "Enabled profiles",
             icon: <FiUser />,
-            iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
             trendColor: "#7DD3FC",
             pulse: false,
@@ -350,7 +350,7 @@ const Users = () => {
                     <div>
                         <Link
                             to="/admin/settings"
-                            className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#008577]"
+                            className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1687C8]"
                         >
                             <FiChevronLeft size={16} /> Back to Settings
                         </Link>
@@ -359,7 +359,7 @@ const Users = () => {
                         <button
                             type="button"
                             onClick={openAddModal}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#008577]"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#1687C8]"
                         >
                             <FiPlus /> Add Customer
                         </button>
@@ -377,7 +377,7 @@ const Users = () => {
                                     value={searchTerm}
                                     onChange={(event) => setSearchTerm(event.target.value)}
                                     placeholder="Search name, phone, email..."
-                                    className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                                    className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                                 />
                             </label>
                             <div className="flex flex-wrap items-center gap-2 lg:justify-end">
@@ -390,7 +390,7 @@ const Users = () => {
                                     <select
                                         value={statusFilter}
                                         onChange={(event) => setStatusFilter(event.target.value)}
-                                        className="appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-600 outline-none focus:border-[#008577]"
+                                        className="appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-600 outline-none focus:border-[#1687C8]"
                                     >
                                         <option value="all">All Status</option>
                                         <option value="active">Active</option>
@@ -404,7 +404,7 @@ const Users = () => {
                                         aria-label="Card view"
                                         title="Card view"
                                         aria-pressed={viewMode === "card"}
-                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "card" ? "bg-[#008577] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "card" ? "bg-[#1687C8] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
                                     >
                                         <FiGrid size={15} />
                                     </button>
@@ -414,7 +414,7 @@ const Users = () => {
                                         aria-label="Table view"
                                         title="Table view"
                                         aria-pressed={viewMode === "table"}
-                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "table" ? "bg-[#008577] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "table" ? "bg-[#1687C8] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
                                     >
                                         <FiList size={15} />
                                     </button>
@@ -425,7 +425,7 @@ const Users = () => {
                         {viewMode === "table" ? <div className="overflow-x-auto">
                             <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left">
                                 <thead>
-                                    <tr className="bg-gradient-to-r from-[#003B3B] to-[#008577] text-[10px] font-bold uppercase tracking-wide text-white">
+                                    <tr className="bg-gradient-to-r from-[#0A3556] to-[#1687C8] text-[10px] font-bold uppercase tracking-wide text-white">
                                         <th className="rounded-tl-xl px-4 py-4">S No</th>
                                         <th className="px-4 py-4">Customer</th>
                                         <th className="px-4 py-4">Contact</th>
@@ -464,7 +464,7 @@ const Users = () => {
                                             <td className="text-xs text-slate-500 px-4 py-4">{formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</td>
                                             <td className="px-4 py-4">
                                                 <div className="flex justify-end gap-1.5">
-                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#008577]"><FiEye size={14} /></button>
+                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#1687C8]"><FiEye size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
@@ -503,7 +503,7 @@ const Users = () => {
                                                     <p className="capitalize text-slate-500">{user.role} · Joined {formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</p>
                                                 </div>
                                                 <div className="mt-3 flex justify-end gap-1.5 border-t border-slate-100 pt-3">
-                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#008577]"><FiEye size={14} /></button>
+                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#1687C8]"><FiEye size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
@@ -520,7 +520,7 @@ const Users = () => {
                             </p>
                             <div className="flex items-center justify-end gap-1">
                                 <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronLeft /></button>
-                                <span className="min-w-9 rounded-md bg-[#008577] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
+                                <span className="min-w-9 rounded-md bg-[#1687C8] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
                                 <span className="px-1 text-xs text-slate-400">of {Math.max(totalPages, 1)}</span>
                                 <button type="button" onClick={() => setCurrentPage((page) => Math.min(Math.max(totalPages, 1), page + 1))} disabled={safePage >= totalPages || loading} aria-label="Next page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronRight /></button>
                             </div>
@@ -543,12 +543,12 @@ const Users = () => {
                                     </div>
                                 </div>
                                 <dl className="space-y-3 py-4 text-xs">
-                                    <div className="flex items-start gap-2"><FiMail className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Email</dt><dd className="break-all font-medium text-slate-700">{selectedUser.email || "Not provided"}</dd></div>
-                                    <div className="flex items-start gap-2"><FiPhone className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Phone</dt><dd className="font-medium text-slate-700">{selectedUser.phone || "Not provided"}</dd></div>
-                                    <div className="flex items-start gap-2"><FiUser className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Role</dt><dd className="font-medium capitalize text-slate-700">{selectedUser.role}</dd></div>
-                                    <div className="flex items-start gap-2"><FiCalendar className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Joined</dt><dd className="font-medium text-slate-700">{formatJoinDate(selectedUser.created_at, { day: "numeric", month: "long", year: "numeric" })}</dd></div>
+                                    <div className="flex items-start gap-2"><FiMail className="mt-0.5 shrink-0 text-[#1687C8]" /><dt className="w-20 shrink-0 text-slate-500">Email</dt><dd className="break-all font-medium text-slate-700">{selectedUser.email || "Not provided"}</dd></div>
+                                    <div className="flex items-start gap-2"><FiPhone className="mt-0.5 shrink-0 text-[#1687C8]" /><dt className="w-20 shrink-0 text-slate-500">Phone</dt><dd className="font-medium text-slate-700">{selectedUser.phone || "Not provided"}</dd></div>
+                                    <div className="flex items-start gap-2"><FiUser className="mt-0.5 shrink-0 text-[#1687C8]" /><dt className="w-20 shrink-0 text-slate-500">Role</dt><dd className="font-medium capitalize text-slate-700">{selectedUser.role}</dd></div>
+                                    <div className="flex items-start gap-2"><FiCalendar className="mt-0.5 shrink-0 text-[#1687C8]" /><dt className="w-20 shrink-0 text-slate-500">Joined</dt><dd className="font-medium text-slate-700">{formatJoinDate(selectedUser.created_at, { day: "numeric", month: "long", year: "numeric" })}</dd></div>
                                 </dl>
-                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[#00695C] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#008577]">Edit Customer</button>
+                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[#00695C] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1687C8]">Edit Customer</button>
                             </>
                         ) : (
                             <div className="py-10 text-center text-xs text-slate-400">Choose a customer to view their details.</div>
@@ -582,13 +582,13 @@ const Users = () => {
                                         required={field.required}
                                         value={formData[field.name]}
                                         onChange={(event) => setFormData((current) => ({ ...current, [field.name]: event.target.value }))}
-                                        className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                                        className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                                     />
                                 </label>
                             ))}
                             <label className="text-xs font-semibold text-slate-600">
                                 Role
-                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577]">
+                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8]">
                                     <option value="user">Customer</option>
                                     <option value="manager">Manager</option>
                                     <option value="dealer">Dealer</option>
@@ -598,13 +598,13 @@ const Users = () => {
                             {!isEditing && (
                                 <label className="text-xs font-semibold text-slate-600">
                                     Password *
-                                    <input name="password" type="password" required value={formData.password} onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100" />
+                                    <input name="password" type="password" required value={formData.password} onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100" />
                                 </label>
                             )}
                         </div>
                         <div className="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
                             <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[#008577] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#00695C] disabled:cursor-not-allowed disabled:opacity-60">
+                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#00695C] disabled:cursor-not-allowed disabled:opacity-60">
                                 {submitLoading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
                                 {isEditing ? "Save Changes" : "Add Customer"}
                             </button>

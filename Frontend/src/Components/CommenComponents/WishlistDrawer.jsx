@@ -123,7 +123,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
         <div
           className="relative flex items-center justify-between px-5 py-5"
           style={{
-            background: "linear-gradient(135deg, #003D2E 0%, #004D40 60%, #1a5c42 100%)",
+            background: "linear-gradient(135deg, #003D2E 0%, #0571BA 60%, #1a5c42 100%)",
           }}
         >
           {/* Gold decorative divider top */}
@@ -170,7 +170,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
             <span
               className="rounded-full px-5 py-1 text-xs font-bold uppercase tracking-widest text-white"
               style={{
-                background: "linear-gradient(90deg, #004D40, #0F766E)",
+                background: "linear-gradient(90deg, #0571BA, #0F766E)",
                 letterSpacing: "0.12em",
               }}
             >
@@ -194,7 +194,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
             <div className="flex h-full flex-col items-center justify-center gap-3">
               <div
                 className="h-10 w-10 animate-spin rounded-full border-[3px] border-t-transparent"
-                style={{ borderColor: "#004D40", borderTopColor: "transparent" }}
+                style={{ borderColor: "#0571BA", borderTopColor: "transparent" }}
               />
               <p className="text-sm text-gray-500">Loading your collection...</p>
             </div>
@@ -205,7 +205,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
                 className="mb-5 flex h-20 w-20 items-center justify-center rounded-full"
                 style={{ background: "rgba(0,77,64,0.08)" }}
               >
-                <FaHeart size={36} style={{ color: "#004D40", opacity: 0.4 }} />
+                <FaHeart size={36} style={{ color: "#0571BA", opacity: 0.4 }} />
               </div>
               <h3 className="text-lg font-bold text-gray-700">No favourites yet</h3>
               <p className="mt-2 text-sm text-gray-500 max-w-[200px]">
@@ -216,7 +216,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
                 onClick={() => goTo("/explore")}
                 className="mt-6 rounded-full px-8 py-3 text-sm font-bold text-white shadow transition hover:opacity-90 active:scale-95"
                 style={{
-                  background: "linear-gradient(135deg, #004D40, #0F766E)",
+                  background: "linear-gradient(135deg, #0571BA, #0F766E)",
                 }}
               >
                 Continue Shopping
@@ -279,7 +279,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
                       </div>
 
                       {product && (product.metal_type || weight != null) && (
-                        <p className="mt-0.5 text-[11px] font-medium" style={{ color: "#004D40" }}>
+                        <p className="mt-0.5 text-[11px] font-medium" style={{ color: "#0571BA" }}>
                           {product.metal_type || product.category}
                           {weight != null ? ` · ${weight}g` : ""}
                         </p>
@@ -295,7 +295,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
                           </div>
                           {offerPrice > 0 && (
                             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <p className="text-sm font-bold" style={{ color: "#004D40" }}>
+                              <p className="text-sm font-bold" style={{ color: "#0571BA" }}>
                                 {formatCurrency(offerPrice)}
                               </p>
                               {discount > 0 && (
@@ -336,7 +336,7 @@ const WishlistDrawer = ({ isOpen, onClose }) => {
               onClick={() => goTo("/explore")}
               className="flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold text-white shadow transition hover:opacity-90 active:scale-[0.98]"
               style={{
-                background: "linear-gradient(135deg, #004D40 0%, #0F766E 100%)",
+                background: "linear-gradient(135deg, #0571BA 0%, #0F766E 100%)",
               }}
             >
               <FiShoppingBag size={16} />

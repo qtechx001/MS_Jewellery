@@ -17,7 +17,7 @@ const EMPTY_EXCHANGE = {
   rate_per_unit: ""
 };
 const PURITY_LABELS = { "999": "24K", "916": "22K", "833": "20K", "750": "18K", "585": "14K" };
-const inputClass = "mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100";
+const inputClass = "mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100";
 const labelClass = "block text-xs font-semibold text-slate-600";
 
 function parseOrder(value) {
@@ -507,7 +507,7 @@ export default function CreateTakeOrderBill() {
           </div>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-              <thead className="bg-[#07564B] text-xs uppercase tracking-wide text-white">
+              <thead className="bg-[#0A3556] text-xs uppercase tracking-wide text-white">
                 <tr>
                   <th className="w-16 px-4 py-4"><span className="sr-only">Image</span></th>
                   <th className="px-4 py-4">Product</th>
@@ -558,8 +558,8 @@ export default function CreateTakeOrderBill() {
           <div className="space-y-4 p-5">
           <div className="flex flex-wrap gap-3">
             {[["FULL_PAYMENT", "No Exchange"], ["EXCHANGE_GOLD", "Exchange Gold"]].map(([value, label]) => (
-              <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#008577] bg-emerald-50 text-[#00695C]" : "border-slate-200 bg-white text-slate-600"}`}>
-                <input type="radio" name="take_order_payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#008577]" />
+              <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#00695C]" : "border-slate-200 bg-white text-slate-600"}`}>
+                <input type="radio" name="take_order_payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#1687C8]" />
                 {label}
               </label>
             ))}
@@ -670,7 +670,7 @@ export default function CreateTakeOrderBill() {
           <button
             type="submit"
             disabled={saving || order.order_status !== "Ready" || invalidExchange || !validCollectedAmount}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-3 text-sm font-bold text-white hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-3 text-sm font-bold text-white hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CheckCircle2 size={16} aria-hidden="true" /> {saving ? "Creating bill..." : "Create Bill"}
           </button>
@@ -700,7 +700,7 @@ export default function CreateTakeOrderBill() {
             <div><dt className="text-slate-500">Balance Due</dt><dd className={`mt-1 font-bold ${Number(savedBill.balance_due) > 0 ? "text-rose-700" : "text-emerald-700"}`}>{currency(savedBill.balance_due)}</dd></div>
           </dl>
           <div className="flex justify-end">
-            <button type="button" onClick={() => navigate("/admin/tackAllOrders")} className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#008577]">
+            <button type="button" onClick={() => navigate("/admin/tackAllOrders")} className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]">
               Back to Take Orders
             </button>
           </div>

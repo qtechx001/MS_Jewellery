@@ -65,7 +65,7 @@ export default function LoanDetails() {
   const goldImageUrl = goldImage && goldImage.reference === loan?.gold_image_url ? goldImage.url : "";
 
   if (loading) return <main className="p-6 text-sm text-slate-500">Loading loan details...</main>;
-  if (!loan) return <main className="p-6"><p className="text-slate-600">Loan not found.</p><Link to="/admin/loans/allloans" className="mt-3 inline-block text-sm font-semibold text-[#008577]">Back to all loans</Link></main>;
+  if (!loan) return <main className="p-6"><p className="text-slate-600">Loan not found.</p><Link to="/admin/loans/allloans" className="mt-3 inline-block text-sm font-semibold text-[#1687C8]">Back to all loans</Link></main>;
 
   const isAwaitingGoldRelease = loan.release_status === "Pending Release"
     && Number(loan.outstanding_principal ?? loan.principal_amount) === 0;
@@ -90,7 +90,7 @@ export default function LoanDetails() {
 
   return (
     <main className="space-y-5 p-4 sm:p-6">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <Link to="/admin/loans/allloans" className="relative mb-5 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:border-white/35 hover:bg-white/15">
@@ -131,8 +131,8 @@ export default function LoanDetails() {
               onKeyDown={(event) => handleTabKeyDown(event, index)}
               className={`shrink-0 rounded-lg px-4 py-3 text-left text-sm font-semibold transition md:w-full ${
                 selected
-                  ? "bg-[#003B3B] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-emerald-50 hover:text-[#003B3B]"
+                  ? "bg-[#0A3556] text-white shadow-sm"
+                  : "text-slate-600 hover:bg-emerald-50 hover:text-[#0A3556]"
               }`}
             >
               {tab.label}
@@ -144,7 +144,7 @@ export default function LoanDetails() {
       <div className="min-w-0 space-y-5">
       {activeTab === "customer" && (
       <section id="loan-detail-panel-customer" role="tabpanel" aria-labelledby="loan-detail-tab-customer" tabIndex={0} className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-        <h2 className="mb-4 flex items-center gap-2 font-bold text-[#003B3B]"><FiUser /> Customer</h2>
+        <h2 className="mb-4 flex items-center gap-2 font-bold text-[#0A3556]"><FiUser /> Customer</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label="Customer ID" value={loan.customer_code || loan.customer_id} />
           <Detail label="Full Name" value={loan.customer_name} />
@@ -158,7 +158,7 @@ export default function LoanDetails() {
       {activeTab === "loan" && (
       <section id="loan-detail-panel-loan" role="tabpanel" aria-labelledby="loan-detail-tab-loan" tabIndex={0} className="space-y-5">
       <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-        <h2 className="mb-4 font-bold text-[#003B3B]">Pledged Jewellery & Loan Amount</h2>
+        <h2 className="mb-4 font-bold text-[#0A3556]">Pledged Jewellery & Loan Amount</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label="Gold Pledge Number" value={loan.gold_pledge_number} />
           <Detail label="Jewellery Type" value={loan.jewellery_type} />
@@ -178,7 +178,7 @@ export default function LoanDetails() {
       </section>
       {goldImageUrl && (
         <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-          <h2 className="mb-3 font-bold text-[#003B3B]">Pledged Gold Image</h2>
+          <h2 className="mb-3 font-bold text-[#0A3556]">Pledged Gold Image</h2>
           <img src={goldImageUrl} alt={`Pledged ${loan.jewellery_type}`} className="max-h-96 w-auto rounded-lg border border-slate-200 object-contain" />
         </section>
       )}
@@ -187,7 +187,7 @@ export default function LoanDetails() {
 
       {activeTab === "terms" && (
       <section id="loan-detail-panel-terms" role="tabpanel" aria-labelledby="loan-detail-tab-terms" tabIndex={0} className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
-        <h2 className="mb-4 flex items-center gap-2 font-bold text-[#003B3B]"><FiCalendar /> Contract Terms</h2>
+        <h2 className="mb-4 flex items-center gap-2 font-bold text-[#0A3556]"><FiCalendar /> Contract Terms</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label="Interest Type" value={String(loan.interest_type || "").replaceAll("_", " ")} />
           <Detail label="Interest Rate" value={`${rateText(loan.interest_rate)}% / ${String(loan.interest_frequency || "").replaceAll("_", " ")}`} />

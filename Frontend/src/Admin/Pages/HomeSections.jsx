@@ -72,7 +72,7 @@ const HomeSections = () => {
 
   return (
     <main className="space-y-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[#003B3B] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Storefront settings</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Home Product Sections</h1>
         <p className="mt-2 max-w-2xl text-sm text-white/75">
@@ -157,7 +157,7 @@ const HomeSections = () => {
               type="button"
               onClick={saveSections}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#003B3B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#087568] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0A3556] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#087568] disabled:cursor-wait disabled:opacity-60"
             >
               <FiSave aria-hidden="true" />
               {saving ? "Saving..." : "Save Home Layout"}

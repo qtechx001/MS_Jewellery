@@ -41,11 +41,11 @@ export default function InterestManagement() {
   return (
     <main className="space-y-5 p-4 sm:p-6">
       <header>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#003B3B]"><FiPercent /> Interest Management</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#0A3556]"><FiPercent /> Interest Management</h1>
         <p className="mt-1 text-sm text-slate-500">Choose which interest methods administrators can select for new loans. Existing loan terms remain unchanged.</p>
       </header>
       <section className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
-        <div className="grid grid-cols-[1fr_auto] gap-3 bg-[#003B3B] px-4 py-4 text-xs font-bold uppercase tracking-wide text-white">
+        <div className="grid grid-cols-[1fr_auto] gap-3 bg-[#0A3556] px-4 py-4 text-xs font-bold uppercase tracking-wide text-white">
           <span>Interest Method</span><span>Available for new loans</span>
         </div>
         {loading ? <p className="p-6 text-sm text-slate-500">Loading interest methods...</p>
@@ -58,7 +58,7 @@ export default function InterestManagement() {
                 disabled={savingType === type.type_key}
                 onChange={() => toggleType(type)}
                 aria-label={`Enable ${type.label} for new loans`}
-                className="h-5 w-5 accent-[#008577] disabled:opacity-50"
+                className="h-5 w-5 accent-[#1687C8] disabled:opacity-50"
               />
             </label>
           ))}

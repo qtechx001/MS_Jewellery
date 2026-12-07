@@ -55,7 +55,7 @@ const InfoRow = ({ icon: Icon, label, value }) => (
   <div className="flex items-center gap-4 rounded-xl bg-white px-5 py-4 shadow-sm"
     style={{ border: "1px solid rgba(212,160,23,0.15)" }}>
     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-      style={{ background: "linear-gradient(135deg,#004D40,#0F766E)" }}>
+      style={{ background: "linear-gradient(135deg,#0571BA,#0F766E)" }}>
       <Icon size={16} color="#fff" />
     </div>
     <div className="min-w-0">
@@ -79,7 +79,7 @@ const LoanCard = ({ loan }) => {
 
       {/* Card header */}
       <div className="flex items-center justify-between px-5 py-3"
-        style={{ background: "linear-gradient(135deg,#003D2E,#004D40)" }}>
+        style={{ background: "linear-gradient(135deg,#003D2E,#0571BA)" }}>
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#F5C45E" }}>
             {loan.loan_number}
@@ -110,7 +110,7 @@ const LoanCard = ({ loan }) => {
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl p-3" style={{ background: "#f9f5ee" }}>
             <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">Principal</p>
-            <p className="text-sm font-black mt-0.5" style={{ color: "#004D40" }}>₹{fmt(loan.principal_amount)}</p>
+            <p className="text-sm font-black mt-0.5" style={{ color: "#0571BA" }}>₹{fmt(loan.principal_amount)}</p>
           </div>
           <div className="rounded-xl p-3" style={{ background: outstanding > 0 ? "rgba(220,38,38,0.06)" : "rgba(22,163,74,0.06)" }}>
             <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">Outstanding</p>
@@ -128,7 +128,7 @@ const LoanCard = ({ loan }) => {
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
             <div className="h-full rounded-full transition-all"
-              style={{ width: `${pct}%`, background: pct === 100 ? "#16a34a" : "linear-gradient(90deg,#004D40,#D4A017)" }} />
+              style={{ width: `${pct}%`, background: pct === 100 ? "#16a34a" : "linear-gradient(90deg,#0571BA,#D4A017)" }} />
           </div>
         </div>
 
@@ -211,7 +211,7 @@ const UserProfile = () => {
           <section className="flex flex-col items-center gap-3 px-3 py-4 text-center">
             <div className="relative shrink-0">
               <div className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-black shadow-sm"
-                style={{ background: "linear-gradient(135deg,#D4A017,#F5C45E)", color: "#004D40" }}>
+                style={{ background: "linear-gradient(135deg,#D4A017,#F5C45E)", color: "#0571BA" }}>
                 {initials(name) || <FiUser />}
               </div>
               <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-400" />
@@ -395,7 +395,7 @@ const UserProfile = () => {
 
               {loansLoading ? (
                 <div className="flex items-center justify-center rounded-2xl border border-[#eee8dc] bg-white py-14">
-                  <div className="h-8 w-8 animate-spin rounded-full border-[3px]" style={{ borderColor: "#004D40", borderTopColor: "transparent" }} />
+                  <div className="h-8 w-8 animate-spin rounded-full border-[3px]" style={{ borderColor: "#0571BA", borderTopColor: "transparent" }} />
                 </div>
               ) : loansError ? (
                 <div role="alert" className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4">

@@ -195,59 +195,67 @@ const Dashboard = () => {
     {
       id: "total_customers",
       icon: <FiUsers />,
-      iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-      chartColor: "#6EE7B7",
+      iconStyle: { backgroundColor: "#EAF4FB", color: "#0571BA" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#DCE7F0" },
+      accentColor: "#0571BA",
+      chartColor: "#0571BA",
       trendUp: true
     },
     {
       id: "active_gold_loans",
       icon: <FaCoins />,
-      iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-      chartColor: "#FCD36B"
+      iconStyle: { backgroundColor: "#FFF3E6", color: "#BD6500" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#F0E2D2" },
+      accentColor: "#F28900",
+      chartColor: "#F28900"
     },
     {
       id: "today_collection",
       icon: <FaRupeeSign />,
-      iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
-      chartColor: "#7DD3FC"
+      iconStyle: { backgroundColor: "#EAF4FB", color: "#0571BA" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#DCE7F0" },
+      accentColor: "#0571BA",
+      chartColor: "#0571BA"
     },
     {
       id: "gold_stock_value",
       icon: <FaGem />,
-      iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#482A24", borderColor: "#9A533D" },
-      chartColor: "#FDBA9A"
+      iconStyle: { backgroundColor: "#FFF3E6", color: "#BD6500" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#F0E2D2" },
+      accentColor: "#F28900",
+      chartColor: "#F28900"
     },
     {
       id: "total_products",
       icon: <FiBox />,
-      iconStyle: { backgroundColor: "#00838F", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#263238", borderColor: "#546E7A" },
-      chartColor: "#80DEEA"
+      iconStyle: { backgroundColor: "#EAF4FB", color: "#0571BA" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#DCE7F0" },
+      accentColor: "#0571BA",
+      chartColor: "#0571BA"
     },
     {
       id: "total_categories",
       icon: <FiLayers />,
-      iconStyle: { backgroundColor: "#7C3AED", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#252849", borderColor: "#555F9A" },
-      chartColor: "#D8B4FE"
+      iconStyle: { backgroundColor: "#EEF3F8", color: "#0A416E" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#DCE7F0" },
+      accentColor: "#0A416E",
+      chartColor: "#0A416E"
     },
     {
       id: "completed_loans",
       icon: <FaCoins />,
-      iconStyle: { backgroundColor: "#0F766E", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#163B3A", borderColor: "#34736B" },
-      chartColor: "#5EEAD4"
+      iconStyle: { backgroundColor: "#EAF4FB", color: "#0571BA" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#DCE7F0" },
+      accentColor: "#0571BA",
+      chartColor: "#0571BA"
     },
     {
       id: "low_stock_products",
       icon: <FiAlertTriangle />,
-      iconStyle: { backgroundColor: "#BE123C", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#472333", borderColor: "#98445D" },
-      chartColor: "#FDA4AF"
+      iconStyle: { backgroundColor: "#FFF1F2", color: "#BE123C" },
+      cardStyle: { backgroundColor: "#FFFFFF", borderColor: "#F2DDE1" },
+      accentColor: "#BE123C",
+      chartColor: "#BE123C"
     }
   ].map((card) => {
     const defaultStat = DEFAULT_DASHBOARD_DATA.stats.find((stat) => stat.id === card.id);
@@ -290,8 +298,8 @@ const Dashboard = () => {
       {
         label: 'Sales',
         data: barValues,
-        backgroundColor: '#2DD4BF', // soft emerald / teal like the screenshot
-        hoverBackgroundColor: '#0D9488',
+        backgroundColor: '#0571BA',
+        hoverBackgroundColor: '#075B93',
         borderRadius: 6,
         borderSkipped: false,
         categoryPercentage: 0.65,
@@ -396,32 +404,32 @@ const Dashboard = () => {
     <div className="space-y-6 pb-12 bg-[#F8FAFC] min-h-screen">
       <Toaster position="top-right" />
 
-      <section className="relative flex h-[170px] items-center overflow-hidden rounded-xl border border-[#B68A36] bg-[#003B32] shadow-sm sm:h-[184px]">
+      <section className="relative flex h-[170px] items-center overflow-hidden rounded-xl border border-[#f28900]/70 bg-[#0a2942] shadow-sm sm:h-[184px]">
         <img
           src="/images/Hero/hero4.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#002D27]/95 via-[#003B32]/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071e32]/95 via-[#0a3556]/80 to-transparent" />
         <div className="relative z-10 flex h-full w-full items-center px-5 sm:px-9">
           <div className="max-w-[58%] sm:max-w-[52%]">
-            <p className="text-xs font-semibold tracking-wide text-[#F6D991] sm:text-base" style={{ color: "#FFE39A", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>Welcome to</p>
+            <p className="text-xs font-semibold tracking-wide text-[#F28900] sm:text-base" style={{ color: "#F28900", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>Welcome to</p>
             <h1
               className="mt-0.5 font-serif text-3xl font-bold leading-none sm:text-5xl"
-              style={{ color: "#FFD15C", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}
+              style={{ color: "#f28900", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}
             >
               MS Jewellery
             </h1>
             <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm" style={{ color: "#FFFFFF", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
               Your trusted jewellery &amp; gold loan management partner
             </p>
-            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#F6D991] sm:flex" style={{ color: "#FFE39A", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
+            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#F28900] sm:flex" style={{ color: "#F28900", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
               <span>Purity</span><span className="text-white/50">|</span>
               <span>Trust</span><span className="text-white/50">|</span>
               <span>Prosperity</span>
             </div>
           </div>
-          <div className="ml-auto hidden max-w-[180px] space-y-3 pr-3 text-[#F6D991] lg:block" style={{ color: "#FFE39A", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
+          <div className="ml-auto hidden max-w-[180px] space-y-3 pr-3 text-[#F28900] lg:block" style={{ color: "#F28900", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
             <div className="flex items-center gap-2">
               <FaGem className="shrink-0 text-lg" />
               <span className="text-[9px] font-bold uppercase leading-tight tracking-wide">Traditional Values</span>
@@ -442,20 +450,20 @@ const Dashboard = () => {
         {summaryCards.map((card) => (
           <article
             key={card.id}
-            style={card.cardStyle}
+            style={{ ...card.cardStyle, borderLeftColor: card.accentColor }}
             className="relative flex h-[160px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border-l-4 border-y border-r p-3 shadow-[0_3px_12px_rgba(30,41,59,0.1)] transition-all hover:-translate-y-0.5 hover:shadow-md"
           >
             <div style={card.iconStyle} className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl shadow-md">
               {card.icon}
             </div>
             <div className="relative z-10 min-w-0 self-center">
-              <p style={{ color: "#E2E8F0" }} className="truncate text-[11px] font-semibold">{card.label}</p>
-              <p style={{ color: "#FFFFFF" }} className="mt-1 truncate text-[19px] font-black leading-none tracking-tight">{card.value}</p>
-              <div style={{ color: card.id === "today_collection" ? "#FCD34D" : metricsError ? "#FDA4AF" : "#86EFAC" }} className="mt-2 flex items-center gap-1 text-[11px] font-extrabold">
+              <p style={{ color: "#647587" }} className="truncate text-[11px] font-semibold">{card.label}</p>
+              <p style={{ color: "#0A2942" }} className="mt-1 truncate text-[19px] font-black leading-none tracking-tight">{card.value}</p>
+              <div style={{ color: metricsError ? "#BE123C" : card.accentColor }} className="mt-2 flex items-center gap-1 text-[11px] font-extrabold">
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${!metricsError && card.id !== "today_collection" ? "animate-pulse bg-current" : "bg-current"}`} />
                 <span>{card.trend}</span>
               </div>
-              <p style={{ color: "#CBD5E1" }} className="mt-0.5 text-[9px] font-medium">
+              <p               style={{ color: "#8493A2" }} className="mt-0.5 text-[9px] font-medium">
                 {card.id === "today_collection"
                   ? metricsLoading
                     ? "Loading collection data…"
@@ -502,13 +510,13 @@ const Dashboard = () => {
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
           {[
-            { label: "Add Product", icon: <FiBox size={18} />, color: "from-[#004D40] to-[#008577]", path: "/admin/products/add" },
-            { label: "New Bill", icon: <FiFileText size={18} />, color: "from-[#003B3B] to-[#008577]", path: "/admin/billings/new" },
-            { label: "New Loan", icon: <FaHandHoldingUsd size={18} />, color: "from-[#0F766E] to-[#14B8A6]", path: "/admin/loans/createloan" },
-            { label: "All Loans", icon: <FaCoins size={18} />, color: "from-[#047857] to-[#34D399]", path: "/admin/loans/allloans" },
-            { label: "Customers", icon: <FiUsers size={18} />, color: "from-[#B7791F] to-[#F5C45E]", path: "/admin/loans/customermanagement" },
-            { label: "Stock Details", icon: <FiBox size={18} />, color: "from-[#B45309] to-[#F59E0B]", path: "/admin/products/stock" },
-            { label: "Daily Gold Rate", icon: <FaGem size={18} />, color: "from-[#003B3B] to-[#008577]", path: "/admin/settings/daily-gold-rate" }
+            { label: "Add Product", icon: <FiBox size={18} />, color: "from-[#0571ba] to-[#075b93]", path: "/admin/products/add" },
+            { label: "New Bill", icon: <FiFileText size={18} />, color: "from-[#f28900] to-[#bd6500]", path: "/admin/billings/new" },
+            { label: "New Loan", icon: <FaHandHoldingUsd size={18} />, color: "from-[#1687c8] to-[#075b93]", path: "/admin/loans/createloan" },
+            { label: "All Loans", icon: <FaCoins size={18} />, color: "from-[#0571ba] to-[#075b93]", path: "/admin/loans/allloans" },
+            { label: "Customers", icon: <FiUsers size={18} />, color: "from-[#f28900] to-[#bd6500]", path: "/admin/loans/customermanagement" },
+            { label: "Stock Details", icon: <FiBox size={18} />, color: "from-[#1687c8] to-[#075b93]", path: "/admin/products/stock" },
+            { label: "Daily Gold Rate", icon: <FaGem size={18} />, color: "from-[#0571ba] to-[#075b93]", path: "/admin/settings/daily-gold-rate" }
           ].map((action) => (
             <button
               key={action.label}
@@ -526,12 +534,12 @@ const Dashboard = () => {
       </div>
 
       {/* ── Active daily precious rates banner ── */}
-      <div className="relative isolate overflow-hidden rounded-2xl border border-[#0b5b52] bg-[#003B3B] p-5 text-white shadow-lg shadow-emerald-950/10 sm:p-6">
-        <div className="pointer-events-none absolute -right-10 -top-20 -z-10 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 -z-10 h-48 w-48 rounded-full bg-amber-200/10 blur-3xl" />
+      <div className="relative isolate overflow-hidden rounded-2xl border border-[#1b6593] bg-[#0a2942] p-5 text-white shadow-lg shadow-blue-950/10 sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-20 -z-10 h-56 w-56 rounded-full bg-sky-300/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 -z-10 h-48 w-48 rounded-full bg-orange-300/10 blur-3xl" />
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-200/20 bg-white/10 text-lg text-[#F5C45E] shadow-inner backdrop-blur">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-orange-200/20 bg-white/10 text-lg text-[#F28900] shadow-inner backdrop-blur">
               <FaGem />
             </div>
             <div className="min-w-0">
@@ -547,7 +555,7 @@ const Dashboard = () => {
           <button
             type="button"
             onClick={() => navigate("/admin/settings/daily-gold-rate")}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white px-4 py-2.5 text-xs font-bold text-[#003B3B] shadow-md transition hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-[#003B3B]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white px-4 py-2.5 text-xs font-bold text-[#0a2942] shadow-md transition hover:bg-orange-50 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:ring-offset-2 focus:ring-offset-[#0a2942]"
           >
             Manage rates <span aria-hidden="true" className="text-sm">→</span>
           </button>
@@ -666,7 +674,7 @@ const Dashboard = () => {
             <h3 className="text-base sm:text-lg font-bold text-slate-800">Recent Loans</h3>
             <button
               onClick={() => navigate('/admin/loans/allloans')}
-              className="text-xs font-bold text-[#008577] hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-[#0571ba] hover:underline flex items-center gap-1"
             >
               View All <FiArrowRight className="text-xs" />
             </button>
@@ -676,14 +684,14 @@ const Dashboard = () => {
             <table className="w-full border-separate border-spacing-0 text-left text-xs">
               <thead>
                 <tr className="text-[11px] text-white font-bold uppercase tracking-wider">
-                  <th className="rounded-tl-xl bg-[#064A41] px-4 py-4">S No</th>
-                  <th className="bg-[#064A41] px-4 py-4">Loan ID</th>
-                  <th className="bg-[#064A41] px-4 py-4">Customer</th>
-                  <th className="bg-[#064A41] px-4 py-4">Products</th>
-                  <th className="bg-[#064A41] px-4 py-4">Amount</th>
-                  <th className="bg-[#064A41] px-4 py-4">Status</th>
-                  <th className="bg-[#064A41] px-4 py-4">Date</th>
-                  <th className="rounded-tr-xl bg-[#064A41] text-center px-4 py-4">Action</th>
+                  <th className="rounded-tl-xl bg-[#0a416e] px-4 py-4">S No</th>
+                  <th className="bg-[#0a416e] px-4 py-4">Loan ID</th>
+                  <th className="bg-[#0a416e] px-4 py-4">Customer</th>
+                  <th className="bg-[#0a416e] px-4 py-4">Products</th>
+                  <th className="bg-[#0a416e] px-4 py-4">Amount</th>
+                  <th className="bg-[#0a416e] px-4 py-4">Status</th>
+                  <th className="bg-[#0a416e] px-4 py-4">Date</th>
+                  <th className="rounded-tr-xl bg-[#0a416e] text-center px-4 py-4">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -743,7 +751,7 @@ const Dashboard = () => {
             <h3 className="text-base sm:text-lg font-bold text-slate-800">Latest Products</h3>
             <button
               onClick={() => navigate('/admin/products/all')}
-              className="text-xs font-bold text-[#008577] hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-[#0571ba] hover:underline flex items-center gap-1"
             >
               View All <FiArrowRight className="text-xs" />
             </button>
@@ -767,7 +775,7 @@ const Dashboard = () => {
                     }}
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-800 truncate leading-tight group-hover:text-[#008577] transition-colors">
+                    <p className="text-xs font-bold text-slate-800 truncate leading-tight group-hover:text-[#0571ba] transition-colors">
                       {prod.name}
                     </p>
                     <p className="text-[10px] text-slate-400 font-medium mt-0.5">

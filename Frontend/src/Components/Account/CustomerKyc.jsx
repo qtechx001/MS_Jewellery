@@ -171,7 +171,7 @@ const CustomerKyc = () => {
   return (
     <main className="min-h-[70vh] bg-slate-50 px-4 py-8 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-7 flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-[#003B3B] to-[#076d62] p-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="mb-7 flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-[#0A3556] to-[#076d62] p-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Customer account</p>
             <h1 className="text-2xl font-bold sm:text-3xl">Identity verification</h1>

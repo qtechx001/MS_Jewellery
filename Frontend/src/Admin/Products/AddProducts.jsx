@@ -93,8 +93,8 @@ const labelClass = "block text-xs font-bold uppercase tracking-wide text-gray-50
 
 const Section = ({ title, children }) => (
   <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-    <div className="border-b border-gray-100 bg-[#003B3B]/5 px-5 py-4">
-      <h2 className="text-sm font-extrabold text-[#003B3B]">{title}</h2>
+    <div className="border-b border-gray-100 bg-[#0A3556]/5 px-5 py-4">
+      <h2 className="text-sm font-extrabold text-[#0A3556]">{title}</h2>
     </div>
     <div className="p-5">{children}</div>
   </section>
@@ -438,7 +438,7 @@ const AddProducts = () => {
   return (
     <div className="space-y-5 pb-12">
       <Toaster position="top-right" />
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <button type="button" onClick={() => navigate(-1)} className="relative mb-5 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:border-white/35 hover:bg-white/15">
@@ -568,7 +568,7 @@ const AddProducts = () => {
                     />
                   )}
                   <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
-                    <a className="text-sm font-semibold text-[#003B3B] underline" href={resolveBackendImageUrl(formData.size_guide_chart)} target="_blank" rel="noreferrer">Open size guide</a>
+                    <a className="text-sm font-semibold text-[#0A3556] underline" href={resolveBackendImageUrl(formData.size_guide_chart)} target="_blank" rel="noreferrer">Open size guide</a>
                     <button type="button" onClick={() => updateFormField("size_guide_chart", "")} aria-label="Remove size guide" className="text-red-500"><FiX /></button>
                   </div>
                 </div>
@@ -613,7 +613,7 @@ const AddProducts = () => {
               <Field label="GST (%)" name="gst_rate" type="number" min="0" step="0.01" value={formData.gst_rate} onChange={handleChange} placeholder="Applicable GST" />
             </div>
             <label className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
-              <input type="checkbox" name="price_includes_gst" checked={formData.price_includes_gst} onChange={handleChange} className="h-4 w-4 accent-[#003B3B]" />
+              <input type="checkbox" name="price_includes_gst" checked={formData.price_includes_gst} onChange={handleChange} className="h-4 w-4 accent-[#0A3556]" />
               Price includes GST
             </label>
           </Section>
@@ -676,7 +676,7 @@ const AddProducts = () => {
                       />
                     )}
                     <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
-                      <a className="text-sm font-semibold text-[#003B3B] underline" href={resolveBackendImageUrl(formData.certificate)} target="_blank" rel="noreferrer">Open certificate</a>
+                      <a className="text-sm font-semibold text-[#0A3556] underline" href={resolveBackendImageUrl(formData.certificate)} target="_blank" rel="noreferrer">Open certificate</a>
                       <button type="button" onClick={() => updateFormField("certificate", "")} aria-label="Remove certificate" className="text-red-500"><FiX /></button>
                     </div>
                   </div>
@@ -705,7 +705,7 @@ const AddProducts = () => {
                 ["best_seller", "Best Seller"]
               ].map(([name, label]) => (
                 <label key={name} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
-                  <input type="checkbox" name={name} checked={Boolean(formData[name])} onChange={handleChange} className="h-4 w-4 accent-[#003B3B]" />
+                  <input type="checkbox" name={name} checked={Boolean(formData[name])} onChange={handleChange} className="h-4 w-4 accent-[#0A3556]" />
                   {label}
                 </label>
               ))}
@@ -716,8 +716,8 @@ const AddProducts = () => {
         <aside className="space-y-4 xl:sticky xl:top-5">
           <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center gap-2">
-              <FiImage className="text-[#003B3B]" />
-              <h2 className="text-sm font-extrabold text-[#003B3B]">Product Snapshot</h2>
+              <FiImage className="text-[#0A3556]" />
+              <h2 className="text-sm font-extrabold text-[#0A3556]">Product Snapshot</h2>
             </div>
             {formData.images[0] ? (
               <img src={resolveBackendImageUrl(formData.images[0])} alt={formData.name || "Product preview"} className="aspect-square w-full rounded-xl bg-gray-50 object-contain" />
@@ -731,13 +731,13 @@ const AddProducts = () => {
             <p className="mt-1 text-xs text-gray-500">{formData.product_code || "SKU"} · {formData.purity}</p>
             <div className="mt-4 flex items-baseline justify-between border-t border-gray-100 pt-4">
               <span className="text-xs font-semibold text-gray-500">Final selling price</span>
-              <span className="font-black text-[#003B3B]">{formatCurrency(pricing.finalPrice)}</span>
+              <span className="font-black text-[#0A3556]">{formatCurrency(pricing.finalPrice)}</span>
             </div>
             <p className="mt-2 text-xs text-gray-500">Stock: {formData.total_stock || 0} · {formData.stock_status}</p>
           </div>
           <div className="flex gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
             <button type="button" onClick={() => navigate(-1)} className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm font-bold text-gray-600 transition hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={loading || uploading} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#003B3B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={loading || uploading} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A3556] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? <FiCheck /> : <FiSave />}
               {loading ? "Saving..." : isEdit ? "Update Product" : "Save Product"}
             </button>

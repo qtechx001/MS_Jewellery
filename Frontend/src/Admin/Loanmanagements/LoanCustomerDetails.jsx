@@ -162,7 +162,7 @@ export default function LoanCustomerDetails() {
   if (!customer) {
     return (
       <main className="space-y-4 p-4 sm:p-6">
-        <Link to="/admin/loans/customermanagement" className="inline-flex items-center gap-2 text-sm font-semibold text-[#008577]"><FiArrowLeft /> Customer Management</Link>
+        <Link to="/admin/loans/customermanagement" className="inline-flex items-center gap-2 text-sm font-semibold text-[#1687C8]"><FiArrowLeft /> Customer Management</Link>
         <p className="rounded-xl bg-white p-6 text-sm text-slate-600 shadow-sm">Customer not found or could not be loaded.</p>
       </main>
     );
@@ -185,7 +185,7 @@ export default function LoanCustomerDetails() {
       trend: "Loan portfolio",
       sub: `${loans.length} total loan${loans.length === 1 ? "" : "s"}`,
       icon: <FiLayers />,
-      iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+      iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
       trendColor: "#86EFAC",
       pulse: true,
@@ -215,7 +215,7 @@ export default function LoanCustomerDetails() {
       trend: "Outstanding balance",
       sub: "Principal remaining",
       icon: <FiClock />,
-      iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+      iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
       trendColor: "#FCD34D",
       pulse: false,
@@ -242,7 +242,7 @@ export default function LoanCustomerDetails() {
 
   return (
     <main className="space-y-5 p-4 sm:p-6">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#064A41] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <Link to="/admin/loans/customermanagement" className="relative mb-5 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:border-white/35 hover:bg-white/15">
@@ -301,8 +301,8 @@ export default function LoanCustomerDetails() {
               onClick={() => setActiveTab(tab)}
               className={`shrink-0 rounded-lg px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${
                 activeTab === tab
-                  ? "bg-[#003B3B] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-emerald-50 hover:text-[#003B3B]"
+                  ? "bg-[#0A3556] text-white shadow-sm"
+                  : "text-slate-600 hover:bg-emerald-50 hover:text-[#0A3556]"
               }`}
             >
               {label}
@@ -313,7 +313,7 @@ export default function LoanCustomerDetails() {
         <div id="customer-detail-content" className="min-w-0">
           {activeTab === "personal" && (
             <section className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-[#003B3B]"><FiUser /> Personal & Contact Details</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-[#0A3556]"><FiUser /> Personal & Contact Details</h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <Detail label="Full Name" value={customer.full_name} />
                 <Detail label="Customer Type" value={customer.customer_type} />
@@ -338,7 +338,7 @@ export default function LoanCustomerDetails() {
 
           {activeTab === "guarantor" && (
             <section className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-              <h2 className="mb-3 text-base font-bold text-[#003B3B]">Guarantor / Surety Details</h2>
+              <h2 className="mb-3 text-base font-bold text-[#0A3556]">Guarantor / Surety Details</h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <Detail label="Guarantor Name" value={customer.guarantor_name} />
                 <Detail label="Guarantor Mobile" value={customer.guarantor_mobile} />
@@ -352,7 +352,7 @@ export default function LoanCustomerDetails() {
 
           {activeTab === "documents" && (
             <section className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-              <h2 className="mb-3 text-base font-bold text-[#003B3B]">KYC Documents ({documents.length})</h2>
+              <h2 className="mb-3 text-base font-bold text-[#0A3556]">KYC Documents ({documents.length})</h2>
               {documents.length === 0 ? (
                 <p className="rounded-lg bg-white p-4 text-sm text-slate-500">No KYC documents uploaded.</p>
               ) : (
@@ -369,7 +369,7 @@ export default function LoanCustomerDetails() {
                         type="button"
                         onClick={() => openDocument(document)}
                         disabled={openingDocument === String(document.id)}
-                        className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#008577] hover:bg-emerald-50 disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1687C8] hover:bg-emerald-50 disabled:opacity-50"
                       >
                         <FiDownload /> {openingDocument === String(document.id) ? "Opening..." : "Open"}
                       </button>
@@ -382,20 +382,20 @@ export default function LoanCustomerDetails() {
 
           {activeTab === "loans" && (
             <section className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-[#003B3B]"><FiMapPin /> Loan History</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-[#0A3556]"><FiMapPin /> Loan History</h2>
               <p className="mb-3 text-xs text-slate-500">{activeLoans.length} active loan{activeLoans.length === 1 ? "" : "s"} · {loans.length} total</p>
               {loans.length === 0 ? (
                 <p className="rounded-lg bg-white p-4 text-sm text-slate-500">No loans found for this customer.</p>
               ) : (
                 <div className="overflow-x-auto rounded-lg bg-white">
                   <table className="w-full min-w-[650px] border-separate border-spacing-0 text-left">
-                    <thead><tr className="bg-[#003B3B] text-xs font-bold uppercase text-white">
+                    <thead><tr className="bg-[#0A3556] text-xs font-bold uppercase text-white">
                       {["Loan Number", "Pledge Number", "Principal", "Maturity", "Status"].map((heading) => <th key={heading} className="px-4 py-4">{heading}</th>)}
                     </tr></thead>
                     <tbody className="divide-y divide-slate-100">
                       {loans.map((loan) => (
                         <tr key={loan.id} className="text-sm">
-                          <td className="font-semibold text-[#008577] px-4 py-4">{loan.loan_number}</td>
+                          <td className="font-semibold text-[#1687C8] px-4 py-4">{loan.loan_number}</td>
                           <td className="px-4 py-4">{loan.gold_pledge_number}</td>
                           <td className="px-4 py-4">{formatCurrency(loan.principal_amount)}</td>
                           <td className="px-4 py-4"><span className="inline-flex items-center gap-1"><FiCalendar /> {formatDate(loan.maturity_date)}</span></td>
@@ -411,7 +411,7 @@ export default function LoanCustomerDetails() {
 
           {activeTab === "billing" && (
             <section className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-              <h2 className="mb-3 text-base font-bold text-[#003B3B]">Billing Orders ({billingOrdersForCustomer.length})</h2>
+              <h2 className="mb-3 text-base font-bold text-[#0A3556]">Billing Orders ({billingOrdersForCustomer.length})</h2>
               {billingOrdersLoading ? (
                 <p className="rounded-lg bg-white p-4 text-sm text-slate-500">Loading billing orders...</p>
               ) : billingOrdersError ? (
@@ -421,20 +421,20 @@ export default function LoanCustomerDetails() {
               ) : (
                 <div className="overflow-x-auto rounded-lg bg-white">
                   <table className="w-full min-w-[650px] border-separate border-spacing-0 text-left">
-                    <thead><tr className="bg-[#003B3B] text-xs font-bold uppercase text-white">
+                    <thead><tr className="bg-[#0A3556] text-xs font-bold uppercase text-white">
                       {["Invoice No", "Date", "Total", "Payment Status", "Action"].map((heading) => <th key={heading} className="px-4 py-4">{heading}</th>)}
                     </tr></thead>
                     <tbody className="divide-y divide-slate-100">
                       {billingOrdersForCustomer.map((bill) => (
                         <tr key={bill.id} className="text-sm">
-                          <td className="font-semibold text-[#008577] px-4 py-4">{bill.invoice_no || `BILL-${bill.id}`}</td>
+                          <td className="font-semibold text-[#1687C8] px-4 py-4">{bill.invoice_no || `BILL-${bill.id}`}</td>
                           <td className="px-4 py-4">{formatDate(bill.created_at, true)}</td>
                           <td className="font-semibold px-4 py-4">{formatCurrency(bill.total_amount || 0)}</td>
                           <td className="px-4 py-4">
                             {Number(bill.balance_due) <= 0 ? "Paid" : Number(bill.paid_amount) > 0 ? "Partially Paid" : "Unpaid"}
                           </td>
                           <td className="px-4 py-4">
-                            <button type="button" onClick={() => navigate(`/admin/billings?billId=${encodeURIComponent(bill.id)}`)} className="font-semibold text-[#008577] hover:underline">
+                            <button type="button" onClick={() => navigate(`/admin/billings?billId=${encodeURIComponent(bill.id)}`)} className="font-semibold text-[#1687C8] hover:underline">
                               View
                             </button>
                           </td>
@@ -449,7 +449,7 @@ export default function LoanCustomerDetails() {
 
           {activeTab === "take-orders" && (
             <section className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-              <h2 className="mb-3 text-base font-bold text-[#003B3B]">Take Orders ({takeOrdersForCustomer.length})</h2>
+              <h2 className="mb-3 text-base font-bold text-[#0A3556]">Take Orders ({takeOrdersForCustomer.length})</h2>
               {takeOrdersLoading ? (
                 <p className="rounded-lg bg-white p-4 text-sm text-slate-500">Loading take orders...</p>
               ) : takeOrdersError ? (
@@ -459,20 +459,20 @@ export default function LoanCustomerDetails() {
               ) : (
                 <div className="overflow-x-auto rounded-lg bg-white">
                   <table className="w-full min-w-[750px] border-separate border-spacing-0 text-left">
-                    <thead><tr className="bg-[#003B3B] text-xs font-bold uppercase text-white">
+                    <thead><tr className="bg-[#0A3556] text-xs font-bold uppercase text-white">
                       {["Order ID", "Date", "Total", "Paid", "Due", "Status", "Action"].map((heading) => <th key={heading} className="px-4 py-4">{heading}</th>)}
                     </tr></thead>
                     <tbody className="divide-y divide-slate-100">
                       {takeOrdersForCustomer.map((order) => (
                         <tr key={order.id} className="text-sm">
-                          <td className="font-semibold text-[#008577] px-4 py-4">{order.order_no}</td>
+                          <td className="font-semibold text-[#1687C8] px-4 py-4">{order.order_no}</td>
                           <td className="px-4 py-4">{formatDate(order.created_at, true)}</td>
                           <td className="font-semibold px-4 py-4">{formatCurrency(order.total_amount || 0)}</td>
                           <td className="px-4 py-4">{formatCurrency(order.paid_amount ?? order.advance_amount ?? 0)}</td>
                           <td className="px-4 py-4">{formatCurrency(order.balance_due ?? 0)}</td>
                           <td className="px-4 py-4">{order.order_status || "Order Placed"}</td>
                           <td className="px-4 py-4">
-                            <button type="button" onClick={() => navigate(`/admin/tackAllOrders/${order.id}`)} className="font-semibold text-[#008577] hover:underline">
+                            <button type="button" onClick={() => navigate(`/admin/tackAllOrders/${order.id}`)} className="font-semibold text-[#1687C8] hover:underline">
                               View
                             </button>
                           </td>

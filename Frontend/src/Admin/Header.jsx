@@ -399,7 +399,7 @@ const Header = ({ onMenuClick }) => {
                   onChange={handleSearchInput}
                   onFocus={() => searchQuery && setShowSearchResults(true)}
                   placeholder="Search products, loans, customers..."
-                  className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#008577]/20 focus:border-[#008577] text-slate-700 transition-all"
+                  className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0571ba]/20 focus:border-[#0571ba] text-slate-700 transition-all"
                 />
                 {searchQuery && (
                   <button onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
@@ -429,7 +429,7 @@ const Header = ({ onMenuClick }) => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <p className="text-xs font-black text-slate-800 truncate">{item.title}</p>
-                                <span className="text-[9px] font-black text-[#008577] bg-emerald-50 px-1.5 py-0.5 rounded shrink-0 uppercase">{item.type}</span>
+                                <span className="text-[9px] font-black text-[#0571ba] bg-sky-50 px-1.5 py-0.5 rounded shrink-0 uppercase">{item.type}</span>
                               </div>
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[10px] text-slate-400 font-bold truncate">{item.subtitle}</span>
@@ -455,8 +455,8 @@ const Header = ({ onMenuClick }) => {
               onClick={() => { setShowSearch(p => !p); if (showSearch) clearSearch(); }}
               className={`p-2.5 rounded-xl transition-all active:scale-95
               ${showSearch
-                ? 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-lg shadow-emerald-900/20'
-                : 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
+                ? 'bg-gradient-to-br from-[#0571ba] to-[#075b93] text-white shadow-lg shadow-blue-900/20'
+                : 'bg-gradient-to-br from-[#0571ba] to-[#075b93] text-white shadow-md shadow-blue-900/20 hover:shadow-lg hover:scale-105'}`}
             >
               <Search className="w-[18px] h-[18px]" />
             </button>
@@ -557,12 +557,12 @@ const Header = ({ onMenuClick }) => {
               onClick={() => setShowNotifications(p => !p)}
               className={`relative p-2.5 rounded-xl transition-all active:scale-95
               ${showNotifications
-                ? 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-lg shadow-emerald-900/20'
-                : 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
+                ? 'bg-gradient-to-br from-[#0571ba] to-[#075b93] text-white shadow-lg shadow-blue-900/20'
+                : 'bg-gradient-to-br from-[#0571ba] to-[#075b93] text-white shadow-md shadow-blue-900/20 hover:shadow-lg hover:scale-105'}`}
             >
               <Bell className="w-[18px] h-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-black text-[#004D40] ring-2 ring-[#008577]">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-black text-[#084b78] ring-2 ring-[#0571ba]">
                   {unreadCount}
                 </span>
               )}
@@ -578,7 +578,7 @@ const Header = ({ onMenuClick }) => {
                     <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
                       Recent Activity
                     </h3>
-                    <span className="text-[10px] font-black bg-emerald-50 text-[#008577] px-2.5 py-1 rounded-lg uppercase">
+                    <span className="text-[10px] font-black bg-sky-50 text-[#0571ba] px-2.5 py-1 rounded-lg uppercase">
                       {(notifications.today?.length || 0) + (notifications.earlier?.length || 0)} Active
                     </span>
                   </div>
@@ -590,7 +590,7 @@ const Header = ({ onMenuClick }) => {
                         {notifications.today?.length > 0 && (
                           <>
                             <div className="px-5 py-2 bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
-                              <p className="text-[9px] font-black text-[#008577] uppercase tracking-[0.2em]">Today's Loans</p>
+                              <p className="text-[9px] font-black text-[#0571ba] uppercase tracking-[0.2em]">Today's Loans</p>
                             </div>
                             {notifications.today.map((loan) => (
                               <button
@@ -604,7 +604,7 @@ const Header = ({ onMenuClick }) => {
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
                                     <p className="text-sm font-black text-slate-800 tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
-                                    <p className="text-[12px] text-[#008577] font-black">{formatCurrency(loan.principal_amount || 0)}</p>
+                                    <p className="text-[12px] text-[#0571ba] font-black">{formatCurrency(loan.principal_amount || 0)}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
                                     <p className="text-[10px] text-slate-500 font-bold truncate">
@@ -667,7 +667,7 @@ const Header = ({ onMenuClick }) => {
                   <Link
                     to="/admin/loans/allloans"
                     onClick={() => setShowNotifications(false)}
-                    className="block w-full py-3.5 text-center text-[10px] font-black text-[#004D40] uppercase tracking-[0.2em] bg-emerald-50/60 hover:bg-emerald-50 transition-colors border-t border-slate-50"
+                    className="block w-full py-3.5 text-center text-[10px] font-black text-[#084b78] uppercase tracking-[0.2em] bg-sky-50/70 hover:bg-sky-50 transition-colors border-t border-slate-50"
                   >
                     View All Loans →
                   </Link>
@@ -699,7 +699,7 @@ const Header = ({ onMenuClick }) => {
                 ? 'bg-emerald-50 border border-emerald-200 shadow-md'
                 : 'bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200'}`}
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#004D40] to-[#008577] flex items-center justify-center text-white text-xs font-black shadow-md shadow-emerald-900/20">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0571ba] to-[#075b93] flex items-center justify-center text-white text-xs font-black shadow-md shadow-blue-900/20">
                 {userName.charAt(0).toUpperCase()}
               </div>
 
@@ -707,7 +707,7 @@ const Header = ({ onMenuClick }) => {
                 <p className="text-xs font-black text-slate-800">
                   {userName}
                 </p>
-                <p className="text-[9px] text-[#008577] font-bold uppercase tracking-widest opacity-90">
+                <p className="text-[9px] text-[#0571ba] font-bold uppercase tracking-widest opacity-90">
                   {userRole}
                 </p>
               </div>
@@ -736,7 +736,7 @@ const Header = ({ onMenuClick }) => {
                   <Link
                     to="/admin/profile"
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-emerald-50 hover:text-[#004D40]
+                    rounded-xl hover:bg-sky-50 hover:text-[#084b78]
                     text-sm text-slate-600 transition font-bold"
                   >
                     <User className="w-4 h-4 opacity-50" /> Profile
@@ -746,7 +746,7 @@ const Header = ({ onMenuClick }) => {
                     to="/admin/settings"
                     onClick={() => setShowDropdown(false)}
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-emerald-50 hover:text-[#004D40]
+                    rounded-xl hover:bg-sky-50 hover:text-[#084b78]
                     text-sm text-slate-600 transition font-bold"
                   >
                     <Settings className="w-4 h-4 opacity-50" /> All Settings

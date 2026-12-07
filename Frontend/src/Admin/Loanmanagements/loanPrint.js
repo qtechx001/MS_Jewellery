@@ -208,7 +208,7 @@ function createDocument(loan, receiptSettings) {
     body.tamil .detail strong .translation-ta { display: block; }
     body.tamil { font-family: "Nirmala UI", "Latha", "Noto Sans Tamil", "Arial Unicode MS", sans-serif; }
     .page { width: 100%; max-width: 850px; margin: auto; padding: 38px; background: white; box-shadow: 0 8px 32px #12352b18; }
-    .shop { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid #087263; }
+    .shop { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid #075B93; }
     .brand { display: flex; align-items: center; gap: 12px; margin: 0; color: #07564b; font: 700 28px Georgia, serif; }
     .shop-logo { width: 72px; height: 56px; object-fit: contain; }
     .shop p, .meta p { margin: 4px 0 0; color: #52625e; }

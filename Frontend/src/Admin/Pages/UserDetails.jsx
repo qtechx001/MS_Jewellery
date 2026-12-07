@@ -312,7 +312,7 @@ function SummaryCard({ label, value, detail, icon: Icon, color }) {
   const colorStyles = {
     emerald: {
       card: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-      icon: { backgroundColor: "#006D50", color: "#FFFFFF" },
+      icon: { backgroundColor: "#0571BA", color: "#FFFFFF" },
       accent: "#6EE7B7"
     },
     amber: {
@@ -327,7 +327,7 @@ function SummaryCard({ label, value, detail, icon: Icon, color }) {
     },
     sky: {
       card: { backgroundColor: "#14324A", borderColor: "#35719A" },
-      icon: { backgroundColor: "#006D50", color: "#FFFFFF" },
+      icon: { backgroundColor: "#0571BA", color: "#FFFFFF" },
       accent: "#7DD3FC"
     }
   };
@@ -383,7 +383,7 @@ function CustomerLoanHistory({ loans, loading, error }) {
       ) : !error && (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full min-w-[920px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs font-bold uppercase tracking-wide text-white">
+            <thead className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] text-xs font-bold uppercase tracking-wide text-white">
               <tr>
                 <th className="px-4 py-3">Loan</th>
                 <th className="px-4 py-3 text-right">Principal</th>
@@ -452,7 +452,7 @@ function CustomerTakeOrderHistory({ orders }) {
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs font-bold uppercase tracking-wide text-white">
+            <thead className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] text-xs font-bold uppercase tracking-wide text-white">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Date</th>
@@ -514,7 +514,7 @@ function CustomerBillingHistory({ bills }) {
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs font-bold uppercase tracking-wide text-white">
+            <thead className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] text-xs font-bold uppercase tracking-wide text-white">
               <tr>
                 <th className="px-4 py-3">Invoice</th>
                 <th className="px-4 py-3">Date</th>

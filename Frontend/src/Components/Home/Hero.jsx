@@ -75,7 +75,7 @@ const Hero = () => {
   const heading = getHeadingParts(slide?.title);
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#032e25] text-white">
+    <section className="relative w-full overflow-hidden bg-[#0a2942] text-white">
       <div className="relative isolate h-[450px] w-full sm:h-[500px] lg:h-[600px]">
 
         {/* Swiper background images */}
@@ -146,7 +146,7 @@ const Hero = () => {
         )}
 
         {/* Subtle overlay on the left only */}
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#00271e]/90 via-[#003326]/25 to-transparent sm:bg-gradient-to-r sm:from-[#00271e]/65 sm:via-[#003326]/20 sm:to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#061e31]/90 via-[#0a3556]/25 to-transparent sm:bg-gradient-to-r sm:from-[#061e31]/70 sm:via-[#0a3556]/20 sm:to-transparent" />
 
         {/* Decorative orange border */}
         <div className="pointer-events-none absolute inset-2 z-10 border border-brand-orange/60 sm:inset-3">

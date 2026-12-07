@@ -207,7 +207,7 @@ function FundManagement() {
 
   return (
     <main className="space-y-6">
-      <header className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#003B3B] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-7 print:bg-white print:text-slate-900 print:shadow-none">
+      <header className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-7 print:bg-white print:text-slate-900 print:shadow-none">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200 print:text-emerald-800">MS Jewellery · Finance</p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">Fund Management</h1>
@@ -259,7 +259,7 @@ function FundManagement() {
               type="button"
               aria-pressed={transactionView === "table"}
               onClick={() => setTransactionView("table")}
-              className={`rounded-md p-2 transition ${transactionView === "table" ? "bg-[#064A41] text-white" : "text-slate-500 hover:bg-slate-100"}`}
+              className={`rounded-md p-2 transition ${transactionView === "table" ? "bg-[#0A416E] text-white" : "text-slate-500 hover:bg-slate-100"}`}
               aria-label="Table view"
               title="Table view"
             >
@@ -269,16 +269,16 @@ function FundManagement() {
               type="button"
               aria-pressed={transactionView === "cards"}
               onClick={() => setTransactionView("cards")}
-              className={`rounded-md p-2 transition ${transactionView === "cards" ? "bg-[#064A41] text-white" : "text-slate-500 hover:bg-slate-100"}`}
+              className={`rounded-md p-2 transition ${transactionView === "cards" ? "bg-[#0A416E] text-white" : "text-slate-500 hover:bg-slate-100"}`}
               aria-label="Card view"
               title="Card view"
             >
               <LayoutGrid size={17} />
             </button>
           </div>
-          <button onClick={exportCsv} className="inline-flex items-center gap-1.5 rounded-lg border border-[#07564B] bg-gradient-to-r from-[#07564B] to-[#064A41] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#064A41] hover:to-[#043D37] hover:shadow-md"><Download size={14} /> CSV</button>
-          <button onClick={exportExcel} className="inline-flex items-center gap-1.5 rounded-lg border border-[#07564B] bg-gradient-to-r from-[#07564B] to-[#064A41] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#064A41] hover:to-[#043D37] hover:shadow-md"><Download size={14} /> Excel</button>
-          <button onClick={printReport} className="inline-flex items-center gap-1.5 rounded-lg border border-[#07564B] bg-gradient-to-r from-[#07564B] to-[#064A41] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#064A41] hover:to-[#043D37] hover:shadow-md"><FileText size={14} /> Print / PDF</button>
+          <button onClick={exportCsv} className="inline-flex items-center gap-1.5 rounded-lg border border-[#0A3556] bg-gradient-to-r from-[#0A3556] to-[#0A416E] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#0A416E] hover:to-[#071E32] hover:shadow-md"><Download size={14} /> CSV</button>
+          <button onClick={exportExcel} className="inline-flex items-center gap-1.5 rounded-lg border border-[#0A3556] bg-gradient-to-r from-[#0A3556] to-[#0A416E] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#0A416E] hover:to-[#071E32] hover:shadow-md"><Download size={14} /> Excel</button>
+          <button onClick={printReport} className="inline-flex items-center gap-1.5 rounded-lg border border-[#0A3556] bg-gradient-to-r from-[#0A3556] to-[#0A416E] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:from-[#0A416E] hover:to-[#071E32] hover:shadow-md"><FileText size={14} /> Print / PDF</button>
         </div>
       </div>
 
@@ -286,7 +286,7 @@ function FundManagement() {
         {transactionView === "table" ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1100px] text-left text-xs">
-              <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-[10px] uppercase tracking-wide text-white">
+              <thead className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] text-[10px] uppercase tracking-wide text-white">
                 <tr><th className="rounded-tl-xl px-4 py-4">ID / Date</th><th className="px-4 py-4">Type / Category</th><th className="px-4 py-4">Account</th><th className="px-4 py-4">Customer / Supplier</th><th className="px-4 py-4">Reference / Method</th><th className="text-right px-4 py-4">Debit</th><th className="text-right px-4 py-4">Credit</th><th className="text-right px-4 py-4">Running Balance</th><th className="rounded-tr-xl px-4 py-4">Status / Details</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

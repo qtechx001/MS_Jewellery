@@ -30,7 +30,7 @@ const PAGE_SIZE = 8;
 const CATEGORY_CARD_THEMES = {
   all: {
     card: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-    icon: { backgroundColor: "#006D50", color: "#FFFFFF" },
+    icon: { backgroundColor: "#0571BA", color: "#FFFFFF" },
     accent: "#6EE7B7"
   },
   users: {
@@ -40,7 +40,7 @@ const CATEGORY_CARD_THEMES = {
   },
   loans: {
     card: { backgroundColor: "#14324A", borderColor: "#35719A" },
-    icon: { backgroundColor: "#006D50", color: "#FFFFFF" },
+    icon: { backgroundColor: "#0571BA", color: "#FFFFFF" },
     accent: "#7DD3FC"
   },
   orders: {
@@ -533,7 +533,7 @@ export default function UserManagement() {
         {viewMode === "table" ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-gradient-to-r from-[#003B3B] to-[#008577] text-[10px] font-bold uppercase tracking-wide text-white">
+              <thead className="bg-gradient-to-r from-[#0A3556] to-[#1687C8] text-[10px] font-bold uppercase tracking-wide text-white">
                 <tr>
                   <th className="rounded-tl-xl px-4 py-4">S No</th>
                   <th className="px-4 py-4">Customer</th>
@@ -630,7 +630,7 @@ export default function UserManagement() {
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
-            <span className="min-w-9 rounded-md bg-[#008577] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
+            <span className="min-w-9 rounded-md bg-[#1687C8] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
             <span className="px-1 text-xs text-slate-400">of {Math.max(totalPages, 1)}</span>
             <button
               type="button"

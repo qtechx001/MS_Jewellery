@@ -286,7 +286,7 @@ const AllProducts = () => {
                                 trend: "All jewelry products",
                                 sub: "Catalog inventory",
                                 icon: <FiBox />,
-                                iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                                iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                                 cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
                                 trendColor: "#86EFAC",
                                 pulse: true,
@@ -314,7 +314,7 @@ const AllProducts = () => {
                                 trend: "Out of stock",
                                 sub: "Inactive products",
                                 icon: <FiAlertCircle />,
-                                iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                                iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                                 cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
                                 trendColor: "#FCD34D",
                                 pulse: false,
@@ -394,10 +394,10 @@ const AllProducts = () => {
                         </select>
                        <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 sm:ml-auto sm:col-span-1 sm:justify-end">
                     <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
-                        <button onClick={() => setViewMode("table")} className={`p-2 rounded-lg transition-all ${viewMode === "table" ? "bg-[#003B3B] text-white shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
+                        <button onClick={() => setViewMode("table")} className={`p-2 rounded-lg transition-all ${viewMode === "table" ? "bg-[#0A3556] text-white shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
                             <FiList size={17} />
                         </button>
-                        <button onClick={() => setViewMode("grid")} className={`p-2 rounded-lg transition-all ${viewMode === "grid" ? "bg-[#003B3B] text-white shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
+                        <button onClick={() => setViewMode("grid")} className={`p-2 rounded-lg transition-all ${viewMode === "grid" ? "bg-[#0A3556] text-white shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
                             <FiGrid size={17} />
                         </button>
                     </div>
@@ -418,7 +418,7 @@ const AllProducts = () => {
                     )}
                     <button
                         onClick={() => navigate("/admin/products/add")}
-                        className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#003B3B] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#003B3B]/20 transition-all hover:bg-[#008577] active:scale-95"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0A3556] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#0A3556]/20 transition-all hover:bg-[#1687C8] active:scale-95"
                     >
                         <FiPlus size={16} /> Add New Jewel
                     </button>
@@ -431,9 +431,9 @@ const AllProducts = () => {
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[1200px] text-left">
                                     <thead>
-                                        <tr className="border-b border-white/10 bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37]">
+                                        <tr className="border-b border-white/10 bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32]">
                                             {["S No", "Product & Pricing", "Category", "Metal Type", "Purity", "Net Weight", "Daily Rate", "Value", "Actions"].map((heading, index) => (
-                                                <th key={heading} className={`px-4 py-4 ${(`whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-white ${index === 0 ? "sticky left-0 z-20 w-[60px] min-w-[60px] bg-[#07564B]" : index === 1 ? "sticky left-[60px] z-20 bg-[#064A41]" : ""}`)}`}>{heading}</th>
+                                                <th key={heading} className={`px-4 py-4 ${(`whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-white ${index === 0 ? "sticky left-0 z-20 w-[60px] min-w-[60px] bg-[#0A3556]" : index === 1 ? "sticky left-[60px] z-20 bg-[#0A416E]" : ""}`)}`}>{heading}</th>
                                             ))}
                                         </tr>
                                     </thead>
@@ -468,7 +468,7 @@ const AllProducts = () => {
                                                     <div className="flex items-center gap-2">
                                                         <Link
                                                             to={`/admin/products/${product.id}`}
-                                                            className="w-8 h-8 rounded-lg bg-[#003B3B]/10 text-[#003B3B] flex items-center justify-center hover:bg-[#003B3B] hover:text-white transition-all"
+                                                            className="w-8 h-8 rounded-lg bg-[#0A3556]/10 text-[#0A3556] flex items-center justify-center hover:bg-[#0A3556] hover:text-white transition-all"
                                                             title="View"
                                                         >
                                                             <FiEye size={13} />
@@ -540,7 +540,7 @@ const AllProducts = () => {
                                                 </p>
                                                 <p className="text-[10px] text-gray-400">Stock: {product.total_stock ?? 0}</p>
                                             </div>
-                                            <Link to={`/admin/products/${product.id}`} className="px-3 py-1.5 bg-[#003B3B]/10 text-[#003B3B] rounded-lg text-xs font-bold hover:bg-[#003B3B] hover:text-white transition-all">
+                                            <Link to={`/admin/products/${product.id}`} className="px-3 py-1.5 bg-[#0A3556]/10 text-[#0A3556] rounded-lg text-xs font-bold hover:bg-[#0A3556] hover:text-white transition-all">
                                                 View
                                             </Link>
                                         </div>
@@ -568,7 +568,7 @@ const AllProducts = () => {
                                         <button
                                             onClick={() => setCurrentPage(page)}
                                             aria-current={currentPage === page ? "page" : undefined}
-                                            className={`h-8 w-8 rounded-lg border text-xs font-bold transition-all ${currentPage === page ? "border-[#003B3B] bg-[#003B3B] text-white shadow-md shadow-[#003B3B]/20" : "border-gray-200 bg-white text-gray-500 hover:border-[#003B3B]"}`}
+                                            className={`h-8 w-8 rounded-lg border text-xs font-bold transition-all ${currentPage === page ? "border-[#0A3556] bg-[#0A3556] text-white shadow-md shadow-[#0A3556]/20" : "border-gray-200 bg-white text-gray-500 hover:border-[#0A3556]"}`}
                                         >
                                             {page}
                                         </button>
@@ -602,7 +602,7 @@ const AllProducts = () => {
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-transparent p-4">
                     <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px]" onClick={() => setCurrentProduct(null)}></div>
                     <div className="relative z-10 bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] p-8 text-white relative">
+                        <div className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] p-8 text-white relative">
                             <div className="absolute top-0 right-0 p-8 opacity-10"><FiPackage size={80} /></div>
                             <h2 className="text-2xl font-black italic uppercase tracking-tight truncate">{currentProduct.name}</h2>
                             <p className="text-xs text-[#FCD34D]/60 font-bold uppercase tracking-widest mt-1">Stock Controller</p>
@@ -632,7 +632,7 @@ const AllProducts = () => {
                             <button
                                 type="submit"
                                 disabled={updatingStock}
-                                className="w-full py-5 bg-[#003B3B] hover:bg-[#008577] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#003B3B]/20 flex items-center justify-center gap-3"
+                                className="w-full py-5 bg-[#0A3556] hover:bg-[#1687C8] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#0A3556]/20 flex items-center justify-center gap-3"
                             >
                                 {updatingStock ? <div className="w-4 h-4 border-2 border-t-[#FCD34D] rounded-full animate-spin"></div> : "Sync Stock Record"}
                             </button>
@@ -657,7 +657,7 @@ const AllProducts = () => {
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-transparent p-4">
                     <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px]" onClick={() => setIsRapidAddOpen(false)}></div>
                     <div className="relative z-10 bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] p-8 text-white relative">
+                        <div className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] p-8 text-white relative">
                             <div className="absolute top-0 right-0 p-8 opacity-10"><FiBox size={80} /></div>
                             <h2 className="text-2xl font-black italic uppercase tracking-tight">Rapid Addition</h2>
                             <p className="text-xs text-[#FCD34D]/60 font-bold uppercase tracking-widest mt-1">Instant AJAX Listing</p>
@@ -697,14 +697,14 @@ const AllProducts = () => {
                                 <button
                                     onClick={(e) => handleRapidAdd(e, true)}
                                     disabled={rapidSaving}
-                                    className="w-full py-5 bg-white border-2 border-[#003B3B]/20 hover:bg-[#003B3B]/5 text-[#003B3B] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 flex items-center justify-center gap-3"
+                                    className="w-full py-5 bg-white border-2 border-[#0A3556]/20 hover:bg-[#0A3556]/5 text-[#0A3556] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 flex items-center justify-center gap-3"
                                 >
                                     List & Add Another
                                 </button>
                                 <button
                                     onClick={(e) => handleRapidAdd(e, false)}
                                     disabled={rapidSaving}
-                                    className="w-full py-5 bg-[#003B3B] hover:bg-[#008577] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#003B3B]/20 flex items-center justify-center gap-3"
+                                    className="w-full py-5 bg-[#0A3556] hover:bg-[#1687C8] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#0A3556]/20 flex items-center justify-center gap-3"
                                 >
                                     {rapidSaving ? <div className="w-4 h-4 border-2 border-t-[#FCD34D] rounded-full animate-spin"></div> : "Save & Close"}
                                 </button>

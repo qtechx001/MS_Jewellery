@@ -18,7 +18,7 @@ const ScrollNavigator = () => {
       <div className="fixed right-4 bottom-5 z-30 flex flex-col items-center gap-3">
         <a
           href="tel:+919659133504"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#008577] text-white shadow-md transition hover:scale-105 hover:bg-[#006b60]"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1687C8] text-white shadow-md transition hover:scale-105 hover:bg-[#006b60]"
           aria-label="Call us"
           title="Call us"
         >

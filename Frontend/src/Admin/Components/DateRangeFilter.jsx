@@ -31,8 +31,8 @@ export default function DateRangeFilter({
   return (
     <div className={`min-w-0 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <label className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-slate-700 focus-within:border-[#008577] focus-within:ring-2 focus-within:ring-emerald-800/10 ${compact && preset !== "custom" ? "w-40 shrink-0" : "flex-1"} ${controlClassName}`}>
-          <CalendarDays size={16} className="shrink-0 text-[#008577]" aria-hidden="true" />
+        <label className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-slate-700 focus-within:border-[#1687C8] focus-within:ring-2 focus-within:ring-emerald-800/10 ${compact && preset !== "custom" ? "w-40 shrink-0" : "flex-1"} ${controlClassName}`}>
+          <CalendarDays size={16} className="shrink-0 text-[#1687C8]" aria-hidden="true" />
           <span className="sr-only">Filter records by date</span>
           <select
             value={preset}
@@ -59,7 +59,7 @@ export default function DateRangeFilter({
                   ? { preset: "custom", ...nextRange }
                   : resolveDatePreset("all"));
               }}
-              className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-[#008577] focus:outline-none"
+              className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-[#1687C8] focus:outline-none"
             />
           </label>
           <label className="min-w-0 text-xs font-semibold text-slate-600">
@@ -75,7 +75,7 @@ export default function DateRangeFilter({
                   ? { preset: "custom", ...nextRange }
                   : resolveDatePreset("all"));
               }}
-              className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-[#008577] focus:outline-none"
+              className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-[#1687C8] focus:outline-none"
             />
           </label>
         </div>

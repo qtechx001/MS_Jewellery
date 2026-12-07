@@ -258,7 +258,7 @@ const StockDetails = () => {
                         trend: "All products",
                         sub: "Catalog inventory",
                         icon: <FiBox />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                        iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                         cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
                         trendColor: "#86EFAC",
                         pulse: true,
@@ -295,7 +295,7 @@ const StockDetails = () => {
                         trend: "No units available",
                         sub: "Restock required",
                         icon: <FiAlertCircle />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                        iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                         cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
                         trendColor: "#FCD34D",
                         pulse: false,
@@ -334,7 +334,7 @@ const StockDetails = () => {
                     <input
                         type="text"
                         placeholder="Search products by name, SKU, category..."
-                        className="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-[#008577] focus:bg-white transition-all text-sm font-medium text-slate-700"
+                        className="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-[#1687C8] focus:bg-white transition-all text-sm font-medium text-slate-700"
                         value={searchTerm}
                         onChange={(e) => {
                             setLoading(true);
@@ -353,7 +353,7 @@ const StockDetails = () => {
                         setCurrentPage(1);
                         setStatusFilter(event.target.value);
                     }}
-                    className="px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-slate-600 outline-none hover:border-[#008577] transition-all cursor-pointer"
+                    className="px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-slate-600 outline-none hover:border-[#1687C8] transition-all cursor-pointer"
                 >
                     <option value="All">All stock statuses</option>
                     <option>In Stock</option>
@@ -397,13 +397,13 @@ const StockDetails = () => {
                 <div className="overflow-x-auto">
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#008577] rounded-full animate-spin mb-4"></div>
+                            <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#1687C8] rounded-full animate-spin mb-4"></div>
                             <p className="text-gray-500 font-bold text-sm">Loading stock details...</p>
                         </div>
                     ) : viewMode === "table" ? (
                         <table className="w-full text-left">
                             <thead>
-                                <tr className="bg-gradient-to-r from-[#003B3B] to-[#006B62] border-b border-[#006B62]">
+                                <tr className="bg-gradient-to-r from-[#0A3556] to-[#006B62] border-b border-[#006B62]">
                                     <th className="text-[11px] font-bold text-white uppercase tracking-wider w-12 px-4 py-4">S.No.</th>
                                     <th className="text-[11px] font-bold text-white uppercase tracking-wider px-4 py-4">Product</th>
                                     <th className="text-[11px] font-bold text-white uppercase tracking-wider px-4 py-4">Category</th>
@@ -530,7 +530,7 @@ const StockDetails = () => {
                                             </div>
                                             <button
                                                 onClick={() => openUpdateModal(product)}
-                                                className="w-full mt-4 py-2.5 rounded-lg bg-[#003B3B] text-white hover:bg-[#006B62] transition-all text-xs font-bold flex items-center justify-center gap-2"
+                                                className="w-full mt-4 py-2.5 rounded-lg bg-[#0A3556] text-white hover:bg-[#006B62] transition-all text-xs font-bold flex items-center justify-center gap-2"
                                             >
                                                 <FiEdit2 size={13} /> Update Stock
                                             </button>
@@ -554,7 +554,7 @@ const StockDetails = () => {
                             <button
                                 onClick={() => changePage(Math.max(currentPage - 1, 1))}
                                 disabled={currentPage === 1}
-                                className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500 hover:border-[#008577] hover:text-[#006B62] disabled:opacity-30 transition-all"
+                                className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500 hover:border-[#1687C8] hover:text-[#006B62] disabled:opacity-30 transition-all"
                             >‹</button>
                             {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                                 const firstPage = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
@@ -563,7 +563,7 @@ const StockDetails = () => {
                                     <button
                                         key={page}
                                         onClick={() => changePage(page)}
-                                        className={`w-8 h-8 rounded-lg text-xs font-bold transition-all border ` + (currentPage === page ? "bg-[#006B62] border-[#006B62] text-white shadow-md" : "bg-white border-gray-200 text-gray-500 hover:border-[#008577]")}
+                                        className={`w-8 h-8 rounded-lg text-xs font-bold transition-all border ` + (currentPage === page ? "bg-[#006B62] border-[#006B62] text-white shadow-md" : "bg-white border-gray-200 text-gray-500 hover:border-[#1687C8]")}
                                     >
                                         {page}
                                     </button>
@@ -573,7 +573,7 @@ const StockDetails = () => {
                             {totalPages > 5 && (
                                 <button
                                     onClick={() => changePage(totalPages)}
-                                    className={`w-8 h-8 rounded-lg text-xs font-bold border ` + (currentPage === totalPages ? "bg-[#006B62] border-[#006B62] text-white shadow-md" : "bg-white border-gray-200 text-gray-500 hover:border-[#008577]")}
+                                    className={`w-8 h-8 rounded-lg text-xs font-bold border ` + (currentPage === totalPages ? "bg-[#006B62] border-[#006B62] text-white shadow-md" : "bg-white border-gray-200 text-gray-500 hover:border-[#1687C8]")}
                                 >
                                     {totalPages}
                                 </button>
@@ -581,7 +581,7 @@ const StockDetails = () => {
                             <button
                                 onClick={() => changePage(Math.min(currentPage + 1, totalPages))}
                                 disabled={currentPage === totalPages}
-                                className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500 hover:border-[#008577] hover:text-[#006B62] disabled:opacity-30 transition-all"
+                                className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-500 hover:border-[#1687C8] hover:text-[#006B62] disabled:opacity-30 transition-all"
                             >›</button>
                         </div>
                     </div>
@@ -594,7 +594,7 @@ const StockDetails = () => {
                 <div className="fixed inset-0 z-[99] flex h-screen w-screen items-center justify-center bg-transparent p-4">
                     <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px] animate-in fade-in duration-200" onClick={closeUpdateModal} />
                     <div className="relative z-10 bg-white rounded-[2rem] w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-slate-800">
-                        <div className="bg-gradient-to-r from-[#003B3B] to-[#006B62] p-6 flex items-center justify-between">
+                        <div className="bg-gradient-to-r from-[#0A3556] to-[#006B62] p-6 flex items-center justify-between">
                             <div>
                                 <h3 className="text-lg font-black text-white">Quick Stock Update</h3>
                                 <p className="text-xs font-bold text-[#F5C45E] mt-1">{selectedProduct.name}</p>
@@ -607,7 +607,7 @@ const StockDetails = () => {
                         <div className="p-6 max-h-[60vh] overflow-y-auto">
                             {fetchingDetail ? (
                                 <div className="py-10 flex flex-col items-center justify-center">
-                                    <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#008577] rounded-full animate-spin mb-3"></div>
+                                    <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#1687C8] rounded-full animate-spin mb-3"></div>
                                     <p className="text-xs font-bold text-gray-400">Loading variants...</p>
                                 </div>
                             ) : (
@@ -635,7 +635,7 @@ const StockDetails = () => {
                                                                         min="0"
                                                                         value={variantAdditions[`${vIndex}-${size}`] ?? ""}
                                                                         onChange={(e) => handleVariantStockChange(vIndex, size, e.target.value)}
-                                                                        className="w-full text-base font-black text-slate-800 outline-none placeholder:text-gray-300 bg-transparent border-b border-gray-100 focus:border-[#008577] transition-colors pb-1"
+                                                                        className="w-full text-base font-black text-slate-800 outline-none placeholder:text-gray-300 bg-transparent border-b border-gray-100 focus:border-[#1687C8] transition-colors pb-1"
                                                                         placeholder="Add"
                                                                     />
                                                                 </div>
@@ -664,7 +664,7 @@ const StockDetails = () => {
                                                     min="0"
                                                     value={manualTotalStock}
                                                     onChange={(e) => setManualTotalStock(e.target.value)}
-                                                    className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl outline-none focus:border-[#008577] transition-all text-xl font-black text-slate-800 shadow-sm"
+                                                    className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl outline-none focus:border-[#1687C8] transition-all text-xl font-black text-slate-800 shadow-sm"
                                                     placeholder="Enter quantity to add"
                                                 />
                                             </div>
@@ -686,7 +686,7 @@ const StockDetails = () => {
                             <button
                                 onClick={handleSaveStock}
                                 disabled={isUpdating || fetchingDetail}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#003B3B] to-[#006B62] hover:from-[#002e2e] hover:to-[#00564f] text-[#F5C45E] rounded-xl text-sm font-black transition-all shadow-lg active:scale-95 disabled:opacity-50"
+                                className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#0A3556] to-[#006B62] hover:from-[#002e2e] hover:to-[#00564f] text-[#F5C45E] rounded-xl text-sm font-black transition-all shadow-lg active:scale-95 disabled:opacity-50"
                             >
                                 {isUpdating ? (
                                     <><div className="w-4 h-4 border-2 border-[#F5C45E]/30 border-t-[#F5C45E] rounded-full animate-spin"></div> Saving...</>

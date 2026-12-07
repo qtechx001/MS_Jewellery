@@ -210,7 +210,7 @@ const BannerManagement = () => {
                         trend: "All uploaded banners",
                         sub: "Storefront visuals",
                         icon: <FiImage />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                        iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                         cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
                         trendColor: "#86EFAC",
                         pulse: true,
@@ -241,7 +241,7 @@ const BannerManagement = () => {
                         trend: "Primary page banners",
                         sub: "Homepage hero slides",
                         icon: <FiLink />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
+                        iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
                         cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
                         trendColor: "#7DD3FC",
                         pulse: false,
@@ -256,7 +256,7 @@ const BannerManagement = () => {
                     <input
                         type="text"
                         placeholder="Search banners by title..."
-                        className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:bg-white focus:border-[#008577] transition-all text-sm font-bold"
+                        className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:bg-white focus:border-[#1687C8] transition-all text-sm font-bold"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -264,22 +264,22 @@ const BannerManagement = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="relative">
                         <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={15} />
-                        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="appearance-none pl-9 pr-8 py-2.5 w-full sm:w-32 bg-white border border-gray-200 rounded-lg text-sm font-medium outline-none focus:border-[#008577]">
+                        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="appearance-none pl-9 pr-8 py-2.5 w-full sm:w-32 bg-white border border-gray-200 rounded-lg text-sm font-medium outline-none focus:border-[#1687C8]">
                             <option value="all">All Types</option>
                             <option value="hero">Hero</option>
                             <option value="offer">Offers</option>
                         </select>
                     </div>
-                    <select value={activeFilter} onChange={(e) => setActiveFilter(e.target.value)} className="appearance-none px-4 py-2.5 w-full sm:w-32 bg-white border border-gray-200 rounded-lg text-sm font-medium outline-none focus:border-[#008577]">
+                    <select value={activeFilter} onChange={(e) => setActiveFilter(e.target.value)} className="appearance-none px-4 py-2.5 w-full sm:w-32 bg-white border border-gray-200 rounded-lg text-sm font-medium outline-none focus:border-[#1687C8]">
                         <option value="all">All Status</option>
                         <option value="active">Published</option>
                         <option value="inactive">Draft</option>
                     </select>
                     <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
-                        <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-md transition-colors ${viewMode === "table" ? "bg-white text-[#008577] shadow-sm" : "text-gray-500 hover:text-[#008577]"}`} aria-label="Table mode" title="Table mode"><FiList size={16} /></button>
-                        <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-md transition-colors ${viewMode === "card" ? "bg-white text-[#008577] shadow-sm" : "text-gray-500 hover:text-[#008577]"}`} aria-label="Card mode" title="Card mode"><FiGrid size={16} /></button>
+                        <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-md transition-colors ${viewMode === "table" ? "bg-white text-[#1687C8] shadow-sm" : "text-gray-500 hover:text-[#1687C8]"}`} aria-label="Table mode" title="Table mode"><FiList size={16} /></button>
+                        <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-md transition-colors ${viewMode === "card" ? "bg-white text-[#1687C8] shadow-sm" : "text-gray-500 hover:text-[#1687C8]"}`} aria-label="Card mode" title="Card mode"><FiGrid size={16} /></button>
                     </div>
-                    <button onClick={() => handleOpenModal()} className="flex items-center justify-center gap-2 bg-[#003B3B] hover:bg-[#008577] text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-lg shadow-emerald-900/20 active:scale-95"><FiPlus /> New Promotion</button>
+                    <button onClick={() => handleOpenModal()} className="flex items-center justify-center gap-2 bg-[#0A3556] hover:bg-[#1687C8] text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-lg shadow-emerald-900/20 active:scale-95"><FiPlus /> New Promotion</button>
                 </div>
             </div>
 
@@ -292,7 +292,7 @@ const BannerManagement = () => {
                     {viewMode === "table" ? <div className="overflow-x-auto hide-scrollbar">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
-                                <tr className="bg-gradient-to-r from-[#003B3B] to-[#008577]">
+                                <tr className="bg-gradient-to-r from-[#0A3556] to-[#1687C8]">
                                     <th className="text-xs font-black text-white uppercase tracking-wider text-center px-4 py-4">S No</th>
                                     <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Visual Assets</th>
                                     <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Promotion Details</th>
@@ -351,7 +351,7 @@ const BannerManagement = () => {
                                                         <button
                                                             disabled={refreshing}
                                                             onClick={() => handleOpenModal(banner)}
-                                                            className="p-2 border border-[#008577] bg-[#008577] text-white rounded-lg hover:bg-[#003B3B] hover:border-[#003B3B] transition-all shadow-sm md:shadow-none"
+                                                            className="p-2 border border-[#1687C8] bg-[#1687C8] text-white rounded-lg hover:bg-[#0A3556] hover:border-[#0A3556] transition-all shadow-sm md:shadow-none"
                                                             title="Edit"
                                                         >
                                                             <FiEdit2 size={16} />
@@ -447,7 +447,7 @@ const BannerManagement = () => {
                                             type="button"
                                             disabled={refreshing}
                                             onClick={() => handleOpenModal(banner)}
-                                            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#008577] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#003B3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008577] focus-visible:ring-offset-2"
+                                            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0A3556] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1687C8] focus-visible:ring-offset-2"
                                         >
                                             <FiEdit2 aria-hidden="true" /> Edit
                                         </button>
@@ -476,7 +476,7 @@ const BannerManagement = () => {
                     >
                         <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-[#008577] rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-900/20">
+                                <div className="w-12 h-12 bg-[#1687C8] rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-900/20">
                                     <FiImage size={24} />
                                 </div>
                                 <div>
@@ -647,7 +647,7 @@ const BannerManagement = () => {
                                         type="button"
                                         disabled={uploading || mobileUploading || !currentBanner.image}
                                         onClick={(e) => handleSubmit(e, true)}
-                                        className={`flex-1 py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all border-2 active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-50 text-gray-300 border-transparent cursor-not-allowed' : 'bg-white text-[#008577] border-emerald-100 hover:bg-emerald-50 hover:border-emerald-200'}`}
+                                        className={`flex-1 py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all border-2 active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-50 text-gray-300 border-transparent cursor-not-allowed' : 'bg-white text-[#1687C8] border-emerald-100 hover:bg-emerald-50 hover:border-emerald-200'}`}
                                     >
                                         Save & Add Another
                                     </button>
@@ -655,7 +655,7 @@ const BannerManagement = () => {
                                 <button
                                     type="submit"
                                     disabled={uploading || mobileUploading || !currentBanner.image}
-                                    className={`flex-[1.5] py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#003B3B] hover:bg-[#008577] text-white shadow-emerald-900/20'}`}
+                                    className={`flex-[1.5] py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#0A3556] hover:bg-[#1687C8] text-white shadow-emerald-900/20'}`}
                                 >
                                     {uploading || mobileUploading ? "Processing..." : isEditing ? "Save Changes" : "Save & Close"}
                                 </button>
