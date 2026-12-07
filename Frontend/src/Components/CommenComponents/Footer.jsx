@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaFacebookF,
@@ -21,6 +21,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
+import api from "../../api";
 import useGoldRates from "../../PrivateRouter/useGoldRates";
 import {
   SHOP_ADDRESS,
@@ -33,6 +34,37 @@ const Footer = () => {
   const { openRates } = useGoldRates();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadCategories = async () => {
+      try {
+        const response = await api.get("/categories", { signal: controller.signal });
+        if (!Array.isArray(response.data)) {
+          throw new TypeError("Footer categories response must be an array");
+        }
+
+        const activeCategories = response.data
+          .filter((category) => (category.status || "Active") === "Active")
+          .sort((first, second) => Number(first.id) - Number(second.id));
+        setCategories(activeCategories);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to load footer categories:", error);
+          setCategoriesError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) setCategoriesLoading(false);
+      }
+    };
+
+    void loadCategories();
+    return () => controller.abort();
+  }, []);
 
   const handleSubscribe = (event) => {
     event.preventDefault();
@@ -49,15 +81,6 @@ const Footer = () => {
     { label: "Explore", to: "/explore" },
     { label: "Metal Rates" },
     { label: "Contact Us", to: "/contactus" },
-  ];
-
-  const collections = [
-    { label: "Gold Jewellery", to: "/explore?category=Gold%20Jewellery" },
-    { label: "Diamond Jewellery", to: "/explore?category=Diamond%20Jewellery" },
-    { label: "Silver Articles", to: "/explore?category=Silver%20Articles" },
-    { label: "Bridal Collection", to: "/explore?search=Bridal%20Collection" },
-    { label: "Earrings & Pendants", to: "/explore?search=Earrings%20%26%20Pendants" },
-    { label: "New Arrivals", to: "/explore" },
   ];
 
   const socialLinks = [
@@ -248,17 +271,29 @@ const Footer = () => {
             </div>
 
             <ul className="space-y-4">
-              {collections.map((collection) => (
-                <li key={collection.label}>
-                  <Link to={collection.to} className={footerLink}>
+              {categoriesLoading ? (
+                <li className="text-sm text-[color-mix(in_srgb,var(--surface-card)_65%,transparent)]" role="status">
+                  Loading categories...
+                </li>
+              ) : categoriesError ? (
+                <li className="text-sm text-[color-mix(in_srgb,var(--surface-card)_65%,transparent)]" role="status">
+                  Categories are temporarily unavailable.
+                </li>
+              ) : categories.length ? categories.map((category) => (
+                <li key={category.id || category.catId || category.name}>
+                  <Link to={`/explore?category=${encodeURIComponent(category.name)}`} className={footerLink}>
                     <ChevronRight
                       size={15}
                       className="shrink-0 text-brand-orange"
                     />
-                    {collection.label}
+                    {category.name}
                   </Link>
                 </li>
-              ))}
+              )) : (
+                <li className="text-sm text-[color-mix(in_srgb,var(--surface-card)_65%,transparent)]">
+                  No active categories.
+                </li>
+              )}
             </ul>
           </div>
 
