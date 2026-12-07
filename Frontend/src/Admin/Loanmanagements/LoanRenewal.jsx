@@ -447,7 +447,7 @@ export default function LoanRenewal() {
   useEffect(() => {
     if (!loan) return;
     setCustomerMessage(
-      `Your loan ${loan.loan_number} has reached its 15-month review date. Please contact Sri Golds to discuss payment or renewal options. Any further action will follow your loan agreement and applicable process.`
+      `Your loan ${loan.loan_number} has reached its 15-month review date. Please contact MS Jewellery to discuss payment or renewal options. Any further action will follow your loan agreement and applicable process.`
     );
   }, [loan?.id, loan?.loan_number]);
   useEffect(() => {

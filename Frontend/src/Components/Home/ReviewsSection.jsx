@@ -93,7 +93,7 @@ const ReviewCard = ({ review }) => (
             className="rounded-xl p-3 text-xs leading-snug text-gray-600 italic"
             style={{ background: "rgba(0,77,64,0.06)", borderLeft: "3px solid #004D40" }}
           >
-            <span className="font-bold not-italic" style={{ color: "#004D40" }}>Sri Golds: </span>
+            <span className="font-bold not-italic" style={{ color: "#004D40" }}>MS Jewellery: </span>
             {review.admin_reply}
           </div>
         )}

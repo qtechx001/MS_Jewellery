@@ -261,15 +261,15 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           <div className={`relative flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-black/15 ring-1 ring-white/30">
               <img
-                src="/images/logo.png"
-                alt="Sri Golds"
+                src="/images/ms-jewellery.svg"
+                alt="MS Jewellery"
                 className="w-11 h-11 object-contain"
               />
             </div>
             {!collapsed && (
               <div className="min-w-0 overflow-hidden">
                 <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-[#F5C45E]">
-                  Sri Golds
+                  MS Jewellery
                 </p>
                 <p className="text-xs font-medium tracking-wide text-emerald-50/75">
                   Admin Panel

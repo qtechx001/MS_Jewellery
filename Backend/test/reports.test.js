@@ -10,7 +10,7 @@ test('reads valid report filters and applies pagination defaults', () => {
     search: '  Asha  ',
     status: 'Active',
     paymentMethod: 'Cash',
-    shop: 'Sri Golds'
+    shop: 'MS Jewellery'
   }), {
     filters: {
       startDate: '2025-01-01',
@@ -20,7 +20,7 @@ test('reads valid report filters and applies pagination defaults', () => {
       search: 'Asha',
       status: 'Active',
       paymentMethod: 'Cash',
-      shop: 'Sri Golds'
+      shop: 'MS Jewellery'
     }
   });
 });

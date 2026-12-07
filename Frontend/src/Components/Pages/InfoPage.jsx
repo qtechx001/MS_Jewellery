@@ -29,7 +29,7 @@ const policySections = [
     title: "Information we collect",
     content: (
       <>
-        <p>We collect information you choose to give us when you use Sri Golds services, including:</p>
+        <p>We collect information you choose to give us when you use MS Jewellery services, including:</p>
         <ul>
           <li><strong>Account and profile details</strong>, such as your name, username, email address, phone number, address and profile photo.</li>
           <li><strong>Enquiry and contact details</strong>, such as your name, phone number, email address, message and the jewellery or gold-loan service you ask about.</li>
@@ -123,7 +123,7 @@ export default function InfoPage() {
           </span>
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-6 text-[#665842] sm:text-sm">
-              This policy applies to information handled through the Sri Golds website and related shop services. It explains our current practices in plain language; the information requested depends on the service you use.
+              This policy applies to information handled through the MS Jewellery website and related shop services. It explains our current practices in plain language; the information requested depends on the service you use.
             </p>
             <p className="shrink-0 text-[11px] font-semibold text-[#81786b]">Last updated: 10 November 2026</p>
           </div>

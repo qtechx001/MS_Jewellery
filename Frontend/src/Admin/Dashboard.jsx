@@ -410,7 +410,7 @@ const Dashboard = () => {
               className="mt-0.5 font-serif text-3xl font-bold leading-none sm:text-5xl"
               style={{ color: "#FFD15C", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}
             >
-              Sri Golds
+              MS Jewellery
             </h1>
             <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm" style={{ color: "#FFFFFF", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
               Your trusted jewellery &amp; gold loan management partner
@@ -537,7 +537,7 @@ const Dashboard = () => {
             <div className="min-w-0">
               <p className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-100/70">Daily market snapshot</p>
               <h2 className="text-base font-extrabold tracking-wide text-white">
-                Sri Golds Precious Rates
+                MS Jewellery Precious Rates
               </h2>
               <p className="mt-1 text-xs font-medium text-emerald-50/75">
                 {goldRatesLoading ? "Refreshing rates..." : currentGoldRates ? `Effective ${formatRateDate(currentGoldRates.rate_date)}` : "Live benchmark market rates"}

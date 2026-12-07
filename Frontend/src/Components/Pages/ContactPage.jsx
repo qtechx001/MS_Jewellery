@@ -113,14 +113,14 @@ export default function ContactPage() {
               style={{
                 backgroundImage: "linear-gradient(30deg, transparent 46%, rgba(255,255,255,.85) 47%, rgba(255,255,255,.85) 50%, transparent 51%), linear-gradient(145deg, transparent 35%, rgba(255,255,255,.75) 36%, rgba(255,255,255,.75) 39%, transparent 40%), linear-gradient(90deg, transparent 70%, rgba(191,215,228,.55) 70%)"
               }}
-              aria-label={`Open directions to Sri Golds, ${SHOP_ADDRESS}`}
+              aria-label={`Open directions to MS Jewellery, ${SHOP_ADDRESS}`}
             >
               <span className="absolute left-[18%] top-[26%] hidden rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#526253] shadow-sm sm:block">Vellore</span>
               <span className="absolute right-[15%] top-[22%] hidden rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#526253] shadow-sm sm:block">Chennai</span>
               <span className="absolute bottom-[22%] left-[20%] hidden rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#526253] shadow-sm sm:block">Salem</span>
               <span className="relative flex max-w-full flex-col items-center gap-2 rounded-xl border border-[#ead8b6] bg-white/95 px-4 py-3 shadow-md transition group-hover:-translate-y-1 sm:px-5">
                 <MapPin size={28} className="text-[#bd821e]" aria-hidden="true" />
-                <span className="font-serif text-base font-bold text-[#153b2e]">Sri Golds · Tirupattur</span>
+                <span className="font-serif text-base font-bold text-[#153b2e]">MS Jewellery · Tirupattur</span>
                 <span className="text-xs text-[#777066]">Open directions</span>
               </span>
             </a>

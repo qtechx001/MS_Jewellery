@@ -1,8 +1,8 @@
 import api from "../../api";
 
 export const DEFAULT_RECEIPT_SETTINGS = {
-  shopName: "Sri Golds",
-  logoUrl: "/images/logo.png",
+  shopName: "MS Jewellery",
+  logoUrl: "/images/ms-jewellery.svg",
   address: "Tirupattur – Singarapet Road, Tirupattur, Tirupathur, Tirupattur, Tamil Nadu, 635600, India",
   gstNumber: "",
   phone: "",

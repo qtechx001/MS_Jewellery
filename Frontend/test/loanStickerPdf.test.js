@@ -19,7 +19,7 @@ test("generates A4 sticker PDFs across multiple pages", () => {
   const height = 20;
   const pdf = createLoanStickerPdf({
     loans: createLoans(27),
-    shopName: "Sri Golds",
+    shopName: "MS Jewellery",
     width,
     height,
     mode: "a4",
@@ -35,7 +35,7 @@ test("generates one custom-size thermal PDF page per selected loan", () => {
   const height = 22;
   const pdf = createLoanStickerPdf({
     loans: createLoans(3),
-    shopName: "Sri Golds",
+    shopName: "MS Jewellery",
     width,
     height,
     mode: "thermal",

@@ -313,11 +313,11 @@ const Navbar = () => {
               to="/"
               onClick={closeMenus}
               className="flex shrink-0 items-center"
-              aria-label="Sri Golds home"
+              aria-label="MS Jewellery home"
             >
               <img
-                src="/images/logo.png"
-                alt="Sri Golds"
+                src="/images/ms-jewellery.svg"
+                alt="MS Jewellery"
                 className="h-12 w-24 object-contain sm:h-14 sm:w-28 lg:h-[62px] lg:w-36"
               />
             </Link>

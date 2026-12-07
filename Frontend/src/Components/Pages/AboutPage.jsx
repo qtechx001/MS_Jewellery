@@ -44,7 +44,7 @@ export default function AboutPage() {
         <PageContainer>
           <div className="grid min-w-0 items-center gap-7 sm:gap-8 lg:grid-cols-2 lg:gap-12">
             <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3">
-              <img src="/images/Luxury Gold Jewelry Showcase.png" alt="Sri Golds jewellery showroom" className="h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:h-64 sm:rounded-2xl lg:h-72" loading="lazy" />
+              <img src="/images/Luxury Gold Jewelry Showcase.png" alt="MS Jewellery showroom" className="h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:h-64 sm:rounded-2xl lg:h-72" loading="lazy" />
               <img src="/images/goldproduct.png" alt="Gold jewellery crafted with care" className="mt-6 h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:mt-10 sm:h-64 sm:rounded-2xl lg:mt-12 lg:h-72" loading="lazy" />
               <div className="col-span-2 flex min-w-0 items-center gap-3 rounded-xl border border-[#ead8b6] bg-gradient-to-r from-[#fff2d3] to-[#fffaf0] px-3 py-3 sm:px-4">
                 <Heart size={22} className="shrink-0 text-[#b47a19]" aria-hidden="true" />
@@ -54,10 +54,10 @@ export default function AboutPage() {
               </div>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#ae7617]">About Sri Golds</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#ae7617]">About MS Jewellery</p>
               <h2 className="mt-2 font-serif text-2xl font-bold leading-tight text-[#153b2e] sm:text-3xl lg:text-4xl">Crafting Brighter Moments</h2>
               <p className="mt-4 text-justify text-sm leading-7 text-[#68645c]">
-                Sri Golds is a trusted jewellery brand dedicated to offering gold, diamond and silver jewellery for every occasion. We bring together thoughtful designs and a tradition of craftsmanship to help you find pieces worth treasuring.
+                MS Jewellery is a trusted jewellery brand dedicated to offering gold, diamond and silver jewellery for every occasion. We bring together thoughtful designs and a tradition of craftsmanship to help you find pieces worth treasuring.
               </p>
               <p className="mt-3 text-justify text-sm leading-7 text-[#68645c]">
                 From everyday favourites to pieces for life&apos;s biggest celebrations, we welcome you to discover jewellery chosen with care and a personal touch.
@@ -85,7 +85,7 @@ export default function AboutPage() {
         {/* Clear image on the right */}
         <img
           src="/images/goldproduct.png"
-          alt="Sri Golds jewellery collection"
+          alt="MS Jewellery collection"
           loading="lazy"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_45%]"
         />
@@ -131,17 +131,17 @@ export default function AboutPage() {
         </PageContainer>
       </section>
 
-      {/* Why Choose Sri Golds */}
+      {/* Why Choose MS Jewellery */}
       <section className="relative overflow-hidden border-y border-[#eadcc0] bg-white py-9 sm:py-12 lg:py-16">
         <PageContainer>
           {/* Section heading */}
           <div className="mx-auto mb-7 max-w-2xl text-center sm:mb-10 lg:mb-12">
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#ae7617] sm:text-xs">
-              The Sri Golds Difference
+              The MS Jewellery Difference
             </p>
 
             <h2 className="mt-2 font-serif text-2xl font-bold text-[#153b2e] sm:text-3xl lg:text-4xl">
-              Why Choose Sri Golds?
+              Why Choose MS Jewellery?
             </h2>
 
             <p className="mt-3 text-sm leading-7 text-[#68645c] sm:text-base">
@@ -225,7 +225,7 @@ export default function AboutPage() {
           {/* Heading */}
           <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-12 lg:mb-14">
             <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#ae7617]">
-              The Sri Golds Journey
+              The MS Jewellery Journey
             </p>
 
             <h2 className="mt-3 font-serif text-2xl font-bold text-[#153b2e] sm:text-3xl lg:text-5xl">
@@ -257,10 +257,10 @@ export default function AboutPage() {
                 year: "Since 1984",
                 title: "The Beginning",
                 description:
-                  "Sri Golds began its journey with a commitment to jewellery, personal service, and customer trust.",
+                  "MS Jewellery began its journey with a commitment to jewellery, personal service, and customer trust.",
                 icon: Clock3,
                 image: "/images/Luxury Gold Jewelry Showcase.png",
-                imageAlt: "Sri Golds jewellery showroom",
+                imageAlt: "MS Jewellery showroom",
                 side: "left",
                 number: "01",
               },
@@ -327,7 +327,7 @@ export default function AboutPage() {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#082c21]/65 via-transparent to-transparent" />
                           <span className="absolute bottom-4 left-4 font-serif text-xl font-semibold text-white">
-                            Sri Golds
+                            MS Jewellery
                           </span>
                         </div>
 

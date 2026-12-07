@@ -12,7 +12,7 @@ import {
 } from "./loanStickerUtils";
 import { createLoanStickerPdf } from "./loanStickerPdf";
 
-const EMPTY_SETTINGS = { shopName: "Sri Golds" };
+const EMPTY_SETTINGS = { shopName: "MS Jewellery" };
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({

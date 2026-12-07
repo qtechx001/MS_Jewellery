@@ -70,7 +70,7 @@ function printReleaseForm(loan, recipient, preview) {
       @page{size:A4 portrait;margin:10mm}
       @media print{html,body{width:190mm;height:277mm;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{height:277mm;overflow:hidden}}
     </style></head><body><main>
-      <header class="brand"><div><h1>Sri Golds</h1><p>No.58 Vaitheeshwaran Nagar, Tirupattur - 635653</p><p>Phone: 9659133504</p></div>
+      <header class="brand"><div><h1>MS Jewellery</h1><p>No.58 Vaitheeshwaran Nagar, Tirupattur - 635653</p><p>Phone: 9659133504</p></div>
       <div style="text-align:right"><strong>GOLD RELEASE FORM</strong><p>Form date: ${new Date().toLocaleDateString("en-IN")}</p></div></header>
       <div class="notice">${escapeHtml(releaseNotice)}</div>
       <h2>Loan and customer details</h2><div class="grid">
@@ -91,7 +91,7 @@ function printReleaseForm(loan, recipient, preview) {
       <div class="declaration">I confirm that I have received the pledged jewellery described above in satisfactory condition. The shop representative confirms handover after verifying the recipient's identity and the signed customer receipt.</div>
       <div class="signatures">
         <div class="signature"><b>${escapeHtml(recipient)}</b><span>Customer / authorized recipient signature</span><span>Date and time: ____________________</span><span>ID reference (optional): ____________________</span></div>
-        <div class="signature"><b>Sri Golds</b><span>Authorized shop representative signature</span><span>Date and time: ____________________</span></div>
+        <div class="signature"><b>MS Jewellery</b><span>Authorized shop representative signature</span><span>Date and time: ____________________</span></div>
         <div class="signature"><b>Witness 1</b><span>Name and signature</span></div>
         <div class="signature"><b>Witness 2</b><span>Name and signature</span></div>
       </div><p class="footer">Keep this signed form with the loan record. ${paidInFull ? "Loan completion is recorded after the gold is physically handed over." : "Gold handover does not settle the remaining balance; continue collecting the active loan balance."}</p>

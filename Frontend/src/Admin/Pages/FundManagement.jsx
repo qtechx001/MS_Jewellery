@@ -209,7 +209,7 @@ function FundManagement() {
     <main className="space-y-6">
       <header className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#003B3B] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-7 print:bg-white print:text-slate-900 print:shadow-none">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200 print:text-emerald-800">Sri Gold Shop · Finance</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200 print:text-emerald-800">MS Jewellery · Finance</p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">Fund Management</h1>
           <p className="mt-2 text-sm text-white/75 print:text-slate-600">Review cash flow, account balances, collections, and business expenses.</p>
         </div>

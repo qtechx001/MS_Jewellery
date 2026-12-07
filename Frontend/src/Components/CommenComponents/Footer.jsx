@@ -160,8 +160,8 @@ const Footer = () => {
 
             <Link to="/" className="inline-flex items-center">
               <img
-                src="/images/logo.png"
-                alt="Sri Golds"
+                src="/images/ms-jewellery.svg"
+                alt="MS Jewellery"
                 className="h-24 w-60 object-contain object-left"
               />
             </Link>
@@ -392,7 +392,7 @@ const Footer = () => {
         <div className="flex flex-col items-center justify-between gap-5 py-6 text-center sm:flex-row sm:text-left">
 
           <p className="text-xs text-white/65">
-            © {new Date().getFullYear()} Sri Golds. All Rights Reserved.
+            © {new Date().getFullYear()} MS Jewellery. All Rights Reserved.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/65">
