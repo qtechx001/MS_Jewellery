@@ -154,15 +154,15 @@ const Navbar = () => {
     after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all after:duration-300 hover:after:bg-brand-blue
     ${
       isActive
-        ? "text-brand-orange after:w-8 hover:text-brand-blue"
-        : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
+        ? "text-brand-blue-dark after:w-8 hover:text-brand-blue-dark"
+        : "text-brand-blue-dark after:w-0 hover:text-brand-blue-dark hover:after:w-7"
     }`;
 
   const iconButtonClass =
     "relative flex min-w-[52px] flex-col items-center gap-1 text-brand-black transition duration-300 hover:text-brand-blue";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-brand-orange bg-brand-blue text-white shadow-sm transition duration-300 group-hover:border-brand-blue group-hover:bg-brand-orange";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-brand-orange bg-brand-blue-dark text-white shadow-sm transition duration-300 group-hover:border-brand-blue group-hover:bg-brand-orange";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -591,7 +591,7 @@ const Navbar = () => {
                   <button
                     type="submit"
                     aria-label="Submit search"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue text-white transition hover:border-brand-blue hover:bg-brand-orange"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue-dark text-white transition hover:border-brand-blue hover:bg-brand-orange"
                   >
                     <Search size={20} />
                   </button>
@@ -765,7 +765,7 @@ const Navbar = () => {
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue text-white transition hover:border-brand-blue hover:bg-brand-orange"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue-dark text-white transition hover:border-brand-blue hover:bg-brand-orange"
               >
                 <Search size={18} />
               </button>
