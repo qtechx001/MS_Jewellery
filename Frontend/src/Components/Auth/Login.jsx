@@ -107,7 +107,7 @@ function Login() {
 
       {/* RIGHT FORM */}
       <div className="w-full lg:w-7/12 min-h-screen flex flex-col justify-center px-6 py-10 sm:px-16 lg:px-24 relative z-10">
-        <div className="mx-auto w-full max-w-md rounded-3xl border border-brand-blue/15 bg-white/85 p-4 shadow-[0_20px_60px_rgba(10,41,66,0.12)] backdrop-blur-2xl sm:p-6">
+        <div className="mx-auto w-full max-w-md rounded-3xl border border-brand-blue/15 bg-white/85 p-4 shadow-[0_2px_8px_rgba(10,41,66,0.03)] backdrop-blur-2xl sm:p-6">
 
           {/* Logo & Header */}
           <div className="text-center mb-5">
