@@ -155,14 +155,14 @@ const Navbar = () => {
     ${
       isActive
         ? "text-[#F28900] after:w-8"
-        : "text-white after:w-0 hover:text-[#F28900] hover:after:w-7"
+        : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
     }`;
 
   const iconButtonClass =
-    "relative flex min-w-[52px] flex-col items-center gap-1 text-white transition duration-300 hover:text-[#F28900]";
+    "relative flex min-w-[52px] flex-col items-center gap-1 text-black transition duration-300 hover:text-[#0571BA]";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[#0571BA] bg-black text-white shadow-sm transition duration-300 group-hover:border-[#F28900] group-hover:text-[#F28900]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#0571BA] bg-white text-black shadow-sm transition duration-300 group-hover:border-[#F28900] group-hover:text-[#0571BA]";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -297,7 +297,7 @@ const Navbar = () => {
       
 
       {/* Main navbar */}
-      <nav className="site-navbar relative bg-[#000000] text-white">
+      <nav className="site-navbar relative bg-[#FFFFFF] text-black">
 
         {/* Subtle ornamental background */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
@@ -356,7 +356,7 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "categories" || hasCategoryFilter
                       ? "text-[#F28900] after:w-8"
-                      : "text-white after:w-0 hover:text-[#F28900] hover:after:w-7"
+                      : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
                   Category
@@ -459,7 +459,7 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "metals" || hasMetalFilter
                       ? "text-[#F28900] after:w-8"
-                      : "text-white after:w-0 hover:text-[#F28900] hover:after:w-7"
+                      : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
                   Metal
@@ -516,7 +516,7 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "pages" || isInfoPageActive
                       ? "text-[#F28900] after:w-8"
-                      : "text-white after:w-0 hover:text-[#F28900] hover:after:w-7"
+                      : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
                   Pages
@@ -609,7 +609,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-white transition hover:text-[#F28900]"
+                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-black transition hover:text-[#0571BA]"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
@@ -631,7 +631,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[48px] flex-col items-center gap-1 text-white transition hover:text-[#F28900]"
+                  className="group flex min-w-[48px] flex-col items-center gap-1 text-black transition hover:text-[#0571BA]"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
@@ -710,7 +710,7 @@ const Navbar = () => {
                   setWishlistOpen(true);
                 }}
                 aria-label="Wishlist"
-                className="relative rounded-full p-2 text-white hover:bg-white/10 hover:text-[#F28900]"
+                className="relative rounded-full p-2 text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
               >
                 <Heart size={21} />
                 {wishlistCount > 0 && (
@@ -725,7 +725,7 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
-                className="rounded-full border border-[#0571BA] p-2 text-white transition hover:bg-[#F28900] hover:text-black"
+                className="rounded-full border border-[#0571BA] p-2 text-black transition hover:bg-[#F28900] hover:text-black"
               >
                 {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
               </button>
@@ -793,7 +793,7 @@ const Navbar = () => {
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive
                       ? "bg-[#0571BA] text-white"
-                      : "text-white hover:bg-white/10 hover:text-[#F28900]"
+                      : "text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                   }`
                 }
               >
@@ -807,7 +807,7 @@ const Navbar = () => {
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive && !hasCollectionFilter
                       ? "bg-[#0571BA] text-white"
-                      : "text-white hover:bg-white/10 hover:text-[#F28900]"
+                      : "text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                   }`
                 }
               >
@@ -822,7 +822,7 @@ const Navbar = () => {
                   )
                 }
                 className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 hover:text-[#F28900] ${
-                  hasCategoryFilter ? "bg-[#0571BA] text-white" : "text-white"
+                  hasCategoryFilter ? "bg-[#0571BA] text-white" : "text-black"
                 }`}
               >
                 Category
@@ -843,7 +843,7 @@ const Navbar = () => {
                       onClick={() => handleCategoryClick(category)}
                       aria-current={isCategoryActive(category.name) ? "page" : undefined}
                       className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10 hover:text-[#F28900] ${
-                        isCategoryActive(category.name) ? "bg-[#0571BA] font-semibold text-white" : "text-white/80"
+                        isCategoryActive(category.name) ? "bg-[#0571BA] font-semibold text-white" : "text-black/80"
                       }`}
                     >
                       {category.name}
@@ -860,7 +860,7 @@ const Navbar = () => {
                   )
                 }
                 className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 hover:text-[#F28900] ${
-                  hasMetalFilter ? "bg-[#0571BA] text-white" : "text-white"
+                  hasMetalFilter ? "bg-[#0571BA] text-white" : "text-black"
                 }`}
               >
                 Metal
@@ -881,7 +881,7 @@ const Navbar = () => {
                       onClick={() => handleMetalClick(metal.name)}
                       aria-current={isMetalActive(metal.name) ? "page" : undefined}
                       className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10 hover:text-[#F28900] ${
-                        isMetalActive(metal.name) ? "bg-[#0571BA] font-semibold text-white" : "text-white/80"
+                        isMetalActive(metal.name) ? "bg-[#0571BA] font-semibold text-white" : "text-black/80"
                       }`}
                     >
                       {metal.name}
@@ -895,7 +895,7 @@ const Navbar = () => {
                 onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
                 aria-expanded={openDropdown === "pages"}
                 className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 hover:text-[#F28900] ${
-                  isInfoPageActive ? "bg-[#0571BA] text-white" : "text-white"
+                  isInfoPageActive ? "bg-[#0571BA] text-white" : "text-black"
                 }`}
               >
                 Pages
@@ -916,7 +916,7 @@ const Navbar = () => {
                         `block rounded-lg px-3 py-2.5 text-sm transition ${
                           isActive
                             ? "bg-[#0571BA] font-semibold text-white"
-                            : "text-white/80 hover:bg-white/10 hover:text-[#F28900]"
+                            : "text-black/80 hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
                         }`
                       }
                     >
