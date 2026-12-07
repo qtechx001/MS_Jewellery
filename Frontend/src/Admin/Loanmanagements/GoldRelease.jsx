@@ -57,10 +57,10 @@ function printReleaseForm(loan, recipient, preview) {
   printWindow.document.write(`<!doctype html>
     <html lang="en"><head><meta charset="utf-8"><title>Gold Release - ${escapeHtml(loan.loan_number)}</title>
     <style>
-      *{box-sizing:border-box}html,body{margin:0;padding:0;color:#172b28;font:10px/1.3 Arial,sans-serif}
+      *{box-sizing:border-box}html,body{margin:0;padding:0;color:#17232b;font:10px/1.3 Arial,sans-serif}
       main{width:100%;max-width:190mm;margin:0 auto;padding:0}.brand{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #075B93;padding-bottom:7px}
-      h1{margin:0;color:#07564b;font:700 20px Georgia,serif}.brand p{margin:2px 0;color:#52625e}
-      h2{margin:10px 0 5px;color:#07564b;font-size:12px;text-transform:uppercase}
+      h1{margin:0;color:#073756;font:700 20px Georgia,serif}.brand p{margin:2px 0;color:#52625e}
+      h2{margin:10px 0 5px;color:#073756;font-size:12px;text-transform:uppercase}
       .notice{margin:8px 0;padding:7px;border:1px solid #a7d9c7;background:#effaf5}
       .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:0}.item{min-width:0;padding:4px 0;border-bottom:1px solid #e4ebe8;overflow-wrap:anywhere}
       .label{display:block;color:#71817c;font-size:7px;text-transform:uppercase}.value{font-weight:700}
@@ -173,7 +173,7 @@ export function GoldReleaseModal({ loan: loanRow, completionPage, onClose, onRel
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="gold-release-modal-title" className="my-auto max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-[#0A416E] to-[#087568] p-4 text-white sm:p-5">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-[#0A416E] to-[#084a75] p-4 text-white sm:p-5">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">{completionPage ? "Complete loan" : "Gold release"}</p>
             <h2 id="gold-release-modal-title" className="mt-1 truncate text-lg font-black text-white">{loanRow.loan_number} · {loanRow.customer_name || "Customer"}</h2>
@@ -427,10 +427,10 @@ export default function GoldRelease() {
                 sub: completionPage ? "Completed & pending release" : "Ready for gold release",
                 icon: <FiCheckCircle />,
                 iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-                cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-                trendColor: "#86EFAC",
+                cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+                trendColor: "#86c6ef",
                 pulse: true,
-                chartColor: "#6EE7B7",
+                chartColor: "#6eb8e7",
                 actionLabel: "Show all records",
                 onAction: () => setStatusFilter("All")
               },
@@ -443,7 +443,7 @@ export default function GoldRelease() {
                 icon: <FiCalendar />,
                 iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
                 cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-                trendColor: awaitingReleaseCount > 0 ? "#FCD34D" : "#86EFAC",
+                trendColor: awaitingReleaseCount > 0 ? "#FCD34D" : "#86c6ef",
                 pulse: true,
                 chartColor: "#FCD36B",
                 actionLabel: "Filter awaiting gold release",
@@ -580,7 +580,7 @@ export default function GoldRelease() {
 
   return (
     <main className="mx-auto max-w-[1280px] space-y-5 p-4 sm:p-6">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <Link to={pagePath} className="relative mb-5 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:border-white/35 hover:bg-white/15">

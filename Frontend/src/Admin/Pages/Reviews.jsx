@@ -197,10 +197,10 @@ const Reviews = () => {
             sub: "Verified & pending feedback",
             icon: <MessageSquare className="w-5 h-5" />,
             iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-            cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-            trendColor: "#86EFAC",
+            cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+            trendColor: "#86c6ef",
             pulse: true,
-            chartColor: "#6EE7B7",
+            chartColor: "#6eb8e7",
             onAction: () => {
               setFilter("All");
               setSelectedRating(null);
@@ -215,7 +215,7 @@ const Reviews = () => {
             icon: <Star className="w-5 h-5 fill-white" />,
             iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-            trendColor: "#86EFAC",
+            trendColor: "#86c6ef",
             pulse: true,
             chartColor: "#FCD36B",
             onAction: () => setFilter((prev) => (prev === "Published" ? "All" : "Published")),
@@ -229,7 +229,7 @@ const Reviews = () => {
             icon: <ShieldAlert className="w-5 h-5" />,
             iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
-            trendColor: Number(stats?.pending_count || 0) > 0 ? "#FCD34D" : "#86EFAC",
+            trendColor: Number(stats?.pending_count || 0) > 0 ? "#FCD34D" : "#86c6ef",
             pulse: false,
             chartColor: "#7DD3FC",
             onAction: () => setFilter((prev) => (prev === "Pending" ? "All" : "Pending")),

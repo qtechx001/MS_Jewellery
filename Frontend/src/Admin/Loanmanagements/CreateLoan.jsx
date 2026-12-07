@@ -872,7 +872,7 @@ export default function CreateLoan() {
 
   return (
     <main className="mx-auto w-full max-w-[1600px] space-y-6 p-2 sm:p-2 lg:p-2">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
@@ -921,13 +921,13 @@ export default function CreateLoan() {
         {activeLoanTab === "customer" && <section id="loan-panel-customer" role="tabpanel" aria-labelledby="loan-tab-customer" data-loan-tab="customer" className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-[#006b62]">01</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-[#00416b]">01</span>
               <div>
                 <h2 className="text-base font-bold text-[#0A3556]">Customer</h2>
                 <p className="mt-0.5 text-xs text-slate-500">Choose the registered customer for this loan.</p>
               </div>
             </div>
-            {!id && <Link to="/admin/loans/customermanagement" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-[#006b62] transition hover:bg-emerald-100"><FiUserPlus /> Add New Customer</Link>}
+            {!id && <Link to="/admin/loans/customermanagement" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-[#00416b] transition hover:bg-emerald-100"><FiUserPlus /> Add New Customer</Link>}
           </div>
           <div ref={customerPickerRef} className="relative max-w-2xl">
             <label className={labelClass}>
@@ -1299,7 +1299,7 @@ export default function CreateLoan() {
                 <button
                   type="button"
                   onClick={() => goldImageCameraInput.current?.click()}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#00695C] hover:bg-emerald-50"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#004069] hover:bg-emerald-50"
                 >
                   <FiCamera />
                   Take photo

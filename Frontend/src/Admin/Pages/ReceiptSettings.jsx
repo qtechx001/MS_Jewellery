@@ -22,9 +22,16 @@ const ReceiptSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [previewDate] = useState(() => new Date().toLocaleDateString("en-IN"));
-  const [previewInvoiceNumber] = useState(() => (
-    `BILL-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-  ));
+  const [previewInvoiceNumber] = useState(() => {
+    const dateParts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const dateValues = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]));
+    return `MS-${dateValues.year}${dateValues.month}${dateValues.day}-001`;
+  });
 
   useEffect(() => {
     let active = true;
@@ -123,7 +130,7 @@ const ReceiptSettings = () => {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#003659] to-[#084a75] px-5 py-6 text-white shadow-lg sm:px-7">
         <Link to="/admin/settings" className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition hover:text-white">
           <FiArrowLeft /> All Settings
         </Link>
@@ -146,7 +153,7 @@ const ReceiptSettings = () => {
                 </span>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor="receipt-logo-upload" className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1687C8]">
+                <label htmlFor="receipt-logo-upload" className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1687C8]">
                   <FiUpload /> Upload Logo
                 </label>
                 <input id="receipt-logo-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadLogo} disabled={loading || saving} className="sr-only" />
@@ -191,7 +198,7 @@ const ReceiptSettings = () => {
           <button type="button" onClick={resetSettings} disabled={saving || loading} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50">
             <FiRotateCcw /> Restore Defaults
           </button>
-          <button type="submit" disabled={saving || loading} className="inline-flex items-center gap-2 rounded-xl bg-[#00695C] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1687C8] disabled:opacity-50">
+          <button type="submit" disabled={saving || loading} className="inline-flex items-center gap-2 rounded-xl bg-[#004069] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1687C8] disabled:opacity-50">
             <FiSave /> {loading ? "Loading..." : saving ? "Saving..." : "Save Receipt Settings"}
           </button>
         </div>
@@ -209,7 +216,7 @@ const ReceiptSettings = () => {
               ) : (
                 <span className="flex h-[76px] w-24 items-center justify-center text-slate-300"><FiImage size={30} /></span>
               )}
-              <h3 className="text-2xl font-black text-[#00695C]">{settings.shopName || "Shop Name"}</h3>
+              <h3 className="text-2xl font-black text-[#004069]">{settings.shopName || "Shop Name"}</h3>
               {settings.address && <p className="max-w-lg whitespace-pre-line text-xs leading-relaxed text-slate-600">{settings.address}</p>}
               {settings.gstNumber && <p className="text-xs text-slate-600"><strong>GSTIN:</strong> {settings.gstNumber}</p>}
               <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-600">

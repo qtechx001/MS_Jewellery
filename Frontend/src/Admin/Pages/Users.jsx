@@ -275,10 +275,10 @@ const Users = () => {
             sub: "Registered accounts",
             icon: <FiUserPlus />,
             iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-            cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-            trendColor: "#86EFAC",
+            cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+            trendColor: "#86c6ef",
             pulse: true,
-            chartColor: "#6EE7B7",
+            chartColor: "#6eb8e7",
             onAction: () => {
                 setStatusFilter("all");
                 setDateRange({ preset: "all", startDate: "", endDate: "" });
@@ -294,7 +294,7 @@ const Users = () => {
             icon: <FiUserCheck />,
             iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-            trendColor: "#86EFAC",
+            trendColor: "#86c6ef",
             pulse: true,
             chartColor: "#FCD36B",
             onAction: () => {
@@ -333,7 +333,7 @@ const Users = () => {
             icon: <FiUserX />,
             iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#482A24", borderColor: "#9A533D" },
-            trendColor: inactiveCount > 0 ? "#FDA4AF" : "#86EFAC",
+            trendColor: inactiveCount > 0 ? "#FDA4AF" : "#86c6ef",
             pulse: false,
             chartColor: "#FDBA9A",
             onAction: () => {
@@ -350,7 +350,7 @@ const Users = () => {
                     <div>
                         <Link
                             to="/admin/settings"
-                            className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1687C8]"
+                            className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[#004069] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1687C8]"
                         >
                             <FiChevronLeft size={16} /> Back to Settings
                         </Link>
@@ -359,7 +359,7 @@ const Users = () => {
                         <button
                             type="button"
                             onClick={openAddModal}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#1687C8]"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#1687C8]"
                         >
                             <FiPlus /> Add Customer
                         </button>
@@ -548,7 +548,7 @@ const Users = () => {
                                     <div className="flex items-start gap-2"><FiUser className="mt-0.5 shrink-0 text-[#1687C8]" /><dt className="w-20 shrink-0 text-slate-500">Role</dt><dd className="font-medium capitalize text-slate-700">{selectedUser.role}</dd></div>
                                     <div className="flex items-start gap-2"><FiCalendar className="mt-0.5 shrink-0 text-[#1687C8]" /><dt className="w-20 shrink-0 text-slate-500">Joined</dt><dd className="font-medium text-slate-700">{formatJoinDate(selectedUser.created_at, { day: "numeric", month: "long", year: "numeric" })}</dd></div>
                                 </dl>
-                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[#00695C] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1687C8]">Edit Customer</button>
+                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[#004069] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1687C8]">Edit Customer</button>
                             </>
                         ) : (
                             <div className="py-10 text-center text-xs text-slate-400">Choose a customer to view their details.</div>
@@ -604,7 +604,7 @@ const Users = () => {
                         </div>
                         <div className="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
                             <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#00695C] disabled:cursor-not-allowed disabled:opacity-60">
+                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#004069] disabled:cursor-not-allowed disabled:opacity-60">
                                 {submitLoading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
                                 {isEditing ? "Save Changes" : "Add Customer"}
                             </button>

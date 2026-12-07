@@ -239,7 +239,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         className={`
         fixed top-0 left-0 z-50 h-full
         bg-gradient-to-b from-[#0a3556] via-[#0a2942] to-[#071e32]
-        border-r border-white/10 shadow-[12px_0_40px_rgba(2,28,25,0.18)]
+        border-r border-white/10 shadow-[12px_0_40px_rgba(2,18,28,0.18)]
         font-sans
         
         flex flex-col transition-all duration-300

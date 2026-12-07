@@ -600,10 +600,10 @@ export default function LoanCustomerManagement() {
             sub: "Registered borrowers",
             icon: <FiUsers />,
             iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-            cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-            trendColor: "#86EFAC",
+            cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+            trendColor: "#86c6ef",
             pulse: true,
-            chartColor: "#6EE7B7",
+            chartColor: "#6eb8e7",
             onAction: () => setKycFilter("All")
           },
           {
@@ -615,7 +615,7 @@ export default function LoanCustomerManagement() {
             icon: <FiCheckCircle />,
             iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-            trendColor: "#86EFAC",
+            trendColor: "#86c6ef",
             pulse: true,
             chartColor: "#FCD36B",
             onAction: () => setKycFilter((prev) => (prev === "Verified" ? "All" : "Verified"))
@@ -629,7 +629,7 @@ export default function LoanCustomerManagement() {
             icon: <FiUser />,
             iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
             cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
-            trendColor: pendingCount > 0 ? "#FCD34D" : "#86EFAC",
+            trendColor: pendingCount > 0 ? "#FCD34D" : "#86c6ef",
             pulse: false,
             chartColor: "#7DD3FC",
             onAction: () => setKycFilter((prev) => (prev === "Pending" ? "All" : "Pending"))
@@ -756,7 +756,7 @@ export default function LoanCustomerManagement() {
                         onClick={() => navigate("/admin/loans/createloan", { state: { customerId: customer.id } })}
                         aria-label={`Create loan for ${customer.full_name}`}
                         title="Create loan"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1687C8] px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-[#006b62]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1687C8] px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-[#00416b]"
                       >
                         <FiPlus /> Create Loan
                       </button>
@@ -811,7 +811,7 @@ export default function LoanCustomerManagement() {
                         type="button"
                         onClick={() => navigate("/admin/loans/createloan", { state: { customerId: customer.id } })}
                         aria-label={`Create loan for ${customer.full_name}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#006b62]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#00416b]"
                       >
                         <FiPlus /> Create Loan
                       </button>
@@ -936,11 +936,11 @@ export default function LoanCustomerManagement() {
                     </div>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#00695C] transition hover:bg-emerald-50">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#004069] transition hover:bg-emerald-50">
                       <FiPlus /> {uploadingPhoto ? "Uploading..." : form.photo_url ? "Choose Replacement" : "Choose Photo"}
                       <input type="file" accept="image/png,image/jpeg" onChange={handlePhotoUpload} disabled={uploadingPhoto} className="sr-only" />
                     </label>
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#00695C] transition hover:bg-emerald-50">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#004069] transition hover:bg-emerald-50">
                       <FiCamera /> Take Photo
                       <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={handlePhotoUpload} disabled={uploadingPhoto} className="sr-only" />
                     </label>
@@ -995,11 +995,11 @@ export default function LoanCustomerManagement() {
                                 )}
                                 {!staged && !saved && <p className="mt-2 text-xs text-slate-400">No file selected</p>}
                                 <div className="mt-3 flex flex-col gap-2">
-                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#00695C] ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
+                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#004069] ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
                                     <FiPlus /> {staged || saved ? "Replace File" : "Choose File"}
                                     <input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity} className="sr-only" />
                                   </label>
-                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-xs font-semibold text-[#00695C] transition hover:bg-emerald-50 ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
+                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-xs font-semibold text-[#004069] transition hover:bg-emerald-50 ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
                                     <FiCamera /> Take Photo
                                     <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity} className="sr-only" />
                                   </label>

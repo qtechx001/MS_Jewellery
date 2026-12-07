@@ -114,7 +114,7 @@ function OrderProgress({ activeStep }) {
           }`}
         >
           <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] text-white ${
-            desktopActiveStep === "products" ? "bg-[#087768]" : "bg-slate-400"
+            desktopActiveStep === "products" ? "bg-[#084c77]" : "bg-slate-400"
           }`}>1</span>
           <span>Products</span>
         </li>
@@ -148,7 +148,7 @@ function OrderProgress({ activeStep }) {
               }`}
             >
               <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] text-white ${
-                isActive ? "bg-[#087768]" : isComplete ? "bg-teal-600" : "bg-slate-300"
+                isActive ? "bg-[#084c77]" : isComplete ? "bg-teal-600" : "bg-slate-300"
               }`}>{index + 1}</span>
               <span className="truncate">{step.label}</span>
             </li>
@@ -195,7 +195,7 @@ function OrderSummary({
   const balanceDue = total - advance;
 
   return (
-    <aside className={`mb-4 flex min-h-0 flex-col rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-[#073f38] via-[#064a40] to-[#14534a] p-3 text-white shadow-[0_18px_50px_rgba(5,59,48,0.2)] sm:p-5 xl:mb-0 xl:min-h-0 ${className}`}>
+    <aside className={`mb-4 flex min-h-0 flex-col rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-[#07293f] via-[#062f4a] to-[#143a53] p-3 text-white shadow-[0_18px_50px_rgba(5,38,59,0.2)] sm:p-5 xl:mb-0 xl:min-h-0 ${className}`}>
       <div className="mb-4 flex shrink-0 items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-amber-200">
@@ -418,7 +418,7 @@ function OrderSummary({
               type="button"
               onClick={onNext}
               disabled={cart.length === 0 || hasInvalidNetWeight}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#14534a] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:bg-[#0f4039] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#143a53] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:bg-[#0f2d40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {orderStep === "summary" ? "Next Customer Details" : "Next Details"}
               <FiArrowLeft className="rotate-180" aria-hidden="true" />
@@ -428,7 +428,7 @@ function OrderSummary({
               type="submit"
               form="tack-order-form"
               disabled={submitting || cart.length === 0 || hasInvalidNetWeight || !validGstRate}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#087768] to-[#064a40] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#084c77] to-[#062f4a] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
                 ? (allowAdvanceEdit ? "Adding Take Order..." : "Updating Take Order...")
@@ -786,13 +786,13 @@ const TackOrders = () => {
       <>
       <div className="grid gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-stretch">
         <main className="flex min-w-0 flex-col xl:min-h-0">
-          <div className="mb-4 flex shrink-0 flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_8px_24px_rgba(26,67,55,0.07)] backdrop-blur sm:px-5">
+          <div className="mb-4 flex shrink-0 flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_8px_24px_rgba(26,51,67,0.07)] backdrop-blur sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-900/15">
                 <FiBox size={19} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#087768]">Step 1 · Build order</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#084c77]">Step 1 · Build order</p>
                 <h1 className="truncate text-lg font-black tracking-tight text-slate-900">{editingOrderId ? "Edit take order" : "Select products"}</h1>
                 <p className="truncate text-xs text-slate-500">{productCountLabel}</p>
               </div>
@@ -809,14 +809,14 @@ const TackOrders = () => {
                   onChange={(event) => setTackOrdersSearch(event.target.value)}
                   placeholder="Search name, ID, metal, purity..."
                   aria-label="Search pre-order products"
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-[#087768] focus:ring-2 focus:ring-emerald-100"
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-[#084c77] focus:ring-2 focus:ring-emerald-100"
                 />
               </label>
               <CustomSelect
                 value={categoryFilter}
                 onChange={(event) => setCategoryFilter(event.target.value)}
                 aria-label="Filter products by category"
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#087768] focus:ring-2 focus:ring-emerald-100"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#084c77] focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="ALL">All categories</option>
                 {availableCategories.map((category) => (
@@ -827,7 +827,7 @@ const TackOrders = () => {
                 value={metalFilter}
                 onChange={(event) => setMetalFilter(event.target.value)}
                 aria-label="Filter products by metal"
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#087768] focus:ring-2 focus:ring-emerald-100"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#084c77] focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="ALL">All metals</option>
                 {availableMetals.map((metal) => (
@@ -842,7 +842,7 @@ const TackOrders = () => {
                     setCategoryFilter("ALL");
                     setMetalFilter("ALL");
                   }}
-                  className="h-10 rounded-lg px-3 text-xs font-bold text-[#087768] transition hover:bg-emerald-50"
+                  className="h-10 rounded-lg px-3 text-xs font-bold text-[#084c77] transition hover:bg-emerald-50"
                 >
                   Clear
                 </button>
@@ -886,7 +886,7 @@ const TackOrders = () => {
             return (
               <article
                 key={product.id}
-                className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-white bg-white shadow-[0_5px_16px_rgba(26,67,55,0.08)] ring-1 ring-slate-200/70 transition duration-200 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-[0_12px_26px_rgba(26,67,55,0.13)]"
+                className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-white bg-white shadow-[0_5px_16px_rgba(26,51,67,0.08)] ring-1 ring-slate-200/70 transition duration-200 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-[0_12px_26px_rgba(26,51,67,0.13)]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-amber-50 via-stone-100 to-teal-50 xl:aspect-[8/5]">
                   {imageUrl ? (
@@ -917,7 +917,7 @@ const TackOrders = () => {
                     </div>
                     <div className="min-w-0 shrink text-right">
                       <p className="text-[9px] font-medium text-slate-500">Price</p>
-                      <p className="truncate text-[11px] font-extrabold text-[#14534a] sm:text-xs">{formatCurrency(price)}</p>
+                      <p className="truncate text-[11px] font-extrabold text-[#143a53] sm:text-xs">{formatCurrency(price)}</p>
                     </div>
                   </div>
 
@@ -934,7 +934,7 @@ const TackOrders = () => {
                       disabled={!isActive}
                       aria-label={`Add ${product.name || "product"} to pre-order`}
                       title={isActive ? "Add to pre-order" : "Inactive products cannot be pre-ordered"}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#14534a] text-white shadow-sm transition hover:bg-[#0f4039] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14534a] disabled:cursor-not-allowed disabled:bg-slate-300"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#143a53] text-white shadow-sm transition hover:bg-[#0f2d40] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#143a53] disabled:cursor-not-allowed disabled:bg-slate-300"
                     >
                       <FiPlus size={17} aria-hidden="true" />
                     </button>
@@ -963,7 +963,7 @@ const TackOrders = () => {
                 setCategoryFilter("ALL");
                 setMetalFilter("ALL");
               }}
-              className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-[#087768] hover:bg-emerald-100"
+              className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-[#084c77] hover:bg-emerald-100"
             >
               Clear search and filters
             </button>
@@ -994,12 +994,12 @@ const TackOrders = () => {
           className="hidden xl:flex"
         />
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,67,55,0.12)] backdrop-blur xl:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,51,67,0.12)] backdrop-blur xl:hidden">
         <button
           type="button"
           onClick={() => setOrderStep("summary")}
           disabled={cart.length === 0 || pricedCart.some((item) => item.netWeightError)}
-          className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#087768] to-[#064a40] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#084c77] to-[#062f4a] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Next: Order Summary
           <FiArrowLeft className="rotate-180" aria-hidden="true" />
@@ -1008,17 +1008,17 @@ const TackOrders = () => {
       </>
       ) : orderStep === "summary" ? (
       <div className="mx-auto w-full max-w-2xl space-y-4 pb-24 xl:pb-0">
-        <header className="rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_8px_24px_rgba(26,67,55,0.07)] backdrop-blur sm:p-5">
+        <header className="rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_8px_24px_rgba(26,51,67,0.07)] backdrop-blur sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#087768]">Step 2 · Review order</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#084c77]">Step 2 · Review order</p>
               <h1 className="truncate text-lg font-black tracking-tight text-slate-900">Order Summary</h1>
               <p className="text-xs text-slate-500">Review items and totals before entering customer details.</p>
             </div>
             <button
               type="button"
               onClick={() => setOrderStep("products")}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-[#087768]"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-[#084c77]"
             >
               <FiArrowLeft aria-hidden="true" />
               Products
@@ -1046,12 +1046,12 @@ const TackOrders = () => {
           onNext={() => setOrderStep("details")}
           showAction={false}
         />
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,67,55,0.12)] backdrop-blur xl:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,51,67,0.12)] backdrop-blur xl:hidden">
           <button
             type="button"
             onClick={() => setOrderStep("details")}
             disabled={cart.length === 0 || pricedCart.some((item) => item.netWeightError)}
-            className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#087768] to-[#064a40] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#084c77] to-[#062f4a] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Next: Customer Details
             <FiArrowLeft className="rotate-180" aria-hidden="true" />
@@ -1063,15 +1063,15 @@ const TackOrders = () => {
           <form
             id="tack-order-form"
             onSubmit={handleSubmitTackOrder}
-            className="mx-auto w-full max-w-4xl self-start rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-white via-white to-[#fffaf1] p-5 pb-24 shadow-[0_20px_60px_rgba(18,54,45,0.08)] ring-1 ring-white/80 sm:p-8 sm:pb-24 xl:pb-8"
+            className="mx-auto w-full max-w-4xl self-start rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-white via-white to-[#fffaf1] p-5 pb-24 shadow-[0_20px_60px_rgba(18,40,54,0.08)] ring-1 ring-white/80 sm:p-8 sm:pb-24 xl:pb-8"
           >
             <div className="mb-5 flex flex-nowrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 text-[#087768] shadow-inner">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 text-[#084c77] shadow-inner">
                   <FiUser aria-hidden="true" size={20} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#087768]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#084c77]">
                     <span className="xl:hidden">Step 3 · Customer</span>
                     <span className="hidden xl:inline">Step 2 · Customer</span>
                   </p>
@@ -1082,7 +1082,7 @@ const TackOrders = () => {
               <button
                 type="button"
                 onClick={() => setOrderStep("summary")}
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-[#087768] xl:hidden"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-[#084c77] xl:hidden"
               >
                 <FiArrowLeft aria-hidden="true" />
                 <span className="sm:hidden">Back</span>
@@ -1091,7 +1091,7 @@ const TackOrders = () => {
               <button
                 type="button"
                 onClick={() => setOrderStep("products")}
-                className="hidden shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-[#087768] xl:inline-flex"
+                className="hidden shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-[#084c77] xl:inline-flex"
               >
                 <FiArrowLeft aria-hidden="true" />
                 Back to Items
@@ -1106,7 +1106,7 @@ const TackOrders = () => {
                 value={customer.customer_id || ""}
                 onChange={(event) => selectRegisteredCustomer(event.target.value)}
                 disabled={registeredCustomersLoading}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
               >
                 <option value="">{registeredCustomersLoading ? "Loading saved customers..." : "Manual entry / choose later"}</option>
                 {registeredCustomers.map((registeredCustomer) => (
@@ -1128,7 +1128,7 @@ const TackOrders = () => {
                   value={customer.name}
                   onChange={(event) => updateCustomerField("name", event.target.value)}
                   placeholder="Enter customer name"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 />
               </label>
               <label className="text-sm font-semibold text-slate-700">
@@ -1140,7 +1140,7 @@ const TackOrders = () => {
                   value={customer.phone}
                   onChange={(event) => updateCustomerField("phone", event.target.value)}
                   placeholder="Enter phone number"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 />
               </label>
               <label className="text-sm font-semibold text-slate-700">
@@ -1151,7 +1151,7 @@ const TackOrders = () => {
                   value={customer.email}
                   onChange={(event) => updateCustomerField("email", event.target.value)}
                   placeholder="Enter email address (optional)"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 />
               </label>
               <label className="text-sm font-semibold text-slate-700">
@@ -1161,7 +1161,7 @@ const TackOrders = () => {
                   value={customer.city}
                   onChange={(event) => updateCustomerField("city", event.target.value)}
                   placeholder="Enter city"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 />
               </label>
               <label className="text-sm font-semibold text-slate-700">
@@ -1170,7 +1170,7 @@ const TackOrders = () => {
                   value={customer.district}
                   onChange={(event) => updateCustomerField("district", event.target.value)}
                   placeholder="Enter district"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 />
               </label>
               <label className="text-sm font-semibold text-slate-700">
@@ -1179,7 +1179,7 @@ const TackOrders = () => {
                   autoComplete="address-level1"
                   value={customer.state}
                   onChange={(event) => updateCustomerField("state", event.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 >
                   <option value="">Select state</option>
                   {INDIAN_STATES_AND_UTS.map((state) => (
@@ -1198,7 +1198,7 @@ const TackOrders = () => {
                   value={customer.pincode}
                   onChange={(event) => updateCustomerField("pincode", event.target.value)}
                   placeholder="6-digit PIN code"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 />
               </label>
               <label className="text-sm font-semibold text-slate-700">
@@ -1209,16 +1209,16 @@ const TackOrders = () => {
                   value={customer.address}
                   onChange={(event) => updateCustomerField("address", event.target.value)}
                   placeholder="Enter customer address (optional)"
-                  className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#087768] focus:ring-4 focus:ring-emerald-800/10"
+                  className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none transition placeholder:text-slate-400 focus:border-[#084c77] focus:ring-4 focus:ring-emerald-800/10"
                 />
               </label>
             </div>
-            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,67,55,0.12)] backdrop-blur xl:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,51,67,0.12)] backdrop-blur xl:hidden">
               <button
                 type="submit"
                 form="tack-order-form"
                 disabled={submitting || cart.length === 0 || pricedCart.some((item) => item.netWeightError) || !isValidGstRate(gstRate)}
-                className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#087768] to-[#064a40] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#084c77] to-[#062f4a] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting
                   ? (editingOrderId ? "Updating Take Order..." : "Adding Take Order...")
@@ -1284,7 +1284,7 @@ const TackOrders = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/admin/tackAllOrders")}
-                  className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
+                  className="rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
                 >
                   View Take Orders
                 </button>

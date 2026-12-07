@@ -121,7 +121,7 @@ const Billing = () => {
                     </div>
                 </div>
                 <div className="min-h-[132px] bg-white p-5 rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(15,23,42,0.08)] flex items-center gap-5">
-                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[#00C7A5] text-white flex items-center justify-center shadow-lg shadow-emerald-100">
+                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[#0079c7] text-white flex items-center justify-center shadow-lg shadow-emerald-100">
                         <FiShoppingBag size={30} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">

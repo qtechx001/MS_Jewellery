@@ -186,10 +186,10 @@ export default function LoanCustomerDetails() {
       sub: `${loans.length} total loan${loans.length === 1 ? "" : "s"}`,
       icon: <FiLayers />,
       iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-      trendColor: "#86EFAC",
+      cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+      trendColor: "#86c6ef",
       pulse: true,
-      chartColor: "#6EE7B7",
+      chartColor: "#6eb8e7",
       actionLabel: "View loan history",
       onAction: () => setActiveTab("loans")
     },
@@ -202,7 +202,7 @@ export default function LoanCustomerDetails() {
       icon: <FiDollarSign />,
       iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-      trendColor: "#86EFAC",
+      trendColor: "#86c6ef",
       pulse: false,
       chartColor: "#FCD36B",
       actionLabel: "View loan history",
@@ -230,9 +230,9 @@ export default function LoanCustomerDetails() {
       trend: "Closed & released",
       sub: "Gold released",
       icon: <FiCheckCircle />,
-      iconStyle: { backgroundColor: "#0F766E", color: "#FFFFFF" },
+      iconStyle: { backgroundColor: "#0f4e76", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#472923", borderColor: "#98445D" },
-      trendColor: "#5EEAD4",
+      trendColor: "#5eb3ea",
       pulse: false,
       chartColor: "#FDAE9A",
       actionLabel: "View loan history",
@@ -242,7 +242,7 @@ export default function LoanCustomerDetails() {
 
   return (
     <main className="space-y-5 p-4 sm:p-6">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <Link to="/admin/loans/customermanagement" className="relative mb-5 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:border-white/35 hover:bg-white/15">

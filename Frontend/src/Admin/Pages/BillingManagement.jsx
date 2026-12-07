@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../../api";
 import DateRangeFilter from "../Components/DateRangeFilter";
 import useGoldRates from "../../PrivateRouter/useGoldRates";
-import { getReceiptSettings } from "./receiptSettings";
+import { DEFAULT_RECEIPT_SETTINGS, getReceiptSettings } from "./receiptSettings";
 import { formatCompactCurrency, formatCurrency as currency, roundCurrency } from "../../utils/currency";
 import { getProductImageUrl } from "../../Components/Home/productDisplay";
 import { downloadXlsx, readXlsxRows } from "../../utils/xlsxWorkbook";
@@ -76,17 +76,6 @@ function decodeArray(value) {
 
 function getProductImage(product) {
   return getProductImageUrl(product);
-}
-
-function resolvePrintImageUrl(imageUrl) {
-  if (!imageUrl) return "";
-  if (/^(?:data:image\/|blob:)/i.test(imageUrl)) return imageUrl;
-  try {
-    const parsed = new URL(imageUrl, window.location.origin);
-    return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
-  } catch {
-    return "";
-  }
 }
 
 function escapeHtml(value) {
@@ -458,12 +447,12 @@ function CatalogProductOption({ product, selected, onClick, onAdd, selectable = 
         </span>
         <span className="min-w-0 shrink text-right">
           <span className="block text-[9px] font-medium text-slate-500">Price</span>
-          <span className="block truncate text-[11px] font-extrabold text-[#14534a] sm:text-xs">{currency(price)}</span>
+          <span className="block truncate text-[11px] font-extrabold text-[#143a53] sm:text-xs">{currency(price)}</span>
         </span>
       </span>
     );
     return (
-      <article className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-white bg-white shadow-[0_5px_16px_rgba(26,67,55,0.08)] ring-1 ring-slate-200/70 transition sm:flex-row sm:items-center sm:rounded-none sm:border-0 sm:border-b sm:shadow-none sm:ring-0 ${selected ? "ring-emerald-300" : ""}`}>
+      <article className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-white bg-white shadow-[0_5px_16px_rgba(26,51,67,0.08)] ring-1 ring-slate-200/70 transition sm:flex-row sm:items-center sm:rounded-none sm:border-0 sm:border-b sm:shadow-none sm:ring-0 ${selected ? "ring-emerald-300" : ""}`}>
         {selectable ? (
           <button
             type="button"
@@ -497,7 +486,7 @@ function CatalogProductOption({ product, selected, onClick, onAdd, selectable = 
               onClick={onAdd}
               aria-label={`Add ${product.name || "product"} to bill`}
               title="Add to bill"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#14534a] text-white shadow-sm transition hover:bg-[#0f4039] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14534a]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#143a53] text-white shadow-sm transition hover:bg-[#0f2d40] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#143a53]"
             >
               <FiPlus size={17} aria-hidden="true" />
             </button>
@@ -513,7 +502,7 @@ function CatalogProductOption({ product, selected, onClick, onAdd, selectable = 
       role="option"
       aria-selected={selected}
       onClick={onClick}
-      className={`flex min-w-0 w-full flex-col items-stretch gap-2 rounded-lg border border-slate-100 p-2.5 text-left hover:bg-emerald-50 sm:flex-row sm:items-center sm:gap-3 sm:rounded-none sm:border-0 sm:border-b sm:px-3 sm:py-2.5 sm:last:border-b-0 ${selected ? "bg-emerald-50 text-[#00695C]" : "text-slate-700"}`}
+      className={`flex min-w-0 w-full flex-col items-stretch gap-2 rounded-lg border border-slate-100 p-2.5 text-left hover:bg-emerald-50 sm:flex-row sm:items-center sm:gap-3 sm:rounded-none sm:border-0 sm:border-b sm:px-3 sm:py-2.5 sm:last:border-b-0 ${selected ? "bg-emerald-50 text-[#004069]" : "text-slate-700"}`}
     >
       <span className="relative flex h-20 w-full shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50 text-slate-300 sm:h-12 sm:w-12 sm:rounded-lg">
         <FiImage size={18} aria-hidden="true" />
@@ -531,7 +520,7 @@ function CatalogProductOption({ product, selected, onClick, onAdd, selectable = 
         <span className="mt-0.5 block truncate text-xs text-slate-500">
           {product.category || "Uncategorized"} · {product.purity || "Purity not set"}
         </span>
-        <span className="mt-0.5 block text-xs font-semibold text-[#00695C]">{currency(price)}</span>
+        <span className="mt-0.5 block text-xs font-semibold text-[#004069]">{currency(price)}</span>
       </span>
     </button>
   );
@@ -572,7 +561,7 @@ function CatalogProductFields({ product, catalogProducts, loading, onSelect, onA
                 type="button"
                 onClick={() => setSelectionMode(option.value)}
                 aria-pressed={selectionMode === option.value}
-                className={`flex-1 rounded-md px-4 py-2 text-xs font-semibold transition ${selectionMode === option.value ? "bg-[#00695C] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                className={`flex-1 rounded-md px-4 py-2 text-xs font-semibold transition ${selectionMode === option.value ? "bg-[#004069] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
               >
                 {option.label}
               </button>
@@ -1334,43 +1323,12 @@ export default function BillingManagement() {
     }
 
     const billCustomers = decodeArray(bill.customers);
-    const rawBillProducts = decodeArray(bill.products);
-    const missingImageIds = [...new Set(
-      rawBillProducts
-        .map(getProductWithCatalogDetails)
-        .filter((product) => product.product_id && !getProductImage(product))
-        .map((product) => String(product.product_id))
-    )];
-    const fetchedProductsById = new Map();
-    if (missingImageIds.length) {
-      await Promise.all(
-        missingImageIds.map(async (productId) => {
-          try {
-            const { data } = await api.get(`/products/${productId}`);
-            if (data) fetchedProductsById.set(productId, data);
-          } catch {
-            // Keep printing cleanly even if a catalog product was removed.
-          }
-        })
-      );
-    }
-    const billProducts = rawBillProducts.map((savedProduct) => {
-      const enriched = getProductWithCatalogDetails(savedProduct);
-      if (getProductImage(enriched)) return enriched;
-      const fetched = fetchedProductsById.get(String(savedProduct.product_id || ""));
-      if (!fetched) return enriched;
-      return {
-        ...enriched,
-        images: hasStoredMedia(fetched.images) ? fetched.images : enriched.images,
-        variants: hasStoredMedia(fetched.variants) ? fetched.variants : enriched.variants
-      };
-    });
+    const billProducts = decodeArray(bill.products).map(getProductWithCatalogDetails);
     const billExchanges = decodeArray(bill.exchanges);
     const lineItems = [
       ...billProducts.map((product) => ({
         name: product.product_name,
         nameTamil: product.product_name_ta || "",
-        image: resolvePrintImageUrl(getProductImage(product)),
         category: product.category,
         metalType: product.metal_type,
         purity: product.purity,
@@ -1387,7 +1345,6 @@ export default function BillingManagement() {
       })),
       ...billExchanges.map((exchange) => ({
         name: exchange.product_name || "Exchange item",
-        image: "",
         category: exchange.category,
         metalType: exchange.metal_type,
         purity: exchange.purity,
@@ -1402,38 +1359,50 @@ export default function BillingManagement() {
         isExchange: true
       }))
     ];
-    const rows = lineItems.map((item, index) => `
-      <tr>
-        <td class="px-4 py-4">${index + 1}</td>
-        <td class="${item.isExchange ? "exchange " : ""}px-4 py-4">
-          <div class="item-cell">
-            ${item.image ? `<img class="item-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name || "Product")}" onerror="this.style.display='none'" />` : ""}
-            <span>${escapeHtml(item.name || "—")}${item.nameTamil ? `<br /><small>${escapeHtml(item.nameTamil)}</small>` : ""}</span>
-          </div>
-        </td>
-        <td class="px-4 py-4">${escapeHtml(item.quantity)}</td>
-        <td class="px-4 py-4">${escapeHtml(item.category || "—")}</td>
-        <td class="px-4 py-4">${escapeHtml(item.metalType || "—")}</td>
-        <td class="px-4 py-4">${escapeHtml(item.purity || "—")}</td>
-        <td class="px-4 py-4">${escapeHtml(item.makingCharge)}</td>
-        <td class="px-4 py-4">${formatWeight(item.weight, item.rateUnit === "carat" ? "carat" : "g")}</td>
-        <td class="px-4 py-4">${formatWeight(item.stoneWeight, "g")}</td>
-        <td class="px-4 py-4">${item.isExchange ? formatWeight(item.wastageWeight, item.rateUnit === "carat" ? "carat" : "g") : escapeHtml(item.wastageWeight)}</td>
-        <td class="px-4 py-4">${formatWeight(item.netWeight, item.rateUnit === "carat" ? "carat" : "g")}</td>
-        <td class="amount px-4 py-4">${item.rate == null || item.rate === "" ? "—" : `${currency(item.rate)} / ${escapeHtml(item.rateUnit)}`}</td>
-        <td class="amount ${item.isExchange ? "exchange " : ""}px-4 py-4">${item.isExchange ? "−" : ""}${currency(Math.abs(item.amount))}</td>
-      </tr>
-    `).join("");
+    const rows = lineItems.map((item, index) => {
+      const weightUnit = item.rateUnit === "carat" ? "carat" : "g";
+      const specifications = [
+        item.category,
+        [item.metalType, item.purity].filter(Boolean).join(" · "),
+        item.weight != null && `Gross ${formatWeight(item.weight, weightUnit)}`,
+        item.stoneWeight != null && Number(item.stoneWeight) > 0 && `Stone ${formatWeight(item.stoneWeight, "g")}`,
+        item.netWeight != null && `Net ${formatWeight(item.netWeight, weightUnit)}`,
+        item.makingCharge !== "—" && `Making ${item.makingCharge}`,
+        item.wastageWeight && item.wastageWeight !== "—" && `Wastage ${item.isExchange ? formatWeight(item.wastageWeight, weightUnit) : item.wastageWeight}`
+      ].filter(Boolean);
+
+      return `
+        <tr>
+          <td class="serial">${index + 1}</td>
+          <td class="${item.isExchange ? "exchange " : ""}description">
+            <strong>${escapeHtml(item.name || "—")}</strong>
+            ${item.nameTamil ? `<span class="tamil">${escapeHtml(item.nameTamil)}</span>` : ""}
+            ${specifications.length ? `<span class="specifications">${escapeHtml(specifications.join("  ·  "))}</span>` : ""}
+          </td>
+          <td class="amount rate">${item.rate == null || item.rate === "" ? "—" : `${currency(item.rate)} / ${escapeHtml(item.rateUnit)}`}</td>
+          <td class="quantity">${item.isExchange ? formatWeight(item.weight, weightUnit) : escapeHtml(item.quantity)}</td>
+          <td class="amount ${item.isExchange ? "exchange" : ""}">${item.isExchange ? "−" : ""}${currency(Math.abs(item.amount))}</td>
+        </tr>
+      `;
+    }).join("");
+    const exchangeTotal = billExchanges.reduce((sum, item) => sum + (Number(item.credit_amount) || 0), 0);
+    const paymentDetails = normalizeBillPayment(bill);
+    const balanceDue = Math.max(
+      paymentDetails.balance_due,
+      roundCurrency(Math.max(0, paymentDetails.total_amount - paymentDetails.paid_amount))
+    );
+    const date = bill.created_at ? new Date(bill.created_at).toLocaleDateString("en-IN") : "—";
     const customerDetails = billCustomers.map((customer) => `
-      <div class="customer">
-        <strong>${escapeHtml(customer.name || "Customer")}</strong>
-        ${customer.phone ? `<div>${escapeHtml(customer.phone)}</div>` : ""}
-        ${customer.email ? `<div>${escapeHtml(customer.email)}</div>` : ""}
-        ${customer.address ? `<div>${escapeHtml(customer.address)}</div>` : ""}
+      <div class="party">
+        <div class="party-line party-contact">
+          <div><span class="field-label">Date:</span><strong>${escapeHtml(date)}</strong></div>
+          <div><span class="field-label">Cell:</span><strong>${escapeHtml(customer.phone || "—")}</strong></div>
+        </div>
+        <div class="party-line"><span class="field-label">Party Name:</span><strong>${escapeHtml(customer.name || "Customer")}</strong></div>
+        <div class="party-line"><span class="field-label">Party Address:</span><strong>${escapeHtml(customer.address || "—")}</strong></div>
+        ${customer.email ? `<div class="party-email"><span class="field-label">Party Mail ID:</span><strong>${escapeHtml(customer.email)}</strong></div>` : ""}
       </div>
     `).join("");
-    const exchangeTotal = billExchanges.reduce((sum, item) => sum + (Number(item.credit_amount) || 0), 0);
-    const date = bill.created_at ? new Date(bill.created_at).toLocaleDateString("en-IN") : "—";
     let receiptSettings;
     try {
       receiptSettings = await getReceiptSettings();
@@ -1444,12 +1413,13 @@ export default function BillingManagement() {
       return;
     }
     let logoUrl = "";
-    if (receiptSettings.logoUrl) {
+    const configuredLogoUrl = receiptSettings.logoUrl || DEFAULT_RECEIPT_SETTINGS.logoUrl;
+    if (configuredLogoUrl) {
       try {
-        if (/^data:image\/(?:png|jpeg|webp);base64,/i.test(receiptSettings.logoUrl)) {
-          logoUrl = receiptSettings.logoUrl;
+        if (/^data:image\/(?:png|jpeg|webp);base64,/i.test(configuredLogoUrl)) {
+          logoUrl = configuredLogoUrl;
         } else {
-          const parsedLogoUrl = new URL(receiptSettings.logoUrl, window.location.origin);
+          const parsedLogoUrl = new URL(configuredLogoUrl, window.location.origin);
           if (!["http:", "https:"].includes(parsedLogoUrl.protocol)) {
             throw new Error("Logo URL must use HTTP or HTTPS.");
           }
@@ -1462,10 +1432,18 @@ export default function BillingManagement() {
         return;
       }
     }
-    const shopName = escapeHtml(receiptSettings.shopName);
-    const shopAddress = escapeHtml(receiptSettings.address);
+    const shopName = escapeHtml(receiptSettings.shopName || DEFAULT_RECEIPT_SETTINGS.shopName);
+    const shopAddress = escapeHtml(receiptSettings.address || DEFAULT_RECEIPT_SETTINGS.address);
+    const shopPhone = escapeHtml(receiptSettings.phone || DEFAULT_RECEIPT_SETTINGS.phone);
+    const shopEmail = escapeHtml(receiptSettings.email);
     const shopGstNumber = escapeHtml(receiptSettings.gstNumber);
     const footerMessage = escapeHtml(receiptSettings.footerMessage);
+    const paymentSeal = paymentDetails.total_amount > 0
+      ? `<div class="payment-seal ${balanceDue <= 0 ? "paid" : "due"}">
+          <span class="seal-title">${balanceDue <= 0 ? "PAID" : "BALANCE DUE"}</span>
+          <span class="seal-note">${balanceDue <= 0 ? "PAID IN FULL" : `Due ${currency(balanceDue)}`}</span>
+        </div>`
+      : "";
 
     try {
       printWindow.document.open();
@@ -1476,78 +1454,138 @@ export default function BillingManagement() {
           <title>Bill ${escapeHtml(bill.invoice_no)}</title>
           <style>
             * { box-sizing: border-box; }
-            body { margin: 0; padding: 36px; color: #1e293b; font: 14px Arial, sans-serif; }
-            header { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 12px; text-align: center; }
-            .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-            .logo { display: block; width: 96px; height: 76px; object-fit: contain; }
-            h1 { margin: 0 0 6px; color: #00695c; font-size: 26px; }
-            .address { max-width: 620px; color: #475569; line-height: 1.5; }
-            .invoice-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid #cbd5e1; border-bottom: 2px solid #00695c; }
-            .invoice-meta-right { text-align: right; }
-            h2 { margin: 24px 0 10px; font-size: 16px; }
-            p { margin: 4px 0; }
-            .customers { display: flex; flex-wrap: wrap; gap: 20px; }
-            .customer { min-width: 200px; line-height: 1.6; }
-            table { width: 100%; margin-top: 12px; border-collapse: collapse; }
-            th, td { padding: 16px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-            th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; }
-            .item-cell { display: flex; align-items: center; gap: 8px; }
-            .item-thumb { width: 34px; height: 34px; border-radius: 6px; border: 1px solid #e2e8f0; object-fit: cover; flex-shrink: 0; background: #f8fafc; }
+            body { margin: 0; padding: 24px; color: #172f43; background: #f3f6fa; font: 13px Arial, sans-serif; }
+            .invoice { position: relative; max-width: 820px; min-height: 900px; margin: 0 auto; padding: 24px; overflow: hidden; border: 1.5px solid #0571ba; background: #fff; }
+            .watermark { position: absolute; z-index: 0; top: 52%; left: 50%; width: min(68%, 390px); height: auto; transform: translate(-50%, -50%); opacity: .065; }
+            .invoice-content { position: relative; z-index: 1; }
+            header { display: flex; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #d5e0e9; }
+            .logo { display: block; flex: 0 0 auto; width: 104px; height: 78px; object-fit: contain; }
+            .brand-info { flex: 1; min-width: 0; }
+            h1 { margin: 0 0 5px; color: #0a3556; font-size: 23px; letter-spacing: .02em; }
+            .address, .contact { margin: 3px 0; color: #526579; line-height: 1.45; }
+            .shop-meta { flex: 0 0 auto; text-align: right; color: #526579; line-height: 1.5; }
+            .shop-meta strong { color: #0a3556; }
+            .invoice-number { margin-top: 5px; color: #b94d00; font-size: 14px; font-weight: 800; }
+            .document-heading { display: flex; justify-content: center; align-items: center; padding: 10px 0; }
+            .document-title { padding: 5px 16px; border: 1px solid #0571ba; border-radius: 4px; color: #0a3556; font-size: 13px; font-weight: 800; letter-spacing: .16em; }
+            .invoice-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; padding: 9px 0; border-bottom: 1px solid #d5e0e9; }
+            .meta-item { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dotted #a7b5c3; }
+            .meta-label, .field-label { margin-right: 8px; color: #526579; font-size: 11px; font-weight: 700; }
+            .party-section { margin-top: 12px; }
+            .party-heading { margin: 0 0 6px; color: #0a3556; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+            .parties { display: grid; gap: 8px; }
+            .party { padding: 0 0 6px; border-bottom: 1px dotted #a7b5c3; line-height: 1.5; }
+            .party strong { color: #172f43; }
+            .party-line { display: flex; align-items: baseline; gap: 8px; min-height: 29px; padding: 5px 0; border-bottom: 1px dotted #a7b5c3; }
+            .party-line > strong { min-width: 0; font-weight: 600; }
+            .party-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+            .party-contact > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+            .party-email { margin-top: 5px; color: #647587; font-size: 11px; }
+            .party-email { grid-column: 1 / -1; color: #647587; font-size: 11px; }
+            table { width: 100%; margin-top: 14px; border-collapse: collapse; table-layout: fixed; }
+            thead { display: table-header-group; }
+            th, td { padding: 9px 8px; border: 1px solid #cbd8e3; text-align: left; vertical-align: top; }
+            th { border-color: #0a416e; background: #0a3556; color: #fff; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+            th:first-child, td:first-child { width: 7%; text-align: center; }
+            th:nth-child(2), td:nth-child(2) { width: 47%; }
+            th:nth-child(3), td:nth-child(3) { width: 17%; }
+            th:nth-child(4), td:nth-child(4) { width: 10%; text-align: center; }
+            th:nth-child(5), td:nth-child(5) { width: 19%; }
+            tbody tr:nth-child(even) { background: rgb(5 113 186 / 3%); }
+            .description strong { display: block; color: #172f43; font-size: 12px; }
+            .tamil, .specifications { display: block; margin-top: 3px; color: #647587; font-size: 10px; line-height: 1.45; }
             .amount { text-align: right; white-space: nowrap; }
-            .exchange { color: #be123c; font-weight: 600; }
-            th.amount { text-align: right; }
-            .totals { width: min(100%, 340px); margin: 20px 0 0 auto; }
-            .total-row { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; }
-            .grand-total { margin-top: 6px; padding-top: 12px; border-top: 2px solid #cbd5e1; font-size: 18px; font-weight: 700; }
-            footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid #cbd5e1; color: #475569; text-align: center; line-height: 1.6; }
-            footer strong { display: block; margin-bottom: 4px; color: #00695c; font-size: 15px; }
-            footer .thanks { color: #1e293b; font-weight: 600; }
-            @page { margin: 0; }
-            @media print { body { padding: 12mm; } }
+            .exchange { color: #be123c; font-weight: 700; }
+            .settlement { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 14px; }
+            .payment-seal { flex: 0 0 150px; width: 150px; padding: 10px 8px; border: 3px double currentColor; border-radius: 8px; color: #084f7d; text-align: center; transform: rotate(-7deg); }
+            .payment-seal.due { color: #b94d00; }
+            .seal-title, .seal-note { display: block; font-weight: 900; }
+            .seal-title { font-size: 15px; letter-spacing: .1em; }
+            .seal-note { margin-top: 3px; font-size: 10px; }
+            .totals { flex: 1; width: min(100%, 350px); margin: 0 0 0 auto; }
+            .total-row { display: flex; justify-content: space-between; gap: 20px; padding: 5px 0; }
+            .grand-total { margin-top: 5px; padding: 10px 0; border-top: 2px solid #0571ba; border-bottom: 1px solid #d5e0e9; color: #0a3556; font-size: 16px; font-weight: 800; }
+            footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #d5e0e9; color: #647587; text-align: center; line-height: 1.5; }
+            footer .thanks { color: #0a3556; font-weight: 700; }
+            @page { size: A4 portrait; margin: 9mm; }
+            @media print {
+              body { padding: 0; background: #fff; }
+              .invoice { max-width: none; min-height: 0; padding: 7mm; border: 1.2px solid #0571ba; }
+              tr, .party { break-inside: avoid; }
+              * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
+            @media (max-width: 620px) {
+              body { padding: 8px; }
+              .invoice { min-height: 0; padding: 12px; }
+              header { flex-wrap: wrap; gap: 10px; }
+              .logo { width: 72px; height: 56px; }
+              h1 { font-size: 18px; }
+              .shop-meta { width: 100%; text-align: left; }
+              .invoice-meta { grid-template-columns: 1fr; }
+              .settlement { flex-direction: column; align-items: stretch; }
+              .payment-seal { align-self: center; }
+              .totals { width: 100%; }
+              .party-contact { gap: 10px; }
+              .party-line { flex-wrap: wrap; }
+              th, td { padding: 7px 5px; font-size: 10px; }
+              th:nth-child(2), td:nth-child(2) { width: 42%; }
+              th:nth-child(3), td:nth-child(3) { width: 19%; }
+              th:nth-child(4), td:nth-child(4) { width: 10%; }
+              th:nth-child(5), td:nth-child(5) { width: 22%; }
+            }
           </style>
         </head>
         <body>
-          <header>
-            <div class="brand">
-              ${logoUrl ? `<img id="shop-logo" class="logo" src="${escapeHtml(logoUrl)}" alt="${shopName} logo" />` : ""}
-              <div>
-                <h1>${shopName}</h1>
-                ${shopAddress ? `<p class="address">${shopAddress}</p>` : ""}
-                ${shopGstNumber ? `<p class="address"><strong>GSTIN:</strong> ${shopGstNumber}</p>` : ""}
+          <main class="invoice">
+            ${logoUrl ? `<img class="watermark" src="${escapeHtml(logoUrl)}" alt="" />` : ""}
+            <div class="invoice-content">
+              <header>
+                ${logoUrl ? `<img id="shop-logo" class="logo" src="${escapeHtml(logoUrl)}" alt="${shopName} logo" />` : ""}
+                <div class="brand-info">
+                  <h1>${shopName}</h1>
+                  ${shopAddress ? `<p class="address">${shopAddress}</p>` : ""}
+                  ${shopGstNumber ? `<p class="contact"><strong>GSTIN:</strong> ${shopGstNumber}</p>` : ""}
+                </div>
+                <div class="shop-meta">
+                  ${shopPhone ? `<div><strong>Cell:</strong> ${shopPhone}</div>` : ""}
+                  ${shopEmail ? `<div>${shopEmail}</div>` : ""}
+                  <div class="invoice-number">Bill No. ${escapeHtml(bill.invoice_no || "—")}</div>
+                </div>
+              </header>
+              <div class="document-heading">
+                <span class="document-title">INVOICE</span>
               </div>
+              <div class="invoice-meta">
+                <div class="meta-item"><span class="meta-label">Payment</span><strong>${bill.payment_type === "EXCHANGE_GOLD" ? "Exchange Gold" : "Full Payment"}</strong></div>
+                <div class="meta-item"><span class="meta-label">Payment Method</span><strong>${escapeHtml(bill.payment_method || "Not specified")}</strong></div>
+                ${bill.tack_order_no ? `<div class="meta-item"><span class="meta-label">Take Order No.</span><strong>${escapeHtml(bill.tack_order_no)}</strong></div>` : ""}
+              </div>
+              <section class="party-section">
+                <h2 class="party-heading">Party Details</h2>
+                <div class="parties">${customerDetails || "<p>No customer details</p>"}</div>
+              </section>
+              <table>
+                <thead><tr><th>S.No.</th><th>Description of Goods</th><th class="amount">Rate</th><th>Qty</th><th class="amount">Amount</th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="5">No items</td></tr>'}</tbody>
+              </table>
+              <div class="settlement">
+                ${paymentSeal}
+                <div class="totals">
+                <div class="total-row"><span>Sub-Total</span><span>${currency(bill.sub_total)}</span></div>
+                ${Number(bill.discount_amount) > 0 ? `<div class="total-row"><span>Discount</span><span>−${currency(bill.discount_amount)}</span></div>` : ""}
+                ${exchangeTotal > 0 ? `<div class="total-row"><span>Exchange Amount</span><span>−${currency(exchangeTotal)}</span></div>` : ""}
+                <div class="total-row"><span>GST</span><span>${currency(bill.gst_amount)}</span></div>
+                <div class="total-row grand-total"><span>Total</span><span>${currency(bill.total_amount)}</span></div>
+                ${Number(bill.cash_refund_amount) > 0 ? `<div class="total-row"><strong>Cash payout to customer</strong><strong>${currency(bill.cash_refund_amount)}</strong></div>` : ""}
+                <div class="total-row"><span>Paid</span><span>${currency(paymentDetails.paid_amount)}</span></div>
+                <div class="total-row"><strong>Balance Due</strong><strong>${currency(balanceDue)}</strong></div>
+                </div>
+              </div>
+              <footer>
+                ${footerMessage ? `<div class="thanks">${footerMessage}</div>` : ""}
+              </footer>
             </div>
-          </header>
-          <div class="invoice-meta">
-            <div>
-              <p>Invoice No: <strong>${escapeHtml(bill.invoice_no || "—")}</strong></p>
-              ${bill.tack_order_no ? `<p>Take Order No: <strong>${escapeHtml(bill.tack_order_no)}</strong></p>` : ""}
-            </div>
-            <div class="invoice-meta-right">
-              <p>Date: ${escapeHtml(date)}</p>
-              <p>Payment: ${bill.payment_type === "EXCHANGE_GOLD" ? "Exchange Gold" : "Full Payment"}</p>
-              <p>Payment Method: ${escapeHtml(bill.payment_method || "Not specified")}</p>
-            </div>
-          </div>
-          <h2>Customer${billCustomers.length === 1 ? "" : "s"}</h2>
-          <div class="customers">${customerDetails || "<p>No customer details</p>"}</div>
-          <h2>Items</h2>
-          <table>
-            <thead><tr><th class="px-4 py-4">S.No.</th><th class="px-4 py-4">Item</th><th class="px-4 py-4">Qty</th><th class="px-4 py-4">Category</th><th class="px-4 py-4">Metal</th><th class="px-4 py-4">Purity</th><th class="px-4 py-4">Making Charge</th><th class="px-4 py-4">Gross Weight</th><th class="px-4 py-4">Stone Weight</th><th class="px-4 py-4">Wastage</th><th class="px-4 py-4">Net Weight</th><th class="amount px-4 py-4">Rate</th><th class="amount px-4 py-4">Amount</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="13" class="px-4 py-4">No items</td></tr>'}</tbody>
-          </table>
-          <div class="totals">
-            <div class="total-row"><span>Sub-Total</span><span>${currency(bill.sub_total)}</span></div>
-            ${Number(bill.discount_amount) > 0 ? `<div class="total-row"><span>Discount</span><span>−${currency(bill.discount_amount)}</span></div>` : ""}
-            ${exchangeTotal > 0 ? `<div class="total-row"><span>Exchange Amount</span><span>−${currency(exchangeTotal)}</span></div>` : ""}
-            <div class="total-row"><span>GST</span><span>${currency(bill.gst_amount)}</span></div>
-            <div class="total-row grand-total"><span>Total</span><span>${currency(bill.total_amount)}</span></div>
-            ${Number(bill.cash_refund_amount) > 0 ? `<div class="total-row"><strong>Cash payout to customer</strong><strong>${currency(bill.cash_refund_amount)}</strong></div>` : ""}
-            <div class="total-row"><span>Paid</span><span>${currency(bill.paid_amount)}</span></div>
-            <div class="total-row"><strong>Balance Due</strong><strong>${currency(bill.balance_due)}</strong></div>
-          </div>
-          <footer>
-            ${footerMessage ? `<div class="thanks">${footerMessage}</div>` : ""}
-          </footer>
+          </main>
         </body>
       </html>`);
       printWindow.document.close();
@@ -1890,7 +1928,7 @@ export default function BillingManagement() {
     <main className="min-h-screen space-y-5 bg-[#F4F7F6] p-2 text-slate-800 sm:p-4">
       {!showForm ? (
         <>
-          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
             <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
             <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -1914,7 +1952,7 @@ export default function BillingManagement() {
               <article
                 key={card.label}
                 className={`relative flex h-[160px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border-y border-r border-l-4 p-3 shadow-[0_3px_12px_rgba(30,41,59,0.1)] transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                  card.color === "green" ? "border-l-emerald-500 border-y-emerald-900/20 border-r-emerald-900/20 bg-[#123f35]" :
+                  card.color === "green" ? "border-l-emerald-500 border-y-emerald-900/20 border-r-emerald-900/20 bg-[#122d3f]" :
                   card.color === "blue" ? "border-l-sky-500 border-y-sky-900/20 border-r-sky-900/20 bg-[#173750]" :
                   card.color === "amber" ? "border-l-amber-500 border-y-amber-900/20 border-r-amber-900/20 bg-[#40351c]" :
                   "border-l-rose-500 border-y-rose-900/20 border-r-rose-900/20 bg-[#4a2a22]"
@@ -1963,7 +2001,7 @@ export default function BillingManagement() {
                 }}
                 placeholder="Search bills by invoice, customer, phone..."
                 aria-label="Search bills"
-                className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+                className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
               />
             </label>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
@@ -1978,7 +2016,7 @@ export default function BillingManagement() {
                   setPaymentFilter(event.target.value);
                 }}
                 aria-label="Filter bills by payment type"
-                className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+                className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="ALL">All Payment Types</option>
                 <option value="FULL_PAYMENT">Full Payment</option>
@@ -2047,7 +2085,7 @@ export default function BillingManagement() {
             {billView === "list" ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1050px] text-left">
-                <thead className="bg-[#00695C] text-xs uppercase tracking-wide text-white">
+                <thead className="bg-[#004069] text-xs uppercase tracking-wide text-white">
                   <tr>
                     <th className="px-4 py-4">S.No.</th>
                     <th className="px-4 py-4">Invoice</th>
@@ -2072,7 +2110,7 @@ export default function BillingManagement() {
                       <tr key={bill.id} className="text-sm">
                         <td className="text-slate-500 px-4 py-4">{(activePage - 1) * billsPerPage + index + 1}</td>
                         <td className="px-4 py-4">
-                          <span className="font-bold text-[#00695C]">{bill.invoice_no}</span>
+                          <span className="font-bold text-[#004069]">{bill.invoice_no}</span>
                           {bill.tack_order_no && (
                             <p className="mt-1 text-xs font-semibold text-emerald-700">Take Order: {bill.tack_order_no}</p>
                           )}
@@ -2108,7 +2146,7 @@ export default function BillingManagement() {
                         <td className="px-4 py-4">
                           <div className="flex justify-end gap-1">
                             <button type="button" onClick={() => setViewingBill(bill)} className="rounded-md p-2 text-sky-700 hover:bg-sky-50" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
-                            <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[#00695C] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
+                            <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[#004069] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
                             {bill.tack_order_id == null && <button type="button" onClick={() => deleteBill(bill)} className="rounded-md p-2 text-rose-600 hover:bg-rose-50" aria-label={`Delete bill ${bill.invoice_no}`} title="Delete"><FiTrash2 /></button>}
                           </div>
                         </td>
@@ -2132,7 +2170,7 @@ export default function BillingManagement() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-xs font-medium text-slate-400">Bill #{(activePage - 1) * billsPerPage + index + 1}</p>
-                          <h2 className="mt-1 truncate font-bold text-[#00695C]">{bill.invoice_no}</h2>
+                          <h2 className="mt-1 truncate font-bold text-[#004069]">{bill.invoice_no}</h2>
                           {bill.tack_order_no && <p className="mt-1 truncate text-xs font-semibold text-emerald-700">Take Order: {bill.tack_order_no}</p>}
                         </div>
                         <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${bill.payment_type === "EXCHANGE_GOLD" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>
@@ -2159,7 +2197,7 @@ export default function BillingManagement() {
                           </>
                         )}
                         <button type="button" onClick={() => setViewingBill(bill)} className="rounded-md p-2 text-sky-700 hover:bg-sky-50" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
-                        <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[#00695C] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
+                        <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[#004069] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
                         {bill.tack_order_id == null && <button type="button" onClick={() => deleteBill(bill)} className="rounded-md p-2 text-rose-600 hover:bg-rose-50" aria-label={`Delete bill ${bill.invoice_no}`} title="Delete"><FiTrash2 /></button>}
                       </div>
                     </article>
@@ -2201,7 +2239,7 @@ export default function BillingManagement() {
         </>
       ) : (
         <form ref={billingFormRef} onSubmit={saveBill} className="flex flex-col space-y-5 pb-24 lg:pb-0">
-          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+          <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
             <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
             <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -2236,7 +2274,7 @@ export default function BillingManagement() {
                   }`}
                 >
                   <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] text-white ${
-                    isActive ? "bg-[#087768]" : isComplete ? "bg-teal-600" : "bg-slate-300"
+                    isActive ? "bg-[#084c77]" : isComplete ? "bg-teal-600" : "bg-slate-300"
                   }`}>{index + 1}</span>
                   <span className="truncate">{step.label}</span>
                 </li>
@@ -2309,7 +2347,7 @@ export default function BillingManagement() {
                         type="button"
                         onClick={() => setProductEntryMode(value)}
                         aria-pressed={productEntryMode === value}
-                        className={`flex-1 rounded-md px-3 py-2 text-xs font-semibold transition ${productEntryMode === value ? "bg-[#00695C] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                        className={`flex-1 rounded-md px-3 py-2 text-xs font-semibold transition ${productEntryMode === value ? "bg-[#004069] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
                       >
                         {label}
                       </button>
@@ -2499,12 +2537,12 @@ export default function BillingManagement() {
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 px-4 py-3">
                         <p className="text-xs text-slate-600">
-                          Estimated item total: <strong className="text-base text-[#00695C]">{currency(manualProductPrice)}</strong>
+                          Estimated item total: <strong className="text-base text-[#004069]">{currency(manualProductPrice)}</strong>
                         </p>
                         <button
                           type="button"
                           onClick={addManualProduct}
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
                         >
                           <FiPlus aria-hidden="true" /> Add Manual Product
                         </button>
@@ -2601,7 +2639,7 @@ export default function BillingManagement() {
               <div className="space-y-4 rounded-lg bg-slate-50 p-4">
                 <div className="flex flex-wrap gap-3">
                   {[["FULL_PAYMENT", "Full Payment"], ["EXCHANGE_GOLD", "Exchange Gold"]].map(([value, label]) => (
-                    <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#00695C]" : "border-slate-200 bg-white text-slate-600"}`}>
+                    <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#004069]" : "border-slate-200 bg-white text-slate-600"}`}>
                       <input type="radio" name="take_order_payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#1687C8]" />
                       {label}
                     </label>
@@ -2624,7 +2662,7 @@ export default function BillingManagement() {
                 <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
                   <div className="flex flex-wrap gap-3">
                     {[["FULL_PAYMENT", "Full Payment"], ["EXCHANGE_GOLD", "Exchange Gold"]].map(([value, label]) => (
-                      <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#00695C]" : "border-slate-200 text-slate-600"}`}>
+                      <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#004069]" : "border-slate-200 text-slate-600"}`}>
                         <input type="radio" name="payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#1687C8]" />{label}
                       </label>
                     ))}
@@ -2672,7 +2710,7 @@ export default function BillingManagement() {
           </section>
 
           <section className={`${mobileStepVisibility("summary")} order-4 ml-auto w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.12)] lg:order-none`}>
-            <div className="flex items-center justify-between bg-linear-to-r from-[#00655d] to-[#0b7d72] px-6 py-5 text-white">
+            <div className="flex items-center justify-between bg-linear-to-r from-[#003e65] to-[#0b517d] px-6 py-5 text-white">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[0.22em] text-white/75">Final review</p>
                 <h2 className="mt-1 text-xl font-black">Bill Summary</h2>
@@ -2748,7 +2786,7 @@ export default function BillingManagement() {
                   <p className="text-sm font-black uppercase tracking-wide text-slate-700">Total Bill</p>
                   <p className="mt-1 text-xs text-slate-500">Including applicable taxes</p>
                 </div>
-                <p className="text-2xl font-black text-[#00695C]">{validDiscount && validGst ? currency(billSummaryTotal) : "—"}</p>
+                <p className="text-2xl font-black text-[#004069]">{validDiscount && validGst ? currency(billSummaryTotal) : "—"}</p>
               </div>
               {takeOrderBilling ? (
                 <>
@@ -2810,9 +2848,9 @@ export default function BillingManagement() {
             </div>
           </section>
           <footer className="hidden justify-end lg:flex">
-            <button type="submit" disabled={saving || !validGst || !validDiscount || !validCashCollected || (paymentType === "EXCHANGE_GOLD" && ((takeOrderBilling && exchangeCredit > subtotal) || !exchanges.length || exchangeExceedsTakeOrderBalance))} className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-3 text-sm font-bold text-white hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-60"><FiSave />{saving ? (editingBillId ? "Updating Bill..." : "Saving Bill...") : (editingBillId ? "Update Bill" : "Save Bill")}</button>
+            <button type="submit" disabled={saving || !validGst || !validDiscount || !validCashCollected || (paymentType === "EXCHANGE_GOLD" && ((takeOrderBilling && exchangeCredit > subtotal) || !exchanges.length || exchangeExceedsTakeOrderBalance))} className="inline-flex items-center gap-2 rounded-lg bg-[#004069] px-5 py-3 text-sm font-bold text-white hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-60"><FiSave />{saving ? (editingBillId ? "Updating Bill..." : "Saving Bill...") : (editingBillId ? "Update Bill" : "Save Bill")}</button>
           </footer>
-          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,67,55,0.12)] backdrop-blur lg:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(26,51,67,0.12)] backdrop-blur lg:hidden">
             <div className="mx-auto flex w-full max-w-2xl gap-2">
               {mobileBillStepIndex > 0 && (
                 <button
@@ -2829,7 +2867,7 @@ export default function BillingManagement() {
                   ? goToNextMobileBillStep
                   : () => billingFormRef.current?.requestSubmit()}
                 disabled={mobileBillStepIndex === MOBILE_BILL_STEPS.length - 1 && (saving || !validGst || !validDiscount || !validCashCollected || (paymentType === "EXCHANGE_GOLD" && ((takeOrderBilling && exchangeCredit > subtotal) || !exchanges.length || exchangeExceedsTakeOrderBalance)))}
-                className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#087768] to-[#064a40] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#084c77] to-[#062f4a] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-950/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {mobileBillStepIndex < MOBILE_BILL_STEPS.length - 1 ? (
                   <>
@@ -3048,7 +3086,7 @@ export default function BillingManagement() {
             <p className="text-xs text-slate-500">The payment will be posted to the default active fund account, and the bill’s due amount will update automatically.</p>
             <footer className="flex justify-end gap-2 border-t border-slate-100 pt-4">
               <button type="button" onClick={() => setCollectingBill(null)} disabled={paymentSaving} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-              <button type="submit" disabled={paymentSaving} className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-2 text-sm font-bold text-white hover:bg-[#1687C8] disabled:opacity-60">
+              <button type="submit" disabled={paymentSaving} className="inline-flex items-center gap-2 rounded-lg bg-[#004069] px-5 py-2 text-sm font-bold text-white hover:bg-[#1687C8] disabled:opacity-60">
                 <FiDollarSign /> {paymentSaving ? "Recording..." : "Record Payment"}
               </button>
             </footer>

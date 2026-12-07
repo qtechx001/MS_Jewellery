@@ -6,7 +6,7 @@ import { formatRateDate } from "../../PrivateRouter/goldRateUtils";
 import useGoldRates from "../../PrivateRouter/useGoldRates";
 import { formatCurrency as currency } from "../../utils/currency";
 
-const inputClassName = "mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-semibold text-slate-800 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-100";
+const inputClassName = "mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-semibold text-slate-800 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-4 focus:ring-sky-100";
 const HISTORY_PAGE_SIZE = 10;
 
 const rateKey = (metal, purity) => `${String(metal).trim().toLowerCase()}\u0000${String(purity).trim().toLowerCase()}`;
@@ -133,7 +133,7 @@ function TablePagination({ page, pageSize, total, onPageChange }) {
           aria-label="Previous page"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-200 hover:text-[#006B62] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-sky-200 hover:text-[#075B93] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <FiChevronLeft /> Previous
         </button>
@@ -143,7 +143,7 @@ function TablePagination({ page, pageSize, total, onPageChange }) {
           aria-label="Next page"
           disabled={currentPage >= pageCount}
           onClick={() => onPageChange(currentPage + 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-200 hover:text-[#006B62] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-sky-200 hover:text-[#075B93] disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next <FiChevronRight />
         </button>
@@ -355,24 +355,24 @@ export default function DailyGoldRate() {
 
   return (
     <main className="space-y-6 p-2 sm:p-6 lg:p-7">
-      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#073B63] via-[#075B93] to-[#0878BE] px-5 py-6 text-white shadow-lg sm:px-7">
         <div className="pointer-events-none absolute -right-10 -top-20 h-60 w-60 rounded-full border-[28px] border-white/5" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Settings · Pricing</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Settings · Pricing</p>
             <h1 className="mt-1 text-2xl font-black sm:text-3xl">Daily Precious Rates</h1>
             <p className="mt-2 max-w-2xl text-sm text-white/75">Manage audited rates for active metals and every configured purity. Activation applies to new calculations only.</p>
           </div>
-          <button type="button" disabled={metalsLoading || !rateSpecs.length} onClick={() => { setForm(blankForm(rateSpecs)); setReasonOption(""); setFormOpen(true); }} className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" disabled={metalsLoading || !rateSpecs.length} onClick={() => { setForm(blankForm(rateSpecs)); setReasonOption(""); setFormOpen(true); }} className="inline-flex items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-400 px-4 py-3 text-sm font-bold text-[#073B63] shadow-sm transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50">
             <FiPlus /> New Rate Set
           </button>
         </div>
       </header>
 
-      <section className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-[#0A3556] to-[#00675d] p-5 text-white shadow-md sm:p-6">
+      <section className="overflow-hidden rounded-2xl border border-blue-900/10 bg-gradient-to-br from-[#073B63] to-[#0878BE] p-5 text-white shadow-md sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-200">Currently applied rate set</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-300">Currently applied rate set</p>
             <p className="mt-2 text-lg font-bold">
               {currentLoading ? "Loading current rate..." : current ? `${formatRateDate(current.rate_date)} · effective ${new Date(current.effective_from).toLocaleString()}` : "No active rate has been configured."}
             </p>
@@ -388,7 +388,7 @@ export default function DailyGoldRate() {
                 <FiEdit2 /> Edit Rates
               </button>
             )}
-            <span className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-emerald-100">{rateSetStatus}</span>
+            <span className="rounded-full border border-amber-300/30 bg-amber-400/15 px-3.5 py-1.5 text-xs font-bold text-amber-100">{rateSetStatus}</span>
           </div>
         </div>
         {currentError && <p role="alert" className="mt-3 rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-100">Rate refresh failed: {currentError}</p>}
@@ -396,7 +396,7 @@ export default function DailyGoldRate() {
           {groupRates(current.rates).map(([metal, metalRates]) => {
             return (
               <div key={metal} className="grid gap-2 border-t border-white/15 pt-3 first:border-t-0 first:pt-0 sm:grid-cols-[100px_minmax(0,1fr)] sm:items-center">
-                <h3 className="text-sm font-bold text-emerald-100">{metal}</h3>
+                <h3 className="text-sm font-bold text-sky-100">{metal}</h3>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
                   {metalRates.map((rate) => {
                     return (
@@ -414,7 +414,7 @@ export default function DailyGoldRate() {
           })}
         </div>}
         {current && <div className="mt-5 border-t border-white/15 pt-5">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-emerald-200">Making & wastage charges</p>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-amber-300">Making & wastage charges</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
               <p className="text-[11px] font-semibold text-white/70">Default Making Charge</p>
@@ -453,7 +453,7 @@ export default function DailyGoldRate() {
         <div className="space-y-7 overflow-y-auto p-5 sm:p-7">
           <section>
             <div className="mb-4 flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-[#006b62]">01</span>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-sky-50 text-sm font-black text-[#075B93]">01</span>
               <div><h3 className="font-bold text-slate-900">Schedule & charges</h3><p className="text-xs text-slate-500">Choose when this rate takes effect and set default jewellery charges.</p></div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -478,11 +478,11 @@ export default function DailyGoldRate() {
                   <h4 className="mb-3 text-sm font-bold text-slate-800">{metal}</h4>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {metalRates.map(({ key, purity, rate_unit }) => (
-                      <label key={key} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs font-bold text-slate-700 transition focus-within:border-[#1687C8] focus-within:bg-emerald-50/30">
+                      <label key={key} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs font-bold text-slate-700 transition focus-within:border-[#1687C8] focus-within:bg-sky-50/60">
                         <span className="flex items-center justify-between gap-2"><span>{formatRateLabel(metal, purity)}</span><span className="rounded-md bg-white px-2 py-1 text-[10px] font-semibold text-slate-500">₹ / {rate_unit === "carat" ? "carat" : "gram"}</span></span>
                         <div className="relative mt-2">
                           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">₹</span>
-                          <input className="block w-full rounded-lg border border-slate-200 bg-white py-3 pl-8 pr-3 text-sm font-bold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-100" type="number" min="0.01" step="0.01" value={form.rates[key]} onChange={(event) => setRate(key, event.target.value)} placeholder="Optional" />
+                          <input className="block w-full rounded-lg border border-slate-200 bg-white py-3 pl-8 pr-3 text-sm font-bold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-4 focus:ring-sky-100" type="number" min="0.01" step="0.01" value={form.rates[key]} onChange={(event) => setRate(key, event.target.value)} placeholder="Optional" />
                         </div>
                       </label>
                     ))}
@@ -542,7 +542,7 @@ export default function DailyGoldRate() {
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" disabled={saving} onClick={() => setFormOpen(false)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50">Cancel</button>
-            <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#006B62] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00564f] disabled:cursor-not-allowed disabled:opacity-50"><FiSave />{saving ? "Saving..." : "Save & Activate"}</button>
+            <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00416b] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#003456] disabled:cursor-not-allowed disabled:opacity-50"><FiSave />{saving ? "Saving..." : "Save & Activate"}</button>
           </div>
         </div>
       </form>
@@ -555,8 +555,8 @@ export default function DailyGoldRate() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-left text-sm">
                 <thead className="bg-[#0A3556] text-xs uppercase tracking-wide text-white"><tr><th className="px-4 py-4">Rate date</th><th className="px-4 py-4">Status</th><th className="px-4 py-4">Effective from</th><th className="px-4 py-4">Updated by</th><th className="px-4 py-4">Last updated</th><th className="px-4 py-4">Action</th></tr></thead>
-                <tbody className="divide-y divide-slate-100">{visibleBatches.map((batch) => <tr key={batch.batch_id} className="transition hover:bg-emerald-50/40">
-                  <td className="font-semibold text-slate-800 px-4 py-4">{formatRateDate(batch.rate_date)}</td><td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${batch.status === "Active" ? "bg-emerald-50 text-emerald-700" : batch.status === "Draft" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{batch.status}</span></td><td className="text-slate-600 px-4 py-4">{new Date(batch.effective_from).toLocaleString()}</td><td className="text-slate-600 px-4 py-4">{batch.updated_by_name || `Admin ${batch.updated_by}`}</td><td className="text-slate-600 px-4 py-4">{new Date(batch.updated_at).toLocaleString()}</td><td className="px-4 py-4">{batch.status === "Draft" || batch.status === "Active" ? <button type="button" onClick={() => handleEditRateBatch(batch)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-bold text-[#1687C8] transition hover:bg-emerald-50"><FiEdit2 />{batch.status === "Draft" ? "Edit" : "Edit rates"}</button> : <span className="text-slate-400">—</span>}</td>
+                <tbody className="divide-y divide-slate-100">{visibleBatches.map((batch) => <tr key={batch.batch_id} className="transition hover:bg-sky-50/60">
+                  <td className="font-semibold text-slate-800 px-4 py-4">{formatRateDate(batch.rate_date)}</td><td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${batch.status === "Active" ? "bg-sky-50 text-[#075B93]" : batch.status === "Draft" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{batch.status}</span></td><td className="text-slate-600 px-4 py-4">{new Date(batch.effective_from).toLocaleString()}</td><td className="text-slate-600 px-4 py-4">{batch.updated_by_name || `Admin ${batch.updated_by}`}</td><td className="text-slate-600 px-4 py-4">{new Date(batch.updated_at).toLocaleString()}</td><td className="px-4 py-4">{batch.status === "Draft" || batch.status === "Active" ? <button type="button" onClick={() => handleEditRateBatch(batch)} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-bold text-[#1687C8] transition hover:bg-sky-50"><FiEdit2 />{batch.status === "Draft" ? "Edit" : "Edit rates"}</button> : <span className="text-slate-400">—</span>}</td>
                 </tr>)}</tbody>
               </table>
               {!batches.length && <p className="px-4 py-6 text-center text-sm text-slate-500">No rate sets found.</p>}

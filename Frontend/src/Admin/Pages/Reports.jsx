@@ -760,11 +760,11 @@ export default function Reports() {
   const currencyMetrics = metrics.filter(([, , type]) => type === "currency");
   const countMetrics = metrics.filter(([, , type]) => type === "count");
   const financialChartData = useMemo(
-    () => metricChartData(currencyMetrics, report?.summary, ["#123b32", "#2f855a", "#d69e2e", "#c05621"]),
+    () => metricChartData(currencyMetrics, report?.summary, ["#122b3b", "#2f6385", "#d69e2e", "#c05621"]),
     [currencyMetrics, report?.summary]
   );
   const countChartData = useMemo(
-    () => metricChartData(countMetrics, report?.summary, ["#123b32", "#2f855a", "#d69e2e", "#c05621"]),
+    () => metricChartData(countMetrics, report?.summary, ["#122b3b", "#2f6385", "#d69e2e", "#c05621"]),
     [countMetrics, report?.summary]
   );
   const chartOptions = (currency) => ({
@@ -800,7 +800,7 @@ export default function Reports() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6 pb-8">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <div className="relative flex flex-col items-start justify-between gap-5 xl:flex-row xl:items-center">
@@ -827,7 +827,7 @@ export default function Reports() {
 
       <nav aria-label="Report tabs" role="tablist" className="flex gap-1.5 overflow-x-auto rounded-2xl border border-emerald-100 bg-white p-2 shadow-sm">
         {TABS.map((tab) => (
-          <button key={tab.id} id={`report-tab-${tab.id}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls="report-panel" onClick={() => changeTab(tab.id)} className={`shrink-0 rounded-xl px-4 py-3 text-sm font-bold transition ${activeTab === tab.id ? "bg-[#123b32] text-white shadow-md shadow-emerald-950/15" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-900"}`}>
+          <button key={tab.id} id={`report-tab-${tab.id}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls="report-panel" onClick={() => changeTab(tab.id)} className={`shrink-0 rounded-xl px-4 py-3 text-sm font-bold transition ${activeTab === tab.id ? "bg-[#122b3b] text-white shadow-md shadow-emerald-950/15" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-900"}`}>
             {tab.label}
           </button>
         ))}

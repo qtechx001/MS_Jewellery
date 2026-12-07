@@ -12,6 +12,40 @@
 
   .admin-root {
     min-height: 100vh;
+    --status-success: var(--brand-blue);
+    --color-emerald-50: #eff8ff;
+    --color-emerald-100: #dceffd;
+    --color-emerald-200: #bde0fb;
+    --color-emerald-300: #8bcaf3;
+    --color-emerald-400: #4ba9e8;
+    --color-emerald-500: #1687c8;
+    --color-emerald-600: #0571ba;
+    --color-emerald-700: #075b93;
+    --color-emerald-800: #0a416e;
+    --color-emerald-900: #0a3556;
+    --color-emerald-950: #071e32;
+    --color-teal-50: #eff8ff;
+    --color-teal-100: #dceffd;
+    --color-teal-200: #bde0fb;
+    --color-teal-300: #8bcaf3;
+    --color-teal-400: #4ba9e8;
+    --color-teal-500: #1687c8;
+    --color-teal-600: #0571ba;
+    --color-teal-700: #075b93;
+    --color-teal-800: #0a416e;
+    --color-teal-900: #0a3556;
+    --color-teal-950: #071e32;
+    --color-green-50: #eff8ff;
+    --color-green-100: #dceffd;
+    --color-green-200: #bde0fb;
+    --color-green-300: #8bcaf3;
+    --color-green-400: #4ba9e8;
+    --color-green-500: #1687c8;
+    --color-green-600: #0571ba;
+    --color-green-700: #075b93;
+    --color-green-800: #0a416e;
+    --color-green-900: #0a3556;
+    --color-green-950: #071e32;
     background:
       radial-gradient(ellipse at 88% 0%, rgb(6 114 185 / 9%), transparent 34rem),
       radial-gradient(ellipse at 8% 100%, rgb(242 140 0 / 5%), transparent 30rem),

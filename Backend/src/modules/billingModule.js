@@ -1,4 +1,3 @@
-const { randomUUID } = require('node:crypto');
 const { pool } = require('../config/db');
 const { insertTransaction } = require('./fundModule');
 const { addDateRangeCondition } = require('../utils/dateRange');
@@ -6,6 +5,12 @@ const AUTO_COLLECT_MIGRATION_KEY = 'mark-existing-bills-collected-v1';
 const TAKE_ORDER_ADVANCE_BALANCE_MIGRATION_KEY = 'repair-take-order-advance-balances-v1';
 
 async function initializeBillingModule() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS billing_invoice_sequences (
+      invoice_date CHAR(8) NOT NULL PRIMARY KEY,
+      last_sequence INT UNSIGNED NOT NULL DEFAULT 0
+    ) ENGINE=InnoDB
+  `);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS billings (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -287,6 +292,39 @@ async function findBillingUserId(connection, customers) {
   return rows[0]?.user_id ?? null;
 }
 
+function getInvoiceDateKey(date = new Date()) {
+  const dateParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const values = {};
+  for (const part of dateParts) {
+    if (part.type !== 'literal') values[part.type] = part.value;
+  }
+  return `${values.year}${values.month}${values.day}`;
+}
+
+async function nextInvoiceNumber(connection) {
+  const invoiceDate = getInvoiceDateKey();
+  await connection.execute(
+    `INSERT INTO billing_invoice_sequences (invoice_date, last_sequence)
+     VALUES (?, 1)
+     ON DUPLICATE KEY UPDATE last_sequence = last_sequence + 1`,
+    [invoiceDate]
+  );
+  const [rows] = await connection.execute(
+    'SELECT last_sequence FROM billing_invoice_sequences WHERE invoice_date = ? FOR UPDATE',
+    [invoiceDate]
+  );
+  const sequence = Number(rows[0]?.last_sequence);
+  if (!Number.isSafeInteger(sequence) || sequence < 1) {
+    throw new Error('Could not generate the next billing invoice number.');
+  }
+  return `MS-${invoiceDate}-${String(sequence).padStart(3, '0')}`;
+}
+
 async function getBillingProductsByIds(productIds) {
   if (productIds.length === 0) return [];
   const placeholders = productIds.map(() => '?').join(', ');
@@ -302,30 +340,41 @@ async function getBillingProductsByIds(productIds) {
 }
 
 async function createBilling(billing) {
-  const userId = await findBillingUserId(pool, billing.customers);
-  const [result] = await pool.execute(
-    `INSERT INTO billings
-      (invoice_no, customers, products, exchanges, payment_type, payment_method, tax_mode, sub_total, discount_amount, gst_amount, total_amount, paid_amount, balance_due, cash_refund_amount, user_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      billing.invoice_no,
-      JSON.stringify(billing.customers),
-      JSON.stringify(billing.products),
-      JSON.stringify(billing.exchanges),
-      billing.payment_type,
-      billing.payment_method || 'Cash',
-      billing.tax_mode || 'exclusive',
-      billing.sub_total,
-      billing.discount_amount,
-      billing.gst_amount,
-      billing.total_amount,
-      billing.paid_amount == null ? billing.total_amount : billing.paid_amount,
-      billing.balance_due == null ? 0 : billing.balance_due,
-      billing.cash_refund_amount || 0,
-      userId
-    ]
-  );
-  return getBillingById(result.insertId);
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const invoiceNo = await nextInvoiceNumber(connection);
+    const userId = await findBillingUserId(connection, billing.customers);
+    const [result] = await connection.execute(
+      `INSERT INTO billings
+        (invoice_no, customers, products, exchanges, payment_type, payment_method, tax_mode, sub_total, discount_amount, gst_amount, total_amount, paid_amount, balance_due, cash_refund_amount, user_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        invoiceNo,
+        JSON.stringify(billing.customers),
+        JSON.stringify(billing.products),
+        JSON.stringify(billing.exchanges),
+        billing.payment_type,
+        billing.payment_method || 'Cash',
+        billing.tax_mode || 'exclusive',
+        billing.sub_total,
+        billing.discount_amount,
+        billing.gst_amount,
+        billing.total_amount,
+        billing.paid_amount == null ? billing.total_amount : billing.paid_amount,
+        billing.balance_due == null ? 0 : billing.balance_due,
+        billing.cash_refund_amount || 0,
+        userId
+      ]
+    );
+    await connection.commit();
+    return await getBillingById(result.insertId);
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 function storedJSON(value) {
@@ -449,7 +498,6 @@ function billingFromTackOrder(order, billingOptions = {}) {
     Math.round((billedTotal - paidAmount + Number.EPSILON) * 100) / 100
   );
   return {
-    invoice_no: `BILL-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${randomUUID().slice(0, 8).toUpperCase()}`,
     customers: [{
       name,
       phone,
@@ -493,6 +541,7 @@ async function createBillingFromTackOrder(orderId, billingOptions) {
       throw orderBillingError('TACK_ORDER_NOT_READY', 'Mark the take order Ready before creating its bill.');
     }
     const billing = billingFromTackOrder(order, billingOptions);
+    billing.invoice_no = await nextInvoiceNumber(connection);
     const userId = await findBillingUserId(connection, billing.customers);
     const [result] = await connection.execute(
       `INSERT INTO billings

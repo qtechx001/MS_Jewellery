@@ -214,7 +214,7 @@ const Profile = () => {
   if (loadError) {
     return <section className="rounded-2xl border border-rose-200 bg-white p-6 shadow-sm" role="alert">
       <p className="font-bold text-rose-800">{loadError}</p>
-      <button type="button" onClick={() => void loadProfile()} className="mt-4 rounded-lg bg-[#00695C] px-4 py-2 text-sm font-bold text-white">Retry</button>
+      <button type="button" onClick={() => void loadProfile()} className="mt-4 rounded-lg bg-[#004069] px-4 py-2 text-sm font-bold text-white">Retry</button>
     </section>;
   }
 
@@ -267,7 +267,7 @@ const Profile = () => {
         ["change-password", LockKeyhole, "Change Password"],
         ["notification-preferences", Bell, "Notifications"],
         ["activity-log", Activity, "Activity Log"]
-      ].map(([id, Icon, label]) => <button key={id} id={`profile-tab-${id}`} type="button" role="tab" aria-selected={activeSection === id} aria-controls={`profile-panel-${id}`} onClick={() => setActiveSection(id)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-[11px] font-bold transition sm:px-4 ${activeSection === id ? "bg-[#00796B] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"}`}>
+      ].map(([id, Icon, label]) => <button key={id} id={`profile-tab-${id}`} type="button" role="tab" aria-selected={activeSection === id} aria-controls={`profile-panel-${id}`} onClick={() => setActiveSection(id)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-[11px] font-bold transition sm:px-4 ${activeSection === id ? "bg-[#004a79] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"}`}>
         <Icon size={15} />{label}
       </button>)}
     </nav>
@@ -291,7 +291,7 @@ const Profile = () => {
                 {profile.profile_image ? <img src={`${backendUrl}${profile.profile_image}`} alt="Profile" className="h-full w-full object-cover" /> : initials}
               </span>
               <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={uploadProfileImage} />
-              <button type="button" disabled={uploadingImage} onClick={() => imageInputRef.current?.click()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#00695C] px-3 py-2 text-[11px] font-bold text-white disabled:opacity-60"><Upload size={14} />{uploadingImage ? "Uploading…" : "Change Image"}</button>
+              <button type="button" disabled={uploadingImage} onClick={() => imageInputRef.current?.click()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#004069] px-3 py-2 text-[11px] font-bold text-white disabled:opacity-60"><Upload size={14} />{uploadingImage ? "Uploading…" : "Change Image"}</button>
               {profile.profile_image && <button type="button" disabled={uploadingImage} onClick={() => void removeProfileImage()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60"><Trash2 size={14} />Remove</button>}
               <span className="text-[10px] text-slate-500">JPG, PNG or WEBP; max 2 MB</span>
             </div>
@@ -299,7 +299,7 @@ const Profile = () => {
           <label className={`${labelClass} sm:col-span-2`}>Address<textarea className={`${inputClass} min-h-[68px] resize-y`} value={profile.address || ""} onChange={(event) => updateField("address", event.target.value)} placeholder="Enter your address" /></label>
         </div>
         <div className="mt-4 flex justify-end">
-          <button type="submit" disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#00695C] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#00574d] disabled:cursor-wait disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : "Save Changes"}</button>
+          <button type="submit" disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#004069] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#003557] disabled:cursor-wait disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : "Save Changes"}</button>
         </div>
       </form>}
 
@@ -316,7 +316,7 @@ const Profile = () => {
               <button type="button" aria-label={visiblePasswords[key] ? `Hide ${label}` : `Show ${label}`} onClick={() => setVisiblePasswords((current) => ({ ...current, [key]: !current[key] }))} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">{visiblePasswords[key] ? <EyeOff size={15} /> : <Eye size={15} />}</button>
             </label>)}
           </div>
-          <div className="mt-2 flex justify-end"><button type="submit" disabled={changingPassword} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#00695C] px-3 py-2 text-[11px] font-bold text-white transition hover:bg-[#00574d] disabled:opacity-60"><LockKeyhole size={13} />{changingPassword ? "Updating…" : "Update Password"}</button></div>
+          <div className="mt-2 flex justify-end"><button type="submit" disabled={changingPassword} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#004069] px-3 py-2 text-[11px] font-bold text-white transition hover:bg-[#003557] disabled:opacity-60"><LockKeyhole size={13} />{changingPassword ? "Updating…" : "Update Password"}</button></div>
         </form>}
 
         {(activeSection === "personal-information" || activeSection === "notification-preferences") && <section id="profile-panel-notification-preferences" role="tabpanel" aria-labelledby="profile-tab-notification-preferences" className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">

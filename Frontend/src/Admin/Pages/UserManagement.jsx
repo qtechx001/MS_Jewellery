@@ -29,9 +29,9 @@ const EMPTY_LISTS = { users: [], loans: [], orders: [], bills: [] };
 const PAGE_SIZE = 8;
 const CATEGORY_CARD_THEMES = {
   all: {
-    card: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
+    card: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
     icon: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-    accent: "#6EE7B7"
+    accent: "#6eb8e7"
   },
   users: {
     card: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
@@ -45,8 +45,8 @@ const CATEGORY_CARD_THEMES = {
   },
   orders: {
     card: { backgroundColor: "#263238", borderColor: "#546E7A" },
-    icon: { backgroundColor: "#00838F", color: "#FFFFFF" },
-    accent: "#80DEEA"
+    icon: { backgroundColor: "#00578f", color: "#FFFFFF" },
+    accent: "#80c1ea"
   },
   bills: {
     card: { backgroundColor: "#482A24", borderColor: "#9A533D" },
@@ -380,7 +380,7 @@ export default function UserManagement() {
 
   return (
     <section className="min-h-full space-y-5 bg-slate-50/70 p-3 sm:p-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#06293f] via-[#073553] to-[#0b466b] px-5 py-6 text-white shadow-lg sm:px-7">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200">Customer directory</p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">Users Management</h1>
@@ -390,7 +390,7 @@ export default function UserManagement() {
           type="button"
           onClick={refreshCustomers}
           disabled={refreshing}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#075348] transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#073553] transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-70"
         >
           <RefreshCw size={17} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
           {refreshing ? "Refreshing..." : "Refresh"}
@@ -411,7 +411,7 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-pressed={activeCategory === category.key}
-              style={{ ...theme.card, borderColor: activeCategory === category.key ? "#A7F3D0" : theme.card.borderColor }}
+              style={{ ...theme.card, borderColor: activeCategory === category.key ? "#a7d5f3" : theme.card.borderColor }}
               className={`relative flex min-h-[128px] min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-4 text-left shadow-[0_8px_24px_rgba(30,41,59,0.12)] transition-all hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(30,41,59,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 ${
                 activeCategory === category.key ? "ring-2 ring-emerald-200" : ""
               }`}
@@ -453,7 +453,7 @@ export default function UserManagement() {
             }}
             placeholder={`Search ${currentCategory.label.toLowerCase()}...`}
             aria-label={`Search ${currentCategory.label.toLowerCase()}`}
-            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-[#087768] focus:ring-2 focus:ring-emerald-100"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-[#084c77] focus:ring-2 focus:ring-emerald-100"
           />
         </label>
         <div className="grid gap-2 sm:grid-cols-2 xl:flex xl:flex-nowrap">
@@ -466,7 +466,7 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-label="Filter by source"
-              className="h-11 w-full min-w-[165px] rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none focus:border-[#087768] focus:ring-2 focus:ring-emerald-100"
+              className="h-11 w-full min-w-[165px] rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none focus:border-[#084c77] focus:ring-2 focus:ring-emerald-100"
             >
               <option value="all">All Sources</option>
               {CATEGORIES.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
@@ -481,7 +481,7 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-label="Filter by status"
-              className="h-11 w-full min-w-[165px] rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none focus:border-[#087768] focus:ring-2 focus:ring-emerald-100"
+              className="h-11 w-full min-w-[165px] rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 outline-none focus:border-[#084c77] focus:ring-2 focus:ring-emerald-100"
             >
               <option value="all">All Statuses</option>
               {statusOptions.map((status) => <option key={status} value={status}>{status}</option>)}
@@ -505,7 +505,7 @@ export default function UserManagement() {
               aria-label="Show customers in table view"
               aria-pressed={viewMode === "table"}
               title="Table view"
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-[#075348] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-[#073553] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
             >
               <List size={18} aria-hidden="true" />
             </button>
@@ -515,7 +515,7 @@ export default function UserManagement() {
               aria-label="Show customers in card view"
               aria-pressed={viewMode === "cards"}
               title="Card view"
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "cards" ? "bg-[#075348] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "cards" ? "bg-[#073553] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
             >
               <LayoutGrid size={17} aria-hidden="true" />
             </button>
@@ -588,7 +588,7 @@ export default function UserManagement() {
                     <h3 className="truncate font-bold text-slate-800">{customer.name}</h3>
                     <p className="mt-1 break-all text-xs text-slate-500">{customer.email || customer.phone || "No contact details"}</p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-[#087768]">
+                  <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-[#084c77]">
                     {formatDate(customer.date)}
                   </span>
                 </div>
@@ -656,7 +656,7 @@ function CustomerLinks({ customer }) {
         state={{ customer }}
         aria-label={`View details for ${customer.name}`}
         title="View customer details"
-        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[#087768] transition hover:bg-emerald-50"
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[#084c77] transition hover:bg-emerald-50"
       >
         <Eye size={16} aria-hidden="true" />
         View
