@@ -75,7 +75,7 @@ const Hero = () => {
   const heading = getHeadingParts(slide?.title);
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#0a2942] text-white">
+    <section className="relative w-full overflow-hidden bg-brand-blue-dark text-[var(--surface-card)]">
       <div className="relative isolate h-[450px] w-full sm:h-[500px] lg:h-[600px]">
 
         {/* Swiper background images */}
@@ -146,7 +146,7 @@ const Hero = () => {
         )}
 
         {/* Subtle overlay on the left only */}
-        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#061e31]/90 via-[#0a3556]/25 to-transparent sm:bg-gradient-to-r sm:from-[#061e31]/70 sm:via-[#0a3556]/20 sm:to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-brand-blue-dark/90 via-brand-blue/25 to-transparent sm:bg-gradient-to-r sm:from-brand-blue-dark/70 sm:via-brand-blue/20 sm:to-transparent" />
 
         {/* Decorative orange border */}
         <div className="pointer-events-none absolute inset-2 z-10 border border-brand-orange/60 sm:inset-3">
@@ -174,7 +174,7 @@ const Hero = () => {
                   </span>
                 </h1>
 
-                <p className="mt-5 hidden max-w-[390px] font-serif text-sm leading-6 text-[#f7ead0] sm:block sm:text-base md:text-lg">
+                <p className="mt-5 hidden max-w-[390px] font-serif text-sm leading-6 text-[color-mix(in_srgb,var(--surface-card)_85%,var(--brand-orange-light))] sm:block sm:text-base md:text-lg">
                   {slide.description}
                 </p>
 
@@ -189,13 +189,13 @@ const Hero = () => {
                   />
                 </a>
                 {error && (
-                  <p className="mt-3 text-xs text-[#f7ead0]" role="alert">
+                  <p className="mt-3 text-xs text-[var(--surface-card)]" role="alert">
                     Showing the default banner because live banners could not be loaded.
                   </p>
                 )}
               </>
             ) : error ? (
-              <p className="text-sm text-[#f7ead0]" role="alert">
+              <p className="text-sm text-[var(--surface-card)]" role="alert">
                 Hero banners could not be loaded.
               </p>
             ) : null}
@@ -204,7 +204,7 @@ const Hero = () => {
             <div className="mt-8 hidden max-w-[490px] flex-wrap gap-x-7 gap-y-4 sm:flex">
               <div className="flex items-center gap-2.5">
                 <Gem className="h-8 w-8 shrink-0 rounded-full border border-brand-orange p-1.5 text-brand-orange sm:h-9 sm:w-9 sm:p-2" />
-                <span className="text-[9px] leading-4 text-[#fff5e2] sm:text-[11px]">
+                <span className="text-[9px] leading-4 text-[var(--surface-card)] sm:text-[11px]">
                   100%
                   <br />
                   BIS Hallmarked
@@ -213,7 +213,7 @@ const Hero = () => {
 
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="h-8 w-8 shrink-0 rounded-full border border-brand-orange p-1.5 text-brand-orange sm:h-9 sm:w-9 sm:p-2" />
-                <span className="text-[9px] leading-4 text-[#fff5e2] sm:text-[11px]">
+                <span className="text-[9px] leading-4 text-[var(--surface-card)] sm:text-[11px]">
                   Trusted
                   <br />
                   Since Generations
@@ -222,7 +222,7 @@ const Hero = () => {
 
               <div className="flex items-center gap-2.5">
                 <Truck className="h-8 w-8 shrink-0 rounded-full border border-brand-orange p-1.5 text-brand-orange sm:h-9 sm:w-9 sm:p-2" />
-                <span className="text-[9px] leading-4 text-[#fff5e2] sm:text-[11px]">
+                <span className="text-[9px] leading-4 text-[var(--surface-card)] sm:text-[11px]">
                   Secure & Insured
                   <br />
                   Delivery

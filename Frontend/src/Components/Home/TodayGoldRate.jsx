@@ -252,7 +252,7 @@ export default function TodayGoldRate() {
               {loading && !current ? (
                 <p className="py-12 text-center text-sm text-[var(--text-muted)]" role="status">Loading today&apos;s rates...</p>
               ) : error && !current ? (
-                <p className="py-12 text-center text-sm text-red-700" role="alert">
+                <p className="py-12 text-center text-sm text-danger" role="alert">
                   Today&apos;s rates could not be loaded. Please try again later.
                 </p>
               ) : !current ? (

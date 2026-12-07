@@ -32,8 +32,8 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
   };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-[#eadfce] bg-white shadow-sm transition-all duration-300 hover:border-[#d8b46c] hover:shadow-lg">
-      <div className="relative aspect-[1.1/1] shrink-0 overflow-hidden bg-[#f6efe4]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-surface-border bg-surface-card shadow-sm transition-all duration-300 hover:border-brand-blue hover:shadow-lg">
+      <div className="relative aspect-[1.1/1] shrink-0 overflow-hidden bg-surface-canvas">
         <Link
           to={productPath}
           aria-label={`View ${product.name} details`}
@@ -48,7 +48,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </Link>
-        <span className="absolute left-2.5 top-2.5 max-w-[70%] truncate rounded-full bg-white/95 px-3 py-1 text-[9px] font-bold uppercase tracking-wide text-[#765323] shadow-sm sm:text-[10px]">
+        <span className="absolute left-2.5 top-2.5 max-w-[70%] truncate rounded-full bg-surface-card px-3 py-1 text-[9px] font-bold uppercase tracking-wide text-brand-blue-dark shadow-sm sm:text-[10px]">
           {product.category || "Jewelry"}
         </span>
         <button
@@ -56,35 +56,35 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
           aria-label={`${isFavorite ? "Remove" : "Add"} ${product.name} ${isFavorite ? "from" : "to"} favorites`}
           aria-pressed={isFavorite}
           onClick={() => toggleWishlist(product)}
-          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors hover:bg-[#fff0e8] hover:text-red-600 sm:h-9 sm:w-9 ${isFavorite ? "text-red-600" : "text-[#34433f]"}`}
+          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface-card shadow-sm transition-colors hover:bg-brand-orange-light/20 hover:text-danger sm:h-9 sm:w-9 ${isFavorite ? "text-danger" : "text-brand-blue-dark"}`}
         >
           <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
         </button>
-        <span className="absolute bottom-2.5 right-2.5 mb-2 max-w-[70%] truncate rounded-full bg-[#8c5e13]/95 px-2.5 py-1.5 text-[9px] font-semibold text-white shadow-sm sm:text-[10px]">
+        <span className="absolute bottom-2.5 right-2.5 mb-2 max-w-[70%] truncate rounded-full bg-brand-orange-light px-2.5 py-1.5 text-[9px] font-semibold text-brand-blue-dark shadow-sm sm:text-[10px]">
           {product.product_code || "—"}
         </span>
       </div>
 
-      <div className="relative z-10 -mt-3 flex min-h-[76px] flex-1 flex-col rounded-t-[14px] bg-white px-3 pb-2.5 pt-2 sm:px-4 sm:pb-3">
-        <h3 className="line-clamp-1 font-serif text-[13px] font-semibold leading-5 text-[#292018] transition-colors hover:text-brand-blue sm:text-sm">
+      <div className="relative z-10 -mt-3 flex min-h-[76px] flex-1 flex-col rounded-t-[14px] bg-surface-card px-3 pb-2.5 pt-2 sm:px-4 sm:pb-3">
+        <h3 className="line-clamp-1 font-serif text-[13px] font-semibold leading-5 text-brand-blue-dark transition-colors hover:text-brand-blue sm:text-sm">
           <Link to={productPath} aria-label={`View ${product.name} details`}>
             {product.name}
           </Link>
         </h3>
         <div className="mt-1 flex items-center justify-between gap-2">
           <div
-            className="flex min-w-0 items-center gap-1 text-[10px] text-[#716b60] sm:text-[11px]"
+            className="flex min-w-0 items-center gap-1 text-[10px] text-text-muted sm:text-[11px]"
             aria-label={rating > 0 ? `Rated ${rating.toFixed(1)} out of 5` : "No ratings yet"}
           >
             <Star
               size={13}
-              className="shrink-0 text-[#d49a19]"
+              className="shrink-0 text-brand-orange"
               fill={rating > 0 ? "currentColor" : "none"}
               aria-hidden="true"
             />
             {rating > 0 ? (
               <>
-                <span className="font-semibold text-[#514638]">{rating.toFixed(1)}</span>
+                <span className="font-semibold text-text-primary">{rating.toFixed(1)}</span>
                 {totalReviews > 0 && <span>({totalReviews})</span>}
               </>
             ) : (
@@ -93,7 +93,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
           </div>
           <span
             className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[9px] font-semibold leading-none sm:text-[10px] ${
-              inStock ? "bg-[#e8f4ed] text-[#167347]" : "bg-[#fbe9e7] text-[#b42318]"
+              inStock ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
             }`}
           >
             {inStock
@@ -104,15 +104,15 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
         </div>
 
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-base font-bold leading-5 text-[#c51e18] sm:text-lg">
+          <span className="text-base font-bold leading-5 text-brand-blue-dark sm:text-lg">
             {formatPrice(offerPrice)}
           </span>
           {mrp > offerPrice && (
             <>
-              <span className="text-xs text-[#92979a] line-through">
+              <span className="text-xs text-text-muted line-through">
                 {formatPrice(mrp)}
               </span>
-              <span className="rounded-md bg-brand-blue-dark px-2 py-1 text-[10px] font-bold leading-none text-white sm:text-[11px]">
+              <span className="rounded-md bg-brand-blue-dark px-2 py-1 text-[10px] font-bold leading-none text-surface-card sm:text-[11px]">
                 {discount}% OFF
               </span>
             </>
@@ -120,31 +120,31 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 border-t border-[#e8e7e3] bg-[#f2f1ee] px-3 py-2 text-[9px] sm:px-4 sm:text-[10px]">
-        <div className="flex min-w-0 items-center gap-2 border-r border-[#deddd8] pr-2">
-          <Weight size={16} className="shrink-0 text-[#9b742e]" aria-hidden="true" />
+      <dl className="grid grid-cols-2 border-t border-surface-border bg-surface-canvas px-3 py-2 text-[9px] sm:px-4 sm:text-[10px]">
+        <div className="flex min-w-0 items-center gap-2 border-r border-surface-border pr-2">
+          <Weight size={16} className="shrink-0 text-brand-orange" aria-hidden="true" />
           <div className="min-w-0">
-            <dt className="leading-3 text-[#77766f]">Weight</dt>
-            <dd className="truncate font-semibold leading-4 text-[#3f403c]" title={weight}>
+            <dt className="leading-3 text-text-muted">Weight</dt>
+            <dd className="truncate font-semibold leading-4 text-text-primary" title={weight}>
               {weight}
             </dd>
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-2 pl-2">
-          <BadgeCheck size={16} className="shrink-0 text-[#9b742e]" aria-hidden="true" />
+          <BadgeCheck size={16} className="shrink-0 text-brand-orange" aria-hidden="true" />
           <div className="min-w-0">
-            <dt className="leading-3 text-[#77766f]">Purity</dt>
-            <dd className="truncate font-semibold leading-4 text-[#3f403c]" title={String(purity)}>
+            <dt className="leading-3 text-text-muted">Purity</dt>
+            <dd className="truncate font-semibold leading-4 text-text-primary" title={String(purity)}>
               {purity}
             </dd>
           </div>
         </div>
       </dl>
-      <div className="border-t border-[#e8e7e3] px-3 py-2.5 sm:px-4">
+      <div className="border-t border-surface-border px-3 py-2.5 sm:px-4">
         <button
           type="button"
           onClick={openEnquiry}
-          className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue-dark px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
+          className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue-dark px-3 py-2 text-xs font-semibold text-surface-card transition hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
         >
           <MessageCircle size={15} aria-hidden="true" />
           Enquire Now

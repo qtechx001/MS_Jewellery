@@ -93,14 +93,14 @@ const Home = () => {
       <TodayGoldRate />
       {sectionsLoading ? (
         <p
-          className="py-8 text-center text-sm text-[#777066]"
+          className="py-8 text-center text-sm text-text-muted"
           role="status"
         >
           Loading home collections...
         </p>
       ) : sectionsError ? (
         <p
-          className="py-8 text-center text-sm text-[#777066]"
+          className="py-8 text-center text-sm text-text-muted"
           role="alert"
         >
           {sectionsError}
