@@ -66,7 +66,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
       </div>
 
       <div className="relative z-10 -mt-3 flex min-h-[76px] flex-1 flex-col rounded-t-[14px] bg-white px-3 pb-2.5 pt-2 sm:px-4 sm:pb-3">
-        <h3 className="line-clamp-1 font-serif text-[13px] font-semibold leading-5 text-[#292018] transition-colors hover:text-[#174a38] sm:text-sm">
+        <h3 className="line-clamp-1 font-serif text-[13px] font-semibold leading-5 text-[#292018] transition-colors hover:text-brand-blue sm:text-sm">
           <Link to={productPath} aria-label={`View ${product.name} details`}>
             {product.name}
           </Link>
@@ -112,7 +112,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
               <span className="text-xs text-[#92979a] line-through">
                 {formatPrice(mrp)}
               </span>
-              <span className="rounded-md bg-[#087452] px-2 py-1 text-[10px] font-bold leading-none text-white sm:text-[11px]">
+              <span className="rounded-md bg-brand-blue-dark px-2 py-1 text-[10px] font-bold leading-none text-white sm:text-[11px]">
                 {discount}% OFF
               </span>
             </>
@@ -144,7 +144,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
         <button
           type="button"
           onClick={openEnquiry}
-          className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#064638] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#04382d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d8b46c] focus-visible:ring-offset-2"
+          className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue-dark px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
         >
           <MessageCircle size={15} aria-hidden="true" />
           Enquire Now
