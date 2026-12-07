@@ -186,6 +186,10 @@ export const StoreProvider = ({ children }) => {
             String(w.product_id ?? w.productId ?? w.id) === String(productId)
         );
 
+        if (isAlready && !window.confirm(`Remove "${product.name || "this item"}" from your wishlist?`)) {
+            return;
+        }
+
         try {
             if (isAlready) {
                 await api.delete(`/wishlist/${user.user_id}/${productId}`);
