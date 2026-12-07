@@ -1,4 +1,3 @@
-const { randomUUID } = require('node:crypto');
 const {
   createBilling,
   createBillingFollowUp,
@@ -355,7 +354,6 @@ function normalizeBilling(body, currentRateSet = null, productNamesById = new Ma
 
   return {
     billing: {
-      invoice_no: `BILL-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${randomUUID().slice(0, 8).toUpperCase()}`,
       customers: customers.value,
       products: products.value,
       exchanges,

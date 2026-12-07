@@ -34,6 +34,7 @@ test('billing startup adds the missing take-order link column and index', async 
 
   try {
     await initializeBillingModule();
+    assert.ok(queries.some((query) => query.includes('CREATE TABLE IF NOT EXISTS billing_invoice_sequences')));
     assert.ok(queries.some((query) => query.includes('tack_order_id BIGINT UNSIGNED NULL')));
     assert.ok(queries.some((query) => query.includes('cash_refund_amount DECIMAL(12,2)')));
     assert.ok(queries.some((query) => query.includes('CREATE INDEX idx_billings_tack_order_id')));
@@ -44,23 +45,52 @@ test('billing startup adds the missing take-order link column and index', async 
 });
 
 test('new bills are saved as fully collected without creating payment entries', async () => {
+  const originalGetConnection = pool.getConnection;
   const originalExecute = pool.execute;
-  let insertedValues;
+  const insertedBills = [];
+  let invoiceSequence = 0;
+  let nextBillId = 42;
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    execute: async (query, values) => {
+      if (query.includes('INSERT INTO billing_invoice_sequences')) {
+        invoiceSequence += 1;
+        return [{ affectedRows: 1 }];
+      }
+      if (query.includes('SELECT last_sequence FROM billing_invoice_sequences')) {
+        return [[{ last_sequence: invoiceSequence }]];
+      }
+      if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
+      if (query.includes('INSERT INTO billings')) {
+        insertedBills.push(values);
+        return [{ insertId: nextBillId++ }];
+      }
+      throw new Error(`Unexpected billing query: ${query}`);
+    },
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {}
+  });
   pool.execute = async (query, values) => {
-    if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
-    if (query.includes('INSERT INTO billings')) {
-      insertedValues = values;
-      return [{ insertId: 42 }];
-    }
     if (query.includes('FROM billings b') && query.includes('WHERE b.id = ?')) {
-      return [[{ id: 42, user_id: insertedValues[14], payment_method: 'UPI', total_amount: 250, paid_amount: 250, balance_due: 0, cash_refund_amount: insertedValues[13] }]];
+      const id = Number(values[0]);
+      const insertedValues = insertedBills[id - 42];
+      return [[{
+        id,
+        invoice_no: insertedValues[0],
+        user_id: insertedValues[14],
+        payment_method: insertedValues[5],
+        total_amount: insertedValues[10],
+        paid_amount: insertedValues[11],
+        balance_due: insertedValues[12],
+        cash_refund_amount: insertedValues[13]
+      }]];
     }
     throw new Error(`Unexpected billing query: ${query}`);
   };
 
   try {
-    const bill = await createBilling({
-      invoice_no: 'BILL-TEST',
+    const billInput = {
       customers: [{ phone: '123' }],
       products: [],
       exchanges: [],
@@ -70,21 +100,28 @@ test('new bills are saved as fully collected without creating payment entries', 
       discount_amount: 0,
       gst_amount: 0,
       total_amount: 250
-    });
+    };
+    const bill = await createBilling(billInput);
+    const secondBill = await createBilling(billInput);
 
-    assert.equal(insertedValues[5], 'UPI');
-    assert.equal(insertedValues[6], 'exclusive');
-    assert.equal(insertedValues[10], 250);
-    assert.equal(insertedValues[11], 250);
-    assert.equal(insertedValues[12], 0);
-    assert.equal(insertedValues[13], 0);
-    assert.equal(insertedValues[14], 17);
+    assert.match(insertedBills[0][0], /^MS-\d{8}-001$/);
+    assert.match(insertedBills[1][0], /^MS-\d{8}-002$/);
+    assert.equal(bill.invoice_no, insertedBills[0][0]);
+    assert.equal(secondBill.invoice_no, insertedBills[1][0]);
+    assert.equal(insertedBills[0][5], 'UPI');
+    assert.equal(insertedBills[0][6], 'exclusive');
+    assert.equal(insertedBills[0][10], 250);
+    assert.equal(insertedBills[0][11], 250);
+    assert.equal(insertedBills[0][12], 0);
+    assert.equal(insertedBills[0][13], 0);
+    assert.equal(insertedBills[0][14], 17);
     assert.equal(bill.user_id, 17);
     assert.equal(bill.payment_method, 'UPI');
     assert.equal(bill.paid_amount, 250);
     assert.equal(bill.balance_due, 0);
     assert.equal(bill.cash_refund_amount, 0);
   } finally {
+    pool.getConnection = originalGetConnection;
     pool.execute = originalExecute;
   }
 });
@@ -280,6 +317,7 @@ test('take-order bills support legacy unit prices and record collection atomical
   const originalExecute = pool.execute;
   const insertValues = [];
   const events = [];
+  let invoiceSequence = 0;
   let orderUpdateValues;
   const order = {
     id: 7,
@@ -302,6 +340,13 @@ test('take-order bills support legacy unit prices and record collection atomical
   pool.getConnection = async () => ({
     beginTransaction: async () => events.push('begin'),
     execute: async (query, values) => {
+      if (query.includes('INSERT INTO billing_invoice_sequences')) {
+        invoiceSequence += 1;
+        return [{ affectedRows: 1 }];
+      }
+      if (query.includes('SELECT last_sequence FROM billing_invoice_sequences')) {
+        return [[{ last_sequence: invoiceSequence }]];
+      }
       if (query.includes('FROM tack_orders')) return [[order]];
       if (query.includes('FROM billings WHERE tack_order_id')) return [[]];
       if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
@@ -344,6 +389,7 @@ test('take-order bills support legacy unit prices and record collection atomical
     const savedProducts = JSON.parse(insertValues[2]);
     assert.equal(result.created, true);
     assert.equal(result.bill.tack_order_id, 7);
+    assert.match(insertValues[0], /^MS-\d{8}-001$/);
     assert.equal(insertValues[5], 'Other');
     assert.equal(insertValues[10], 2300);
     assert.equal(insertValues[11], 0);
@@ -374,6 +420,7 @@ test('take-order Exchange Gold collection uses the server-calculated remaining b
   const originalGetConnection = pool.getConnection;
   const originalExecute = pool.execute;
   const insertValues = [];
+  let invoiceSequence = 0;
   const order = {
     id: 7,
     order_status: 'Ready',
@@ -395,6 +442,13 @@ test('take-order Exchange Gold collection uses the server-calculated remaining b
   pool.getConnection = async () => ({
     beginTransaction: async () => {},
     execute: async (query, values) => {
+      if (query.includes('INSERT INTO billing_invoice_sequences')) {
+        invoiceSequence += 1;
+        return [{ affectedRows: 1 }];
+      }
+      if (query.includes('SELECT last_sequence FROM billing_invoice_sequences')) {
+        return [[{ last_sequence: invoiceSequence }]];
+      }
       if (query.includes('FROM tack_orders')) return [[order]];
       if (query.includes('FROM billings WHERE tack_order_id')) return [[]];
       if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
@@ -434,6 +488,7 @@ test('take-order Exchange Gold collection uses the server-calculated remaining b
       exchanges: [{ product_name: 'Gold exchange item', credit_amount: 100 }]
     });
     const savedExchanges = JSON.parse(insertValues[3]);
+    assert.match(insertValues[0], /^MS-\d{8}-001$/);
     assert.equal(insertValues[4], 'EXCHANGE_GOLD');
     assert.equal(insertValues[8], 220);
     assert.equal(insertValues[9], 2420);

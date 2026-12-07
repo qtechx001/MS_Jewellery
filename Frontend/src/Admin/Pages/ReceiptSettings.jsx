@@ -22,9 +22,16 @@ const ReceiptSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [previewDate] = useState(() => new Date().toLocaleDateString("en-IN"));
-  const [previewInvoiceNumber] = useState(() => (
-    `BILL-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-  ));
+  const [previewInvoiceNumber] = useState(() => {
+    const dateParts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const dateValues = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]));
+    return `MS-${dateValues.year}${dateValues.month}${dateValues.day}-001`;
+  });
 
   useEffect(() => {
     let active = true;

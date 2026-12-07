@@ -3,19 +3,32 @@ import api from "../../api";
 export const DEFAULT_RECEIPT_SETTINGS = {
   shopName: "MS Jewellery",
   logoUrl: "/images/MS_Jewel.png",
-  address: "Tirupattur – Singarapet Road, Tirupattur, Tirupathur, Tirupattur, Tamil Nadu, 635600, India",
+  address: "No. 84/A, Dharumaraja Kovil South Street, Tirupattur, Tamil Nadu 635601",
   gstNumber: "",
-  phone: "",
+  phone: "8870700108",
   email: "",
   footerMessage: "Thank you for choosing us. We value your trust and look forward to serving you again."
 };
+
+const LEGACY_DEFAULT_ADDRESS = "Tirupattur – Singarapet Road, Tirupattur, Tirupathur, Tirupattur, Tamil Nadu, 635600, India";
+
+function withReceiptDefaults(settings) {
+  const mergedSettings = { ...DEFAULT_RECEIPT_SETTINGS, ...settings };
+  if (!mergedSettings.address || mergedSettings.address === LEGACY_DEFAULT_ADDRESS) {
+    mergedSettings.address = DEFAULT_RECEIPT_SETTINGS.address;
+  }
+  if (!mergedSettings.phone) {
+    mergedSettings.phone = DEFAULT_RECEIPT_SETTINGS.phone;
+  }
+  return mergedSettings;
+}
 
 export async function getReceiptSettings() {
   const response = await api.get("/receipt-settings");
   if (!response.data || typeof response.data !== "object" || Array.isArray(response.data)) {
     throw new Error("The server returned invalid receipt settings.");
   }
-  return { ...DEFAULT_RECEIPT_SETTINGS, ...response.data };
+  return withReceiptDefaults(response.data);
 }
 
 export async function saveReceiptSettings(settings) {
@@ -23,5 +36,5 @@ export async function saveReceiptSettings(settings) {
   if (!response.data || typeof response.data !== "object" || Array.isArray(response.data)) {
     throw new Error("The server returned invalid receipt settings.");
   }
-  return { ...DEFAULT_RECEIPT_SETTINGS, ...response.data };
+  return withReceiptDefaults(response.data);
 }
