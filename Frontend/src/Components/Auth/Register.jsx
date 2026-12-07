@@ -97,7 +97,7 @@ function Register() {
 
       {/* RIGHT: Scrollable Form */}
       <div className="flex-1 flex flex-col justify-center items-center px-4 py-3 sm:px-8 sm:py-5 lg:px-12 lg:py-8 z-10 relative">
-        <div className="w-full max-w-[460px] rounded-3xl border border-brand-blue/15 bg-white/85 p-3 shadow-[0_20px_60px_rgba(10,41,66,0.12)] backdrop-blur-2xl sm:p-4">
+        <div className="w-full max-w-[460px] rounded-3xl border border-brand-blue/15 bg-white/85 p-3 shadow-[0_2px_8px_rgba(10,41,66,0.03)] backdrop-blur-2xl sm:p-4">
 
           <div className="text-center mb-2"><div className="flex justify-center mb-1.5 relative">
               <img src="/images/MS_Jewel.png" alt="MS Jewellery" className="h-[66px] w-[100px] rounded-lg bg-white p-1.5 object-contain shadow-sm" />
