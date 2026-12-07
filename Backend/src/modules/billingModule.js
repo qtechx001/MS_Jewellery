@@ -3,6 +3,7 @@ const { insertTransaction } = require('./fundModule');
 const { addDateRangeCondition } = require('../utils/dateRange');
 const AUTO_COLLECT_MIGRATION_KEY = 'mark-existing-bills-collected-v1';
 const TAKE_ORDER_ADVANCE_BALANCE_MIGRATION_KEY = 'repair-take-order-advance-balances-v1';
+const RENUMBER_LEGACY_INVOICES_MIGRATION_KEY = 'renumber-legacy-billing-invoices-v1';
 
 async function initializeBillingModule() {
   await pool.query(`
@@ -123,8 +124,94 @@ async function initializeBillingModule() {
       applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  await renumberLegacyInvoicesOnce();
   await markExistingBillsCollectedOnce();
   await repairTakeOrderAdvanceBalancesOnce();
+}
+
+async function renumberLegacyInvoicesOnce() {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [migration] = await connection.execute(
+      'INSERT IGNORE INTO billing_migrations (migration_key) VALUES (?)',
+      [RENUMBER_LEGACY_INVOICES_MIGRATION_KEY]
+    );
+    if (migration.affectedRows !== 1) {
+      await connection.commit();
+      return;
+    }
+
+    const [legacyBills] = await connection.execute(`
+      SELECT id, invoice_no FROM billings
+      WHERE invoice_no REGEXP '^BILL-[0-9]{8}-'
+      ORDER BY id ASC
+    `);
+    const [existingInvoices] = await connection.execute(`
+      SELECT invoice_no FROM billings
+      WHERE invoice_no REGEXP '^MS-[0-9]{8}-[0-9]+$'
+    `);
+    const [storedSequences] = await connection.execute(
+      'SELECT invoice_date, last_sequence FROM billing_invoice_sequences FOR UPDATE'
+    );
+    const sequencesByDate = new Map();
+    const setMaxSequence = (invoiceDate, sequence) => {
+      if (!Number.isSafeInteger(sequence) || sequence < 0) {
+        throw new Error(`Invalid invoice sequence for ${invoiceDate}.`);
+      }
+      sequencesByDate.set(invoiceDate, Math.max(sequencesByDate.get(invoiceDate) || 0, sequence));
+    };
+
+    for (const row of storedSequences) {
+      setMaxSequence(String(row.invoice_date), Number(row.last_sequence));
+    }
+    for (const row of existingInvoices) {
+      const match = /^MS-(\d{8})-(\d+)$/.exec(String(row.invoice_no));
+      if (match) setMaxSequence(match[1], Number(match[2]));
+    }
+
+    for (const bill of legacyBills) {
+      const invoiceNo = String(bill.invoice_no);
+      const match = /^BILL-(\d{8})-/.exec(invoiceNo);
+      if (!match) {
+        throw new Error(`Could not determine the invoice date for bill ${bill.id}.`);
+      }
+      const invoiceDate = match[1];
+      const date = new Date(`${invoiceDate.slice(0, 4)}-${invoiceDate.slice(4, 6)}-${invoiceDate.slice(6, 8)}T00:00:00.000Z`);
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10).replace(/-/g, '') !== invoiceDate) {
+        throw new Error(`Invalid invoice date in bill ${bill.id}.`);
+      }
+      const sequence = (sequencesByDate.get(invoiceDate) || 0) + 1;
+      setMaxSequence(invoiceDate, sequence);
+      const nextInvoiceNo = `MS-${invoiceDate}-${String(sequence).padStart(3, '0')}`;
+      const [updatedBill] = await connection.execute(
+        'UPDATE billings SET invoice_no = ? WHERE id = ? AND invoice_no = ?',
+        [nextInvoiceNo, bill.id, invoiceNo]
+      );
+      if (updatedBill.affectedRows !== 1) {
+        throw new Error(`Could not update the invoice number for bill ${bill.id}.`);
+      }
+      await connection.execute(
+        'UPDATE fund_transactions SET related_reference = ? WHERE related_reference = ?',
+        [nextInvoiceNo, invoiceNo]
+      );
+    }
+
+    for (const [invoiceDate, sequence] of sequencesByDate) {
+      await connection.execute(
+        `INSERT INTO billing_invoice_sequences (invoice_date, last_sequence)
+         VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE last_sequence = GREATEST(last_sequence, ?)`,
+        [invoiceDate, sequence, sequence]
+      );
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 async function markExistingBillsCollectedOnce() {
@@ -745,6 +832,7 @@ module.exports = {
   listBillingFollowUps,
   listBillings,
   markExistingBillsCollectedOnce,
+  renumberLegacyInvoicesOnce,
   repairTakeOrderAdvanceBalancesOnce,
   recordBillingPayment,
   updateBillingFollowUpStatus,

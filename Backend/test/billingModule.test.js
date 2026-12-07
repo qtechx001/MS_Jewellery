@@ -6,6 +6,7 @@ const {
   createBillingFromTackOrder,
   initializeBillingModule,
   markExistingBillsCollectedOnce,
+  renumberLegacyInvoicesOnce,
   recordBillingPayment,
   repairTakeOrderAdvanceBalancesOnce,
   updateBilling
@@ -40,6 +41,75 @@ test('billing startup adds the missing take-order link column and index', async 
     assert.ok(queries.some((query) => query.includes('CREATE INDEX idx_billings_tack_order_id')));
   } finally {
     pool.query = originalQuery;
+    pool.getConnection = originalGetConnection;
+  }
+});
+
+test('legacy invoice numbers are renumbered per date and advance stored sequences', async () => {
+  const originalGetConnection = pool.getConnection;
+  const updates = [];
+  const fundReferenceUpdates = [];
+  const savedSequences = new Map();
+  let migrationApplied = false;
+  const legacyBills = [
+    { id: 1, invoice_no: 'BILL-20261207-AAAABBBB' },
+    { id: 2, invoice_no: 'BILL-20261207-CCCCDDDD' },
+    { id: 3, invoice_no: 'BILL-20261205-EEEEFFFF' },
+    { id: 4, invoice_no: 'BILL-20261205-GGGGHHHH' },
+    { id: 5, invoice_no: 'BILL-20261205-IIIJJJJJ' },
+    { id: 6, invoice_no: 'BILL-20261204-KKKKLLLL' }
+  ];
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    execute: async (query, values = []) => {
+      if (query.includes('INSERT IGNORE INTO billing_migrations')) {
+        if (migrationApplied) return [{ affectedRows: 0 }];
+        migrationApplied = true;
+        return [{ affectedRows: 1 }];
+      }
+      if (query.includes('SELECT id, invoice_no FROM billings')) return [legacyBills];
+      if (query.includes('SELECT invoice_no FROM billings')) {
+        return [[{ invoice_no: 'MS-20261207-003' }]];
+      }
+      if (query.includes('SELECT invoice_date, last_sequence')) {
+        return [[{ invoice_date: '20261207', last_sequence: 2 }]];
+      }
+      if (query.startsWith('UPDATE billings SET invoice_no')) {
+        updates.push(values);
+        return [{ affectedRows: 1 }];
+      }
+      if (query.startsWith('UPDATE fund_transactions SET related_reference')) {
+        fundReferenceUpdates.push(values);
+        return [{ affectedRows: 1 }];
+      }
+      if (query.includes('INSERT INTO billing_invoice_sequences')) {
+        savedSequences.set(values[0], Math.max(savedSequences.get(values[0]) || 0, values[1]));
+        return [{ affectedRows: 1 }];
+      }
+      throw new Error(`Unexpected billing query: ${query}`);
+    },
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {}
+  });
+
+  try {
+    await renumberLegacyInvoicesOnce();
+    await renumberLegacyInvoicesOnce();
+
+    assert.deepEqual(updates.map(([invoiceNo, id]) => [id, invoiceNo]), [
+      [1, 'MS-20261207-004'],
+      [2, 'MS-20261207-005'],
+      [3, 'MS-20261205-001'],
+      [4, 'MS-20261205-002'],
+      [5, 'MS-20261205-003'],
+      [6, 'MS-20261204-001']
+    ]);
+    assert.equal(fundReferenceUpdates.length, legacyBills.length);
+    assert.equal(savedSequences.get('20261207'), 5);
+    assert.equal(savedSequences.get('20261205'), 3);
+    assert.equal(savedSequences.get('20261204'), 1);
+  } finally {
     pool.getConnection = originalGetConnection;
   }
 });
