@@ -32,7 +32,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
   };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-surface-border bg-surface-card shadow-sm transition-all duration-300 hover:border-brand-blue hover:shadow-lg">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-surface-border bg-surface-card shadow-sm transition-all duration-300 hover:border-brand-blue-light hover:shadow-lg">
       <div className="relative aspect-[1.1/1] shrink-0 overflow-hidden bg-surface-canvas">
         <Link
           to={productPath}
@@ -56,7 +56,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
           aria-label={`${isFavorite ? "Remove" : "Add"} ${product.name} ${isFavorite ? "from" : "to"} favorites`}
           aria-pressed={isFavorite}
           onClick={() => toggleWishlist(product)}
-          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface-card shadow-sm transition-colors hover:bg-brand-orange-light/20 hover:text-danger sm:h-9 sm:w-9 ${isFavorite ? "text-danger" : "text-brand-blue-dark"}`}
+          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface-card shadow-sm transition-colors hover:bg-brand-orange-light hover:text-brand-blue-dark sm:h-9 sm:w-9 ${isFavorite ? "text-danger" : "text-brand-blue-dark"}`}
         >
           <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
         </button>
