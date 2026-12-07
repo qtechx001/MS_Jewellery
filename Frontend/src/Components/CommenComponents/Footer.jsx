@@ -43,13 +43,45 @@ const Footer = () => {
 
     const loadCategories = async () => {
       try {
-        const response = await api.get("/categories", { signal: controller.signal });
-        if (!Array.isArray(response.data)) {
+        const [categoryResponse, firstProductsResponse] = await Promise.all([
+          api.get("/categories", { signal: controller.signal }),
+          api.get("/products", {
+            params: { page: 1, limit: 100, status: "Active", view: "summary" },
+            signal: controller.signal
+          })
+        ]);
+        if (!Array.isArray(categoryResponse.data)) {
           throw new TypeError("Footer categories response must be an array");
         }
+        if (!Array.isArray(firstProductsResponse.data?.products)) {
+          throw new TypeError("Active products response must contain a products array");
+        }
 
-        const activeCategories = response.data
+        const totalPages = Math.max(
+          1,
+          Number(firstProductsResponse.data.pagination?.totalPages) || 1
+        );
+        const remainingProductsResponses = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, index) =>
+            api.get("/products", {
+              params: { page: index + 2, limit: 100, status: "Active", view: "summary" },
+              signal: controller.signal
+            })
+          )
+        );
+        const productResponses = [firstProductsResponse, ...remainingProductsResponses];
+        const productCategories = new Set(productResponses.flatMap((response) => {
+          if (!Array.isArray(response.data?.products)) {
+            throw new TypeError("An active products response must contain a products array");
+          }
+          return response.data.products
+            .map((product) => String(product.category || "").trim().toLowerCase())
+            .filter(Boolean);
+        }));
+
+        const activeCategories = categoryResponse.data
           .filter((category) => (category.status || "Active") === "Active")
+          .filter((category) => productCategories.has(String(category.name || "").trim().toLowerCase()))
           .sort((first, second) => Number(first.id) - Number(second.id))
           .slice(0, 7);
         setCategories(activeCategories);
