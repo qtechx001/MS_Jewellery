@@ -162,7 +162,7 @@ const Navbar = () => {
     "relative flex min-w-[52px] flex-col items-center gap-1 text-brand-black transition duration-300 hover:text-brand-blue";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-brand-orange bg-brand-blue-dark text-white shadow-sm transition duration-300 group-hover:border-brand-blue group-hover:bg-brand-orange";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light shadow-sm transition duration-300 group-hover:border-brand-orange group-hover:bg-brand-orange group-hover:text-brand-blue-dark";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -357,8 +357,8 @@ const Navbar = () => {
                   style={{ fontWeight: 600 }}
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all hover:after:bg-brand-blue xl:px-4 ${
                     openDropdown === "categories" || hasCategoryFilter
-                      ? "text-brand-orange after:w-8 hover:text-brand-blue"
-                      : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
+                      ? "text-brand-blue-dark after:w-8 hover:text-brand-blue-dark"
+                      : "text-brand-blue-dark after:w-0 hover:text-brand-blue-dark hover:after:w-7"
                   }`}
                 >
                   Category
@@ -465,8 +465,8 @@ const Navbar = () => {
                   style={{ fontWeight: 600 }}
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all hover:after:bg-brand-blue xl:px-4 ${
                     openDropdown === "metals" || hasMetalFilter
-                      ? "text-brand-orange after:w-8 hover:text-brand-blue"
-                      : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
+                      ? "text-brand-blue-dark after:w-8 hover:text-brand-blue-dark"
+                      : "text-brand-blue-dark after:w-0 hover:text-brand-blue-dark hover:after:w-7"
                   }`}
                 >
                   Metal
@@ -523,8 +523,8 @@ const Navbar = () => {
                   style={{ fontWeight: 600 }}
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all hover:after:bg-brand-blue xl:px-4 ${
                     openDropdown === "pages" || isInfoPageActive
-                      ? "text-brand-orange after:w-8 hover:text-brand-blue"
-                      : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
+                      ? "text-brand-blue-dark after:w-8 hover:text-brand-blue-dark"
+                      : "text-brand-blue-dark after:w-0 hover:text-brand-blue-dark hover:after:w-7"
                   }`}
                 >
                   Pages
@@ -569,7 +569,7 @@ const Navbar = () => {
                 >
                   <Search
                     size={20}
-                    className="ml-2 shrink-0 text-brand-blue"
+                    className="ml-2 shrink-0 text-brand-orange-light"
                   />
 
                   <input
@@ -591,7 +591,7 @@ const Navbar = () => {
                   <button
                     type="submit"
                     aria-label="Submit search"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue-dark text-white transition hover:border-brand-blue hover:bg-brand-orange"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange hover:bg-brand-orange hover:text-brand-blue-dark"
                   >
                     <Search size={20} />
                   </button>
@@ -617,7 +617,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-brand-blue transition"
+                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-brand-blue-dark transition"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
@@ -639,7 +639,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[48px] flex-col items-center gap-1 text-brand-blue transition"
+                  className="group flex min-w-[48px] flex-col items-center gap-1 text-brand-blue-dark transition"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
@@ -718,7 +718,7 @@ const Navbar = () => {
                   setWishlistOpen(true);
                 }}
                 aria-label="Wishlist"
-                className="relative rounded-full bg-brand-blue-dark p-2 text-white transition hover:bg-brand-orange hover:text-brand-black"
+                className="relative rounded-full bg-brand-blue-dark p-2 text-brand-orange-light transition hover:bg-brand-orange hover:text-brand-blue-dark"
               >
                 <Heart size={21} />
                 {wishlistCount > 0 && (
@@ -746,7 +746,7 @@ const Navbar = () => {
               onSubmit={handleSearch}
               className="flex items-center overflow-hidden rounded-full border border-brand-blue bg-white p-1"
             >
-              <Search size={19} className="ml-3 shrink-0 text-brand-blue" />
+              <Search size={19} className="ml-3 shrink-0 text-brand-orange-light" />
               <input
                 type="search"
                 value={search}
@@ -765,7 +765,7 @@ const Navbar = () => {
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue-dark text-white transition hover:border-brand-blue hover:bg-brand-orange"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange hover:bg-brand-orange hover:text-brand-blue-dark"
               >
                 <Search size={18} />
               </button>
