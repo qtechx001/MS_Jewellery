@@ -69,15 +69,15 @@ const DetailGroup = ({ title, entries }) => {
   if (!visibleEntries.length) return null;
 
   return (
-    <section className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-sm">
-      <h2 className="border-b border-[#efe5d4] bg-[#fffaf0] px-5 py-4 font-serif text-lg font-bold text-[#174a38]">
+    <section className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface-card shadow-sm">
+      <h2 className="border-b border-surface-border bg-brand-blue-dark px-5 py-4 font-serif text-lg font-bold text-brand-orange-light">
         {title}
       </h2>
-      <dl className="flex-1 divide-y divide-[#f3eee5] px-5">
+      <dl className="flex-1 divide-y divide-surface-border px-5">
         {visibleEntries.map(([label, value]) => (
           <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4 py-3">
-            <dt className="text-xs text-[#887c69]">{label}</dt>
-            <dd className="break-words text-sm font-semibold text-[#352d22]">{displayValue(value)}</dd>
+            <dt className="text-xs text-text-muted">{label}</dt>
+            <dd className="break-words text-sm font-semibold text-text-primary">{displayValue(value)}</dd>
           </div>
         ))}
       </dl>
@@ -180,9 +180,9 @@ const ProductDetail = () => {
 
   if (loading) {
     return (
-      <main className="bg-[#fffdf8]" role="status">
+      <main className="bg-surface-canvas" role="status">
         <PageHeader title="Product Details" breadcrumbs={["Explore"]} />
-        <PageContainer className="py-20 text-center text-sm font-semibold text-[#746b5d]">
+        <PageContainer className="py-20 text-center text-sm font-semibold text-text-muted">
           Loading product details...
         </PageContainer>
       </main>
@@ -191,14 +191,14 @@ const ProductDetail = () => {
 
   if (!product) {
     return (
-      <main className="bg-[#fffdf8]">
+      <main className="bg-surface-canvas">
         <PageHeader title="Product Details" breadcrumbs={["Explore"]} />
         <PageContainer className="py-20 text-center">
-          <div className="mx-auto max-w-2xl rounded-3xl border border-[#eadfce] bg-white p-8 shadow-sm">
-            <FaGem className="mx-auto text-3xl text-[#bd913e]" />
-            <h1 className="mt-4 font-serif text-2xl font-bold text-[#174a38]">Product unavailable</h1>
-            <p className="mt-2 text-sm text-[#746b5d]" role="alert">{error || "This product could not be found."}</p>
-            <Link to="/explore" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#174a38] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#10382b]">
+          <div className="mx-auto max-w-2xl rounded-3xl border border-surface-border bg-surface-card p-8 shadow-sm">
+            <FaGem className="mx-auto text-3xl text-brand-orange" />
+            <h1 className="mt-4 font-serif text-2xl font-bold text-brand-blue-dark">Product unavailable</h1>
+            <p className="mt-2 text-sm text-text-muted" role="alert">{error || "This product could not be found."}</p>
+            <Link to="/explore" className="mt-6 inline-flex items-center gap-2 rounded-lg border border-brand-orange/70 bg-brand-blue-dark px-5 py-3 text-sm font-semibold text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark">
               <FaArrowLeft /> Continue shopping
             </Link>
           </div>
@@ -292,17 +292,17 @@ const ProductDetail = () => {
   ].filter(([, value]) => displayValue(value));
 
   return (
-    <main className="min-h-screen bg-[#fffdf8]">
+    <main className="min-h-screen bg-surface-canvas">
       <PageHeader title={product.name || "Product Details"} breadcrumbs={["Explore"]} />
       <PageContainer className="py-6">
         {/* <div className="mb-4 flex justify-end">
-          <Link to={searchParams.toString() ? `/explore?${searchParams.toString()}` : "/explore"} className="inline-flex items-center gap-2 rounded-full border border-[#ece6da] bg-white px-4 py-2 text-xs font-semibold text-[#34443e] shadow-sm transition hover:border-[#174a38]">
+          <Link to={searchParams.toString() ? `/explore?${searchParams.toString()}` : "/explore"} className="inline-flex items-center gap-2 rounded-full border border-surface-border bg-surface-card px-4 py-2 text-xs font-semibold text-brand-blue-dark shadow-sm transition hover:border-brand-orange hover:bg-brand-orange-light/20">
             <FaArrowLeft /> Back to Products
           </Link>
         </div> */}
 
         <div className={`mt-4 grid gap-4 ${images.length > 1 ? "lg:grid-cols-[minmax(0,calc(50%_+_2.6875rem))_minmax(0,calc(50%_-_3.6875rem))]" : "lg:grid-cols-2"}`}>
-          <section className="min-w-0 rounded-2xl border border-[#eee8dc] bg-white p-2.5 shadow-sm sm:p-3">
+          <section className="min-w-0 rounded-2xl border border-surface-border bg-surface-card p-2.5 shadow-sm sm:p-3">
             <div className="flex min-w-0 flex-col-reverse gap-2 sm:flex-row sm:items-start sm:gap-3">
               {images.length > 1 && (
                 <div className="flex w-full shrink-0 flex-row gap-2 overflow-x-auto pb-1 sm:max-h-[min(42vw,560px)] sm:w-16 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:pb-0">
@@ -313,7 +313,7 @@ const ProductDetail = () => {
                       onClick={() => setActiveImage(index)}
                       aria-label={`View product image ${index + 1}`}
                       aria-pressed={activeImage === index}
-                      className={`aspect-square w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition sm:w-full ${activeImage === index ? "border-[#1c765d]" : "border-transparent hover:border-[#d8b66c]"}`}
+                      className={`aspect-square w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-surface-card transition sm:w-full ${activeImage === index ? "border-brand-orange" : "border-transparent hover:border-brand-blue-light"}`}
                     >
                       <img src={assetUrl(image)} alt="" className="h-full w-full object-cover" loading="lazy" />
                     </button>
@@ -327,7 +327,7 @@ const ProductDetail = () => {
                 }}
                 onPointerMove={updateImagePointer}
                 onPointerLeave={() => setIsImageHovered(false)}
-                className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-xl bg-[#f8f6ef]"
+                className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-xl bg-surface-canvas"
               >
               {images.length ? (
                 <img
@@ -336,20 +336,20 @@ const ProductDetail = () => {
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <div className="text-center text-sm text-[#887c69]">
-                  <FaGem className="mx-auto mb-3 text-4xl text-[#bd913e]" />
+                <div className="text-center text-sm text-text-muted">
+                  <FaGem className="mx-auto mb-3 text-4xl text-brand-orange" />
                   Product image unavailable
                 </div>
               )}
               {selectedImage && (
                 <>
-                  <div className="absolute right-2 top-2 z-20 flex items-center gap-0.5 rounded-full border border-white/80 bg-white/95 p-0.5 text-sm font-semibold text-[#34443e] shadow-md sm:right-3 sm:top-3 sm:gap-1 sm:p-1">
+                  <div className="absolute right-2 top-2 z-20 flex items-center gap-0.5 rounded-full border border-surface-border bg-surface-card/95 p-0.5 text-sm font-semibold text-brand-blue-dark shadow-md sm:right-3 sm:top-3 sm:gap-1 sm:p-1">
                     <button
                       type="button"
                       onClick={() => setZoom((current) => Math.max(1, current - 0.5))}
                       disabled={zoom <= 1}
                       aria-label="Decrease image zoom"
-                      className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-[#f4f0e7] disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
+                      className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-brand-orange-light/25 disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
                     >
                       <span aria-hidden="true">−</span>
                     </button>
@@ -359,7 +359,7 @@ const ProductDetail = () => {
                       onClick={() => setZoom((current) => Math.min(4, current + 0.5))}
                       disabled={zoom >= 4}
                       aria-label="Increase image zoom"
-                      className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-[#f4f0e7] disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
+                      className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-brand-orange-light/25 disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
                     >
                       <span aria-hidden="true">+</span>
                     </button>
@@ -367,7 +367,7 @@ const ProductDetail = () => {
                   {isImageHovered && zoom > 1 && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute z-10 hidden aspect-square w-[34%] overflow-hidden rounded-xl border-2 border-white shadow-lg md:block"
+                      className="pointer-events-none absolute z-10 hidden aspect-square w-[34%] overflow-hidden rounded-xl border-2 border-brand-orange-light shadow-lg md:block"
                       style={{
                         left: lensPosition(imagePointer.x),
                         top: lensPosition(imagePointer.y),
@@ -381,7 +381,7 @@ const ProductDetail = () => {
                 </>
               )}
               {(product.best_seller || product.featured) && (
-                <span className="absolute left-2 top-2 rounded-full bg-[#f4c84a] px-2.5 py-1 text-[11px] font-bold text-[#4e390f] sm:left-3 sm:top-3 sm:px-3 sm:py-1.5 sm:text-xs">
+                <span className="absolute left-2 top-2 rounded-full bg-brand-orange-light px-2.5 py-1 text-[11px] font-bold text-brand-blue-dark sm:left-3 sm:top-3 sm:px-3 sm:py-1.5 sm:text-xs">
                   {product.best_seller ? "Bestseller" : "Featured"}
                 </span>
               )}
@@ -389,45 +389,45 @@ const ProductDetail = () => {
               </div>
           </section>
 
-          <section className="flex min-w-0 flex-col rounded-2xl border border-[#eee8dc] bg-white p-4 shadow-sm sm:p-5">
+          <section className="flex min-w-0 flex-col rounded-2xl border border-surface-border bg-surface-card p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-md bg-[#f5f3f5] px-2 py-1 text-[11px] font-semibold text-[#6c6571]">PRODUCT ID: #{product.product_code || product.id}</span>
+              <span className="rounded-md bg-brand-blue-dark/5 px-2 py-1 text-[11px] font-semibold text-brand-blue-dark">PRODUCT ID: #{product.product_code || product.id}</span>
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${inStock ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}`}>
                 <span className="h-2 w-2 rounded-full bg-current" />{inStock ? "In Stock" : "Out of Stock"}
               </span>
             </div>
-            <h1 className="mt-3 font-serif text-2xl font-bold leading-tight text-[#173f38] sm:text-3xl">{product.name}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#64716b]">
+            <h1 className="mt-3 font-serif text-2xl font-bold leading-tight text-brand-blue-dark sm:text-3xl">{product.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
               {Number(product.rating) > 0 ? (
-                <span className="inline-flex items-center gap-1 font-semibold text-[#394741]">
-                  <FaStar className="text-[#f5a900]" /> {Number(product.rating).toFixed(1)}
+                <span className="inline-flex items-center gap-1 font-semibold text-text-primary">
+                  <FaStar className="text-brand-orange" /> {Number(product.rating).toFixed(1)}
                   {Number(product.total_reviews) > 0 && <span>({product.total_reviews} reviews)</span>}
                 </span>
-              ) : <span className="text-[#78817c]">No ratings yet</span>}
+              ) : <span className="text-text-muted">No ratings yet</span>}
               {product.total_stock != null && <span>{Number(product.total_stock)} available</span>}
             </div>
 
             {(product.description || product.full_description) && (
-              <p className="mt-3 line-clamp-3 text-justify text-sm leading-6 text-[#59645e]">{product.description || product.full_description}</p>
+              <p className="mt-3 line-clamp-3 text-justify text-sm leading-6 text-text-primary">{product.description || product.full_description}</p>
             )}
 
             <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-3xl font-extrabold text-[#c12b19] sm:text-4xl">{money(product.final_selling_price ?? offerPrice)}</span>
-              {mrp > offerPrice && <span className="text-sm text-[#858b87] line-through">{money(mrp)}</span>}
-              {discount > 0 && <span className="rounded-full bg-[#fff0ee] px-3 py-1 text-xs font-bold text-[#d33627]">{discount}% OFF</span>}
+              <span className="text-3xl font-extrabold text-brand-blue-dark sm:text-4xl">{money(product.final_selling_price ?? offerPrice)}</span>
+              {mrp > offerPrice && <span className="text-sm text-text-muted line-through">{money(mrp)}</span>}
+              {discount > 0 && <span className="rounded-full bg-brand-orange-light/25 px-3 py-1 text-xs font-bold text-brand-orange-dark">{discount}% OFF</span>}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#737d77]">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
               {product.purity && <span>{product.metal_type || "Gold"} ({product.purity})</span>}
               {product.gross_weight != null && <><span>|</span><span>Weight: {product.gross_weight} g</span></>}
               {product.making_charge != null && <><span>|</span><span>Making Charges: {Number(product.making_charge) === 0 ? "Included" : "Available"}</span></>}
             </div>
-            <p className="mt-1 text-xs text-[#887c69]">Inclusive of applicable taxes</p>
+            <p className="mt-1 text-xs text-text-muted">Inclusive of applicable taxes</p>
 
             {variants.length > 0 && (
               <div className="mt-4 space-y-4">
                 {variants.some((variant) => variant.colorName || variant.color) && (
                   <fieldset>
-                    <legend className="mb-2 text-xs font-semibold text-[#59645e]">Choose option</legend>
+                    <legend className="mb-2 text-xs font-semibold text-brand-blue-dark">Choose option</legend>
                     <div className="flex flex-wrap gap-2">
                       {variants.map((variant, index) => (
                         <button
@@ -438,7 +438,7 @@ const ProductDetail = () => {
                             setActiveImage(0);
                           }}
                           aria-pressed={activeVariantIndex === index}
-                          className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${activeVariantIndex === index ? "border-[#174a38] bg-[#edf5ef] text-[#174a38]" : "border-[#e8e1d5] text-[#5d675f] hover:border-[#bd913e]"}`}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${activeVariantIndex === index ? "border-brand-orange bg-brand-blue-dark text-brand-orange-light" : "border-surface-border text-text-primary hover:border-brand-orange hover:bg-brand-orange-light/20"}`}
                         >
                           {variant.colorName || variant.color || `Option ${index + 1}`}
                         </button>
@@ -450,7 +450,7 @@ const ProductDetail = () => {
             )}
 
             {availableVariantSizes.length > 0 && (
-              <p className="mt-4 text-sm text-[#59645e]">
+              <p className="mt-4 text-sm text-text-primary">
                 <span className="font-semibold">Available sizes:</span>{" "}
                 {availableVariantSizes.map(displayValue).join(", ")}
               </p>
@@ -465,7 +465,7 @@ const ProductDetail = () => {
                 onClick={() => toggleWishlist(product, currentVariant, "")}
                 aria-label={isFavorite ? "Remove from wishlist" : "Add to wishlist"}
                 aria-pressed={isFavorite}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174a38] ${isFavorite ? "border-rose-200 bg-rose-50 text-rose-700" : "border-[#e8e1d5] text-[#40514a] hover:bg-[#fbfaf7]"}`}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${isFavorite ? "border-rose-200 bg-rose-50 text-rose-700" : "border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"}`}
               >
                 <FaHeart /> {isFavorite ? "Saved to Wishlist" : "Add to Wishlist"}
               </button>
@@ -474,8 +474,8 @@ const ProductDetail = () => {
             {highlights.length > 0 && (
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {highlights.map((highlight, index) => (
-                  <li key={`${displayValue(highlight)}-${index}`} className="flex items-start gap-2 text-xs text-[#514638]">
-                    <FaCheckCircle className="mt-0.5 shrink-0 text-[#174a38]" />
+                  <li key={`${displayValue(highlight)}-${index}`} className="flex items-start gap-2 text-xs text-text-primary">
+                    <FaCheckCircle className="mt-0.5 shrink-0 text-brand-orange" />
                     <span>{displayValue(highlight)}</span>
                   </li>
                 ))}
@@ -483,13 +483,13 @@ const ProductDetail = () => {
             )}
 
             {quickFacts.length > 0 && (
-              <section className="mt-5 rounded-xl border border-[#eee8dc] bg-[#fffdf8] p-3.5 sm:p-4" aria-label="Product at a glance">
-                <h2 className="font-serif text-base font-bold text-[#173f38]">Product at a glance</h2>
+              <section className="mt-5 rounded-xl border border-surface-border bg-surface-canvas p-3.5 sm:p-4" aria-label="Product at a glance">
+                <h2 className="font-serif text-base font-bold text-brand-blue-dark">Product at a glance</h2>
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                   {quickFacts.map(([label, value]) => (
                     <div key={label} className="min-w-0">
-                      <dt className="text-[10px] font-medium uppercase tracking-wide text-[#887c69]">{label}</dt>
-                      <dd className="mt-0.5 break-words text-xs font-semibold text-[#34443e]">{displayValue(value)}</dd>
+                      <dt className="text-[10px] font-medium uppercase tracking-wide text-text-muted">{label}</dt>
+                      <dd className="mt-0.5 break-words text-xs font-semibold text-text-primary">{displayValue(value)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -498,10 +498,10 @@ const ProductDetail = () => {
           </section>
         </div>
 
-        <nav aria-label="Product details sections" className="hide-scrollbar mt-4 overflow-x-auto rounded-xl border border-[#eee8dc] bg-white shadow-sm">
+        <nav aria-label="Product details sections" className="hide-scrollbar mt-4 overflow-x-auto rounded-xl border border-surface-border bg-surface-card shadow-sm">
           <div className="flex min-w-max">
             {tabs.map(([tabId, label]) => (
-              <button key={tabId} type="button" onClick={() => setActiveTab(tabId)} aria-current={activeTab === tabId ? "page" : undefined} className={`border-b-2 px-4 py-3.5 text-xs font-semibold transition sm:px-5 ${activeTab === tabId ? "border-[#174a3f] bg-[#174a3f] text-white" : "border-transparent text-[#66726c] hover:bg-[#faf9f5] hover:text-[#174a3f]"}`}>
+              <button key={tabId} type="button" onClick={() => setActiveTab(tabId)} aria-current={activeTab === tabId ? "page" : undefined} className={`border-b-2 px-4 py-3.5 text-xs font-semibold transition sm:px-5 ${activeTab === tabId ? "border-brand-orange bg-brand-blue-dark text-brand-orange-light" : "border-transparent text-text-muted hover:bg-brand-orange-light/15 hover:text-brand-blue-dark"}`}>
                 {label}
               </button>
             ))}
@@ -549,17 +549,17 @@ const ProductDetail = () => {
           )}
 
           {activeTab === "images" && (
-            <section className="flex h-full flex-col rounded-xl border border-[#eee8dc] bg-white p-4 shadow-sm">
-              <h2 className="mb-4 font-serif text-lg font-bold text-[#174a38]">Product Images</h2>
+            <section className="flex h-full flex-col rounded-xl border border-surface-border bg-surface-card p-4 shadow-sm">
+              <h2 className="mb-4 font-serif text-lg font-bold text-brand-blue-dark">Product Images</h2>
               {images.length > 0 ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                   {images.map((image, index) => (
-                    <button key={`${image}-${index}`} type="button" onClick={() => { setActiveImage(index); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="aspect-square overflow-hidden rounded-lg border border-[#eee8dc] bg-[#f8f6ef]">
+                    <button key={`${image}-${index}`} type="button" onClick={() => { setActiveImage(index); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="aspect-square overflow-hidden rounded-lg border border-surface-border bg-surface-canvas">
                       <img src={assetUrl(image)} alt={`${product.name} image ${index + 1}`} className="h-full w-full object-cover" />
                     </button>
                   ))}
                 </div>
-              ) : <p className="text-sm text-[#746b5d]">Product images are not available.</p>}
+              ) : <p className="text-sm text-text-muted">Product images are not available.</p>}
             </section>
           )}
 
@@ -593,17 +593,17 @@ const ProductDetail = () => {
                 ["Highlights", highlights]
               ]} />
               {(sizeGuide || certificate) && (
-                <section className="flex h-full flex-col rounded-xl border border-[#eee8dc] bg-white p-4 shadow-sm">
-                  <h2 className="mb-3 font-serif text-lg font-bold text-[#174a38]">Product Documents</h2>
+                <section className="flex h-full flex-col rounded-xl border border-surface-border bg-surface-card p-4 shadow-sm">
+                  <h2 className="mb-3 font-serif text-lg font-bold text-brand-blue-dark">Product Documents</h2>
                   <div className="flex flex-wrap gap-3">
-                    {sizeGuide && <a href={sizeGuide} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[#174a38] hover:underline">View size guide</a>}
-                    {certificate && <a href={certificate} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[#174a38] hover:underline">View certificate</a>}
+                    {sizeGuide && <a href={sizeGuide} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand-blue-dark hover:text-brand-orange-dark hover:underline">View size guide</a>}
+                    {certificate && <a href={certificate} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand-blue-dark hover:text-brand-orange-dark hover:underline">View certificate</a>}
                   </div>
                 </section>
               )}
               {video && (
-                <section className="rounded-xl border border-[#eee8dc] bg-white p-4 shadow-sm">
-                  <h2 className="mb-3 flex items-center gap-2 font-serif text-lg font-bold text-[#174a38]"><FaPlayCircle /> Product Video</h2>
+                <section className="rounded-xl border border-surface-border bg-surface-card p-4 shadow-sm">
+                  <h2 className="mb-3 flex items-center gap-2 font-serif text-lg font-bold text-brand-blue-dark"><FaPlayCircle className="text-brand-orange" /> Product Video</h2>
                   <video src={video} controls preload="metadata" className="max-h-96 w-full rounded-xl bg-black" />
                 </section>
               )}

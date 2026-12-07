@@ -23,6 +23,7 @@ import PageContainer from "./PageContainer";
 import WishlistDrawer from "./WishlistDrawer";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
+import { useConfirmation } from "../../PrivateRouter/ConfirmationContext";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 
@@ -39,6 +40,7 @@ const Navbar = () => {
   const location = useLocation();
   const { user, logout, profileName } = useAuth();
   const { cart, wishlist } = useContext(StoreContext);
+  const confirm = useConfirmation();
 
   const [search, setSearch] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -251,6 +253,13 @@ const Navbar = () => {
   };
 
   const handleLogout = async () => {
+    const confirmed = await confirm({
+      title: "Log out?",
+      message: "Are you sure you want to log out of your account?",
+      confirmLabel: "Log Out"
+    });
+    if (!confirmed) return;
+
     try {
       await logout();
       closeMenus();

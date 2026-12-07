@@ -42,7 +42,7 @@ export default function ContactPage() {
   };
 
   const inputClass =
-    "w-full rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] px-3.5 py-3 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15";
+    "w-full rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] px-3.5 py-3 text-sm text-brand-blue-dark outline-none transition placeholder:text-brand-blue-dark/50 focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20";
 
   return (
     <main className="bg-[var(--surface-canvas)]">
@@ -60,12 +60,12 @@ export default function ContactPage() {
               href={href}
               target={title === "WhatsApp" || title === "Visit Us" ? "_blank" : undefined}
               rel={title === "WhatsApp" || title === "Visit Us" ? "noreferrer" : undefined}
-              className="flex items-center gap-3 px-5 py-4 transition hover:bg-brand-blue/5 sm:justify-center sm:py-5"
+              className="flex items-center gap-3 px-5 py-4 transition hover:bg-brand-orange-light/15 sm:justify-center sm:py-5"
             >
               <Icon size={24} className="shrink-0 text-brand-orange" strokeWidth={1.8} aria-hidden="true" />
               <span>
                 <span className="block font-serif text-base font-bold text-brand-blue-dark">{title}</span>
-                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">{detail}</span>
+                <span className="mt-0.5 block text-xs text-brand-blue-dark/70">{detail}</span>
               </span>
             </a>
           ))}
@@ -78,7 +78,7 @@ export default function ContactPage() {
             <div className="mb-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-orange">We&apos;d love to hear from you</p>
               <h2 className="mt-1 font-serif text-2xl font-bold text-brand-blue-dark">Send Us a Message</h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">Fill in the details and continue to WhatsApp to send your message.</p>
+              <p className="mt-1 text-xs text-brand-blue-dark/70">Fill in the details and continue to WhatsApp to send your message.</p>
             </div>
             <form id="contact-message-form" onSubmit={sendMessage} className="scroll-mt-24 space-y-3">
               <label className="sr-only" htmlFor="contact-name">Full name</label>
@@ -97,7 +97,7 @@ export default function ContactPage() {
               </select>
               <label className="sr-only" htmlFor="contact-message">Your message</label>
               <textarea id="contact-message" name="message" value={form.message} onChange={updateField} className={`${inputClass} min-h-28 resize-y`} placeholder="Your Message *" required />
-              <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-blue px-5 py-3 text-sm font-bold text-[var(--surface-card)] shadow-sm transition hover:bg-brand-blue-dark">
+              <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-full border border-brand-orange/70 bg-brand-blue-dark px-5 py-3 text-sm font-bold text-brand-orange-light shadow-sm transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark">
                 Continue to WhatsApp <ArrowRight size={16} aria-hidden="true" />
               </button>
             </form>
@@ -106,7 +106,7 @@ export default function ContactPage() {
           <section className="min-w-0 rounded-2xl border border-brand-blue/15 bg-[var(--surface-card)] p-4 shadow-sm sm:p-7">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-orange">Come see us</p>
             <h2 className="mt-1 font-serif text-2xl font-bold text-brand-blue-dark">Our Showroom Location</h2>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">We look forward to welcoming you.</p>
+            <p className="mt-1 text-xs text-brand-blue-dark/70">We look forward to welcoming you.</p>
 
             <a
               href={MAP_URL}
@@ -118,22 +118,22 @@ export default function ContactPage() {
               }}
               aria-label={`Open directions to MS Jewellery, ${SHOP_ADDRESS}`}
             >
-              <span className="absolute left-[18%] top-[26%] hidden rounded-full bg-[var(--surface-card)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-muted)] shadow-sm sm:block">Vellore</span>
-              <span className="absolute right-[15%] top-[22%] hidden rounded-full bg-[var(--surface-card)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-muted)] shadow-sm sm:block">Chennai</span>
-              <span className="absolute bottom-[22%] left-[20%] hidden rounded-full bg-[var(--surface-card)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-muted)] shadow-sm sm:block">Salem</span>
+              <span className="absolute left-[18%] top-[26%] hidden rounded-full bg-[var(--surface-card)] px-2.5 py-1 text-[10px] font-semibold text-brand-blue-dark/75 shadow-sm sm:block">Vellore</span>
+              <span className="absolute right-[15%] top-[22%] hidden rounded-full bg-[var(--surface-card)] px-2.5 py-1 text-[10px] font-semibold text-brand-blue-dark/75 shadow-sm sm:block">Chennai</span>
+              <span className="absolute bottom-[22%] left-[20%] hidden rounded-full bg-[var(--surface-card)] px-2.5 py-1 text-[10px] font-semibold text-brand-blue-dark/75 shadow-sm sm:block">Salem</span>
               <span className="relative flex max-w-full flex-col items-center gap-2 rounded-xl border border-brand-blue/20 bg-[var(--surface-card)] px-4 py-3 shadow-md transition group-hover:-translate-y-1 sm:px-5">
                 <MapPin size={28} className="text-brand-orange" aria-hidden="true" />
                 <span className="font-serif text-base font-bold text-brand-blue-dark">MS Jewellery · Tirupattur</span>
-                <span className="text-xs text-[var(--text-muted)]">Open directions</span>
+                <span className="text-xs text-brand-blue-dark/70">Open directions</span>
               </span>
             </a>
 
             <div className="mt-4 flex items-start gap-3 rounded-xl bg-brand-blue/5 p-4">
               <Store size={20} className="mt-0.5 shrink-0 text-brand-orange" aria-hidden="true" />
               <div>
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">Tirupattur Showroom</h3>
-                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{SHOP_ADDRESS}</p>
-                <a href={MAP_URL} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-blue hover:text-brand-blue-dark">
+                <h3 className="text-sm font-bold text-brand-blue-dark">Tirupattur Showroom</h3>
+                <p className="mt-1 text-xs leading-5 text-brand-blue-dark/75">{SHOP_ADDRESS}</p>
+                <a href={MAP_URL} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-blue-dark hover:text-brand-orange-dark">
                   Get Directions <ArrowRight size={14} aria-hidden="true" />
                 </a>
               </div>
@@ -142,9 +142,9 @@ export default function ContactPage() {
             <div className="mt-3 flex items-start gap-3 rounded-xl border border-brand-blue/15 p-4">
               <Clock3 size={20} className="mt-0.5 shrink-0 text-brand-orange" aria-hidden="true" />
               <div>
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">Need Assistance?</h3>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">Call or WhatsApp our team for help with your enquiry.</p>
-                <a href={`tel:${SHOP_PHONE_E164}`} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-blue hover:text-brand-blue-dark">
+                <h3 className="text-sm font-bold text-brand-blue-dark">Need Assistance?</h3>
+                <p className="mt-1 text-xs text-brand-blue-dark/75">Call or WhatsApp our team for help with your enquiry.</p>
+                <a href={`tel:${SHOP_PHONE_E164}`} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-blue-dark hover:text-brand-orange-dark">
                   <Phone size={13} aria-hidden="true" /> {SHOP_PHONE_LABEL}
                 </a>
               </div>
@@ -252,7 +252,7 @@ export default function ContactPage() {
                     {number}
                   </span>
 
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-blue/20 bg-brand-blue/5 text-brand-blue transition-all duration-300 group-hover:border-brand-blue group-hover:bg-brand-blue group-hover:text-[var(--surface-card)] group-hover:shadow-md">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-blue-dark/20 bg-brand-blue-dark/5 text-brand-blue-dark transition-all duration-300 group-hover:border-brand-blue-dark group-hover:bg-brand-blue-dark group-hover:text-[var(--surface-card)] group-hover:shadow-md">
                     <Icon size={21} strokeWidth={1.6} aria-hidden="true" />
                   </span>
 
@@ -261,7 +261,7 @@ export default function ContactPage() {
                       {title}
                     </span>
 
-                    <span className="mt-2 block text-xs leading-6 text-[var(--text-muted)] sm:text-sm">
+                    <span className="mt-2 block text-xs leading-6 text-brand-blue-dark/75 sm:text-sm">
                       {description}
                     </span>
 

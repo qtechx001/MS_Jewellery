@@ -7,6 +7,17 @@ export function GoldRatesProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [lastFetchedAt, setLastFetchedAt] = useState(null);
+  const [isRatesOpen, setIsRatesOpen] = useState(false);
+  const [selectedMetal, setSelectedMetal] = useState(null);
+
+  const openRates = useCallback((metal = null) => {
+    setSelectedMetal(metal);
+    setIsRatesOpen(true);
+  }, []);
+
+  const closeRates = useCallback(() => {
+    setIsRatesOpen(false);
+  }, []);
 
   const refresh = useCallback(async () => {
     setError("");
@@ -53,8 +64,12 @@ export function GoldRatesProvider({ children }) {
     error,
     lastFetchedAt,
     refresh,
-    setCurrent
-  }), [current, loading, error, lastFetchedAt, refresh]);
+    setCurrent,
+    isRatesOpen,
+    selectedMetal,
+    openRates,
+    closeRates
+  }), [current, loading, error, lastFetchedAt, refresh, isRatesOpen, selectedMetal, openRates, closeRates]);
 
   return <GoldRatesContext.Provider value={value}>{children}</GoldRatesContext.Provider>;
 }

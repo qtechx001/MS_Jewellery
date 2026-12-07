@@ -9,6 +9,7 @@ import { StoreProvider } from "./PrivateRouter/StoreContext.jsx";
 import PrivateRoute from "./PrivateRouter/PrivateRouter.jsx";
 import { AdminProvider } from "./PrivateRouter/AdminContext.jsx";
 import { GoldRatesProvider } from "./PrivateRouter/GoldRatesContext.jsx";
+import { ConfirmationProvider } from "./PrivateRouter/ConfirmationProvider.jsx";
 import { Toaster } from "react-hot-toast";
 import Loader from "./Components/CommenComponents/Loader.jsx";
 import TakeOrdersRouteLayout from "./Admin/TackOrders/TakeOrdersRouteLayout.jsx";
@@ -181,15 +182,17 @@ const router = createHashRouter([
 
 createRoot(document.getElementById("root")).render(
   <GoogleOAuthProvider clientId="92181265196-n9a9p26qe601hg7lar8acq6s4f1cknq7.apps.googleusercontent.com">
-    <AuthProvider>
-      <StoreProvider>
-        <GoldRatesProvider>
-          <Toaster position="top-left" reverseOrder={false} />
-          <React.Suspense fallback={<Loader />}>
-            <RouterProvider router={router} />
-          </React.Suspense>
-        </GoldRatesProvider>
-      </StoreProvider>
-    </AuthProvider>
+    <ConfirmationProvider>
+      <AuthProvider>
+        <StoreProvider>
+          <GoldRatesProvider>
+            <Toaster position="top-left" reverseOrder={false} />
+            <React.Suspense fallback={<Loader />}>
+              <RouterProvider router={router} />
+            </React.Suspense>
+          </GoldRatesProvider>
+        </StoreProvider>
+      </AuthProvider>
+    </ConfirmationProvider>
   </GoogleOAuthProvider>
 );

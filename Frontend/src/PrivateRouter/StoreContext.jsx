@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useContext, useCallback } fr
 import { toast } from "react-hot-toast";
 import api from "../api";
 import { AuthContext } from "./AuthContext";
+import { useConfirmation } from "./ConfirmationContext";
 
 export const StoreContext = createContext();
 
@@ -23,6 +24,7 @@ const getFirstStoredImage = (images) => {
 
 export const StoreProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
+    const confirm = useConfirmation();
     const [cart, setCart] = useState([]);
     const [wishlist, setWishlist] = useState([]);
     const [loadingCart, setLoadingCart] = useState(false);
@@ -185,6 +187,15 @@ export const StoreProvider = ({ children }) => {
         const isAlready = wishlist.some(w =>
             String(w.product_id ?? w.productId ?? w.id) === String(productId)
         );
+
+        if (isAlready) {
+            const confirmed = await confirm({
+                title: "Remove from wishlist?",
+                message: `Remove "${product.name || "this item"}" from your wishlist?`,
+                confirmLabel: "Remove"
+            });
+            if (!confirmed) return;
+        }
 
         try {
             if (isAlready) {

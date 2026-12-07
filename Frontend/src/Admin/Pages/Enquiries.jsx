@@ -99,7 +99,7 @@ const whatsAppNumber = (phone) => {
 };
 
 const Field = ({ label, children, className = "" }) => (
-  <label className={`block min-w-0 text-[11px] font-semibold text-slate-700 ${className}`}>
+  <label className={`block min-w-0 text-[11px] font-semibold text-brand-blue-dark ${className}`}>
     {label}{children}
   </label>
 );
@@ -346,12 +346,12 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
     { label: "Closed", value: stats.closed, note: "Closed or not interested", icon: X, color: "rose" }
   ], [stats]);
 
-  const inputClass = "mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-normal text-slate-800 outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-800/10";
+  const inputClass = "mt-1.5 min-h-10 w-full rounded-lg border border-surface-border bg-surface-card px-3 py-2 text-xs font-normal text-text-primary outline-none placeholder:text-text-muted focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 disabled:cursor-not-allowed disabled:bg-surface-canvas";
 
   if (isForm) {
     return <main
       className={isPopup
-        ? "fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-3 sm:p-6"
+        ? "fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-brand-blue-dark/70 p-3 sm:p-6"
         : "space-y-4 pb-5"}
       onMouseDown={isPopup ? (event) => {
         if (event.target === event.currentTarget) onClose?.();
@@ -362,7 +362,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
         aria-modal={isPopup ? "true" : undefined}
         aria-labelledby={isPopup ? "enquiry-form-title" : undefined}
         className={isPopup
-          ? "relative max-h-[calc(100vh-1.5rem)] w-full max-w-4xl overflow-y-auto rounded-2xl bg-slate-50 p-4 shadow-2xl sm:max-h-[calc(100vh-3rem)] sm:p-6"
+          ? "relative max-h-[calc(100vh-1.5rem)] w-full max-w-4xl overflow-y-auto rounded-2xl border border-brand-orange/30 bg-surface-canvas p-4 shadow-2xl sm:max-h-[calc(100vh-3rem)] sm:p-6"
           : ""}
       >
       {!isPopup && !isPublicEnquiry ? (
@@ -374,32 +374,32 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
               <Link to="/admin/enquiries" className="relative mb-4 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 transition hover:border-white/35 hover:bg-white/15">
                 <ArrowLeft size={15} /> Back to Enquiries
               </Link>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200">Enquiry Management</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-orange-light">Enquiry Management</p>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{isEditing ? "Edit Gold Enquiry" : "Add Gold Enquiry"}</h1>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/75">{isEditing ? "Update customer and product enquiry details." : "Add a new customer enquiry for gold jewellery, coins, or other products."}</p>
             </div>
-            <button type="submit" form="admin-enquiry-form" disabled={saving || editLoading} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20 focus:outline-none focus:ring-4 focus:ring-white/20 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" form="admin-enquiry-form" disabled={saving || editLoading} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-brand-orange/70 bg-brand-blue-dark px-4 py-2.5 text-sm font-bold text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark focus:outline-none focus:ring-4 focus:ring-brand-orange/30 disabled:cursor-not-allowed disabled:opacity-60">
               <CheckCircle2 size={16} />{saving ? (isEditing ? "Updating..." : "Saving...") : (isEditing ? "Update Enquiry" : "Save Enquiry")}
             </button>
           </div>
         </header>
       ) : (
-        <header className={`flex w-full flex-wrap items-end justify-between gap-3 ${isPopup ? "w-[calc(100%+2rem)] -mx-4 -mt-4 mb-5 rounded-t-2xl bg-white px-4 pb-2 pt-3 pr-16 shadow-sm sm:w-[calc(100%+3rem)] sm:-mx-6 sm:-mt-6 sm:px-6 sm:pb-3 sm:pt-4 sm:pr-16" : ""}`}>
+        <header className={`flex w-full flex-wrap items-end justify-between gap-3 ${isPopup ? "w-[calc(100%+2rem)] -mx-4 -mt-4 mb-5 rounded-t-2xl border-b border-brand-orange/40 bg-brand-blue-dark px-4 pb-2 pt-3 pr-16 text-white shadow-sm sm:w-[calc(100%+3rem)] sm:-mx-6 sm:-mt-6 sm:px-6 sm:pb-3 sm:pt-4 sm:pr-16" : ""}`}>
           <div className={isPopup ? "mt-1" : ""}>
-            <h1 id={isPopup ? "enquiry-form-title" : undefined} className="mt-0 text-2xl font-black tracking-tight text-slate-900">{isEditing ? "Edit Gold Enquiry" : isPublicEnquiry ? "Enquire About This Product" : "Add Gold Enquiry"}</h1>
-            <p className="mt-1 mb-5 text-sm text-slate-500">{isEditing ? "Update customer and product enquiry details." : isPublicEnquiry ? "Share your contact details and we’ll get back to you." : "Enter customer and product details below."}</p>
+            <h1 id={isPopup ? "enquiry-form-title" : undefined} className={`mt-0 text-2xl font-black tracking-tight ${isPopup ? "text-white" : "text-brand-blue-dark"}`}>{isEditing ? "Edit Gold Enquiry" : isPublicEnquiry ? "Enquire About This Product" : "Add Gold Enquiry"}</h1>
+            <p className={`mt-1 mb-5 text-sm ${isPopup ? "text-white/75" : "text-text-muted"}`}>{isEditing ? "Update customer and product enquiry details." : isPublicEnquiry ? "Share your contact details and we’ll get back to you." : "Enter customer and product details below."}</p>
           </div>
           {isPopup
-            ? <button type="button" onClick={onClose} aria-label="Close add enquiry dialog" className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-900 sm:right-6 sm:top-6"><X size={18} /></button>
-            : <Link to="/admin/enquiries" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 mb-5 text-xs font-bold text-slate-700 hover:bg-slate-50"><ArrowLeft size={15} />Back to Enquiries</Link>}
+            ? <button type="button" onClick={onClose} aria-label="Close add enquiry dialog" className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-orange/50 bg-brand-blue-dark text-brand-orange-light shadow-sm transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark sm:right-6 sm:top-6"><X size={18} /></button>
+            : <Link to="/admin/enquiries" className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-lg border border-surface-border bg-surface-card px-4 py-2 text-xs font-bold text-brand-blue-dark hover:border-brand-orange hover:bg-brand-orange-light/20"><ArrowLeft size={15} />Back to Enquiries</Link>}
         </header>
       )}
 
       {editLoading ? <section className="rounded-2xl border border-slate-100 bg-white p-10 text-center text-sm text-slate-500 shadow-sm">Loading enquiry details…</section> :
       <form id={!isPopup && !isPublicEnquiry ? "admin-enquiry-form" : undefined} onSubmit={(event) => void submitEnquiry(event)} className={`grid items-start gap-3 ${isPublicEnquiry ? "" : "xl:grid-cols-[minmax(0,1fr)_280px]"}`}>
         <div className="space-y-3">
-          <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <div className="mb-4 flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-700"><UserRound size={17} /></span><span><h2 className="text-xs font-extrabold text-slate-900">Customer Information</h2><p className="text-[10px] text-slate-500">Enter customer personal details.</p></span></div>
+          <section className="rounded-2xl border border-surface-border bg-surface-card p-4 shadow-sm">
+            <div className="mb-4 flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-orange/30 bg-brand-orange-light/25 text-brand-orange-dark"><UserRound size={17} /></span><span><h2 className="text-xs font-extrabold text-brand-blue-dark">Customer Information</h2><p className="text-[10px] text-text-muted">Enter customer personal details.</p></span></div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
               <Field label={<>Customer Name <b className="text-rose-600">*</b></>} className="xl:col-span-3"><input required maxLength={150} value={form.customer_name} onChange={(event) => setField("customer_name", event.target.value)} placeholder="Enter customer name" className={inputClass} /></Field>
               <Field label={<>Mobile Number <b className="text-rose-600">*</b></>} className="xl:col-span-2"><input required maxLength={32} type="tel" value={form.phone} onChange={(event) => setField("phone", event.target.value)} placeholder="Enter mobile number" className={inputClass} /></Field>
@@ -413,10 +413,10 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <div className="mb-4 flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-700"><CircleDollarSign size={17} /></span><span><h2 className="text-xs font-extrabold text-slate-900">Enquiry Details</h2><p className="text-[10px] text-slate-500">Enter the product and enquiry details.</p></span></div>
+          <section className="rounded-2xl border border-surface-border bg-surface-card p-4 shadow-sm">
+            <div className="mb-4 flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-orange/30 bg-brand-orange-light/25 text-brand-orange-dark"><CircleDollarSign size={17} /></span><span><h2 className="text-xs font-extrabold text-brand-blue-dark">Enquiry Details</h2><p className="text-[10px] text-text-muted">Enter the product and enquiry details.</p></span></div>
             <div className="flex flex-wrap gap-2">
-              {TYPES.map((type) => <button key={type} type="button" onClick={() => setField("enquiry_type", type)} className={`rounded-lg border px-3 py-2 text-[11px] font-bold transition ${form.enquiry_type === type ? "border-amber-500 bg-amber-50 text-amber-800" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{type}</button>)}
+              {TYPES.map((type) => <button key={type} type="button" onClick={() => setField("enquiry_type", type)} className={`rounded-lg border px-3 py-2 text-[11px] font-bold transition ${form.enquiry_type === type ? "border-brand-orange bg-brand-blue-dark text-brand-orange-light" : "border-surface-border text-text-muted hover:border-brand-orange hover:bg-brand-orange-light/20 hover:text-brand-blue-dark"}`}>{type}</button>)}
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <Field label="Product Category"><select value={isCustomCategory ? OTHER_CATEGORY : form.product_category} onChange={(event) => setProductCategory(event.target.value)} className={inputClass}><option value="">Select product category</option>{categories.filter((category) => category.name !== "Other").map((category) => <option key={category.catId || category.id || category.name} value={category.name}>{category.name}</option>)}<option value={OTHER_CATEGORY}>Other</option></select>{isCustomCategory && <input required maxLength={100} value={form.product_category} onChange={(event) => setField("product_category", event.target.value)} placeholder="Enter product category" className={inputClass} />}</Field>
@@ -426,14 +426,14 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
                 const karat = purityValueForRate(rate);
                 return <option key={rate.purity} value={karat}>{karat === rate.purity ? rate.purity : `${karat} (${rate.purity})`}</option>;
               })}</select></Field>
-              <div className="min-w-0 text-[11px] font-semibold text-slate-700">
+              <div className="min-w-0 text-[11px] font-semibold text-brand-blue-dark">
                 Daily Rate
-                <div className="mt-1.5 flex min-h-10 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800">
+                <div className="mt-1.5 flex min-h-10 items-center rounded-lg border border-surface-border bg-surface-canvas px-3 py-2 text-xs font-bold text-text-primary">
                   {ratesLoading ? "Loading daily rates…" : ratesError ? "Daily rates unavailable" : selectedRate ? `${formatCurrency(selectedRate.rate_per_unit ?? selectedRate.rate_per_gram)} / ${selectedRate.rate_unit || "gram"}` : activeRateSet ? "Select a purity" : "No active daily rate"}
                 </div>
                 {ratesError
                   ? <p role="alert" className="mt-1 text-[10px] font-normal text-rose-600">{ratesError}</p>
-                  : activeRateSet && selectedRate && <p className="mt-1 text-[10px] font-normal text-slate-500">Rate date: {formatRateDate(activeRateSet.rate_date)}</p>}
+                  : activeRateSet && selectedRate && <p className="mt-1 text-[10px] font-normal text-text-muted">Rate date: {formatRateDate(activeRateSet.rate_date)}</p>}
               </div>
               <Field label="Quantity"><input min="0" step="0.001" type="number" value={form.quantity} onChange={(event) => setField("quantity", event.target.value)} placeholder="Enter quantity" className={inputClass} /></Field>
               <Field label="Weight (grams)"><input min="0" step="0.001" type="number" value={form.weight} onChange={(event) => setField("weight", event.target.value)} placeholder="Enter weight" className={inputClass} /></Field>
@@ -441,8 +441,8 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
               <Field label="Preferred Design"><select value={form.preferred_design} onChange={(event) => setField("preferred_design", event.target.value)} className={inputClass}><option value="">Select design type</option>{["Traditional", "Modern", "Antique", "Custom", "Not specified"].map((design) => <option key={design}>{design}</option>)}</select></Field>
               <Field label="Enquiry Message" className="sm:col-span-2 xl:col-span-4"><textarea maxLength={5000} value={form.message} onChange={(event) => setField("message", event.target.value)} placeholder="Enter customer requirements or special notes..." className={`${inputClass} min-h-[70px] resize-y`} /></Field>
             </div>
-            <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3">
-              {!isPublicEnquiry && <button type="button" onClick={() => setForm(EMPTY_FORM)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600"><RotateCcw size={14} />Reset</button>}
+            <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-surface-border pt-3">
+              {!isPublicEnquiry && <button type="button" onClick={() => setForm(EMPTY_FORM)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-surface-border px-3 py-2 text-xs font-bold text-brand-blue-dark transition hover:border-brand-orange hover:bg-brand-orange-light/20"><RotateCcw size={14} />Reset</button>}
               <div className="flex flex-wrap gap-2">
                 {!isEditing && !isPublicEnquiry && <button type="button" disabled={saving} onClick={(event) => void submitEnquiry(event, true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-500 px-3 py-2 text-xs font-bold text-amber-800 disabled:opacity-50"><Plus size={14} />Save & Add Another</button>}
                 <button type="submit" disabled={saving} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#004a79] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"><CheckCircle2 size={14} />{saving ? (isEditing ? "Updating…" : isPublicEnquiry ? "Sending…" : "Saving…") : (isEditing ? "Update Enquiry" : isPublicEnquiry ? "Send Enquiry" : "Save Enquiry")}</button>
@@ -452,27 +452,27 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
         </div>
 
         {!isPublicEnquiry && <aside className="space-y-3">
-          <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <h2 className="flex items-center gap-2 text-xs font-extrabold text-slate-900"><MessageCircle size={16} className="text-[#1687C8]" />Enquiry Status</h2>
+          <section className="rounded-2xl border border-surface-border bg-surface-card p-4 shadow-sm">
+            <h2 className="flex items-center gap-2 text-xs font-extrabold text-brand-blue-dark"><MessageCircle size={16} className="text-brand-blue" />Enquiry Status</h2>
             <div className="mt-3 space-y-1">
-              {STATUSES.map((status) => <label key={status} className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[11px] ${form.status === status ? "bg-emerald-50 font-bold text-slate-800" : "text-slate-600"}`}><input type="radio" name="status" value={status} checked={form.status === status} onChange={() => setField("status", status)} className="accent-emerald-700" />{status}</label>)}
+              {STATUSES.map((status) => <label key={status} className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[11px] transition ${form.status === status ? "bg-brand-orange-light/25 font-bold text-brand-blue-dark" : "text-text-muted hover:bg-brand-orange-light/10 hover:text-brand-blue-dark"}`}><input type="radio" name="status" value={status} checked={form.status === status} onChange={() => setField("status", status)} className="accent-brand-orange" />{status}</label>)}
             </div>
           </section>
-          <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <h2 className="flex items-center gap-2 text-xs font-extrabold text-slate-900"><CalendarDays size={16} className="text-amber-600" />Follow Up Details</h2>
+          <section className="rounded-2xl border border-surface-border bg-surface-card p-4 shadow-sm">
+            <h2 className="flex items-center gap-2 text-xs font-extrabold text-brand-blue-dark"><CalendarDays size={16} className="text-brand-orange-dark" />Follow Up Details</h2>
             <div className="mt-3 space-y-3">
               <Field label="Next Follow Up Date"><input type="date" value={form.follow_up_date} onChange={(event) => setField("follow_up_date", event.target.value)} className={inputClass} /></Field>
               <Field label="Follow Up Time"><input type="time" value={form.follow_up_time} onChange={(event) => setField("follow_up_time", event.target.value)} className={inputClass} /></Field>
               <Field label="Assign To"><input value={form.assigned_to} onChange={(event) => setField("assigned_to", event.target.value)} placeholder="Admin" className={inputClass} /></Field>
             </div>
           </section>
-          <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <h2 className="flex items-center gap-2 text-xs font-extrabold text-slate-900"><Bell size={16} className="text-amber-600" />Additional Information</h2>
+          <section className="rounded-2xl border border-surface-border bg-surface-card p-4 shadow-sm">
+            <h2 className="flex items-center gap-2 text-xs font-extrabold text-brand-blue-dark"><Bell size={16} className="text-brand-orange-dark" />Additional Information</h2>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <Field label="Source"><select value={form.source} onChange={(event) => setField("source", event.target.value)} className={inputClass}><option value="">Select source</option>{["Walk-in", "Phone", "WhatsApp", "Website", "Social Media", "Referral", "Other"].map((source) => <option key={source}>{source}</option>)}</select></Field>
               <Field label="Priority"><select value={form.priority} onChange={(event) => setField("priority", event.target.value)} className={inputClass}>{PRIORITIES.map((priority) => <option key={priority}>{priority}</option>)}</select></Field>
             </div>
-            <label className="mt-4 flex items-center justify-between gap-3 text-[11px] font-semibold text-slate-700"><span className="flex items-center gap-2"><MessageCircle size={14} />Send WhatsApp Confirmation</span><input type="checkbox" checked={form.whatsapp_confirmation} onChange={(event) => setField("whatsapp_confirmation", event.target.checked)} className="h-4 w-4 accent-amber-600" /></label>
+            <label className="mt-4 flex items-center justify-between gap-3 text-[11px] font-semibold text-brand-blue-dark"><span className="flex items-center gap-2"><MessageCircle size={14} />Send WhatsApp Confirmation</span><input type="checkbox" checked={form.whatsapp_confirmation} onChange={(event) => setField("whatsapp_confirmation", event.target.checked)} className="h-4 w-4 accent-brand-orange" /></label>
           </section>
         </aside>}
       </form>}

@@ -87,38 +87,68 @@ export default function MetalsShowcase() {
               )}`;
               const metalKey = getMetalKey(metal.name);
               const background = METAL_BACKGROUNDS[metalKey];
+              const overlayGradient =
+                metalKey === "silver"
+                  ? "from-brand-blue-dark/95 via-brand-blue-dark/90 to-transparent"
+                  : "from-brand-blue-dark/95 via-brand-blue-dark/75 to-transparent";
+              const hasNoTextOverlay = ["silver", "diamond", "platinum"].includes(
+                metalKey
+              );
+              const hasLightTextBackground = ["silver", "diamond"].includes(
+                metalKey
+              );
 
               return (
                 <article
                   key={metal.id}
-                className="group relative flex min-h-[170px] flex-col justify-center overflow-hidden rounded-xl border border-brand-orange/35 bg-brand-blue-dark bg-cover bg-center px-5 py-5 shadow-md transition-shadow hover:shadow-lg sm:min-h-[190px] sm:px-8 sm:py-6 lg:min-h-[205px]"
+                  className="group relative flex min-h-[170px] flex-col justify-center overflow-hidden rounded-xl border border-brand-orange/35 bg-brand-blue-dark bg-cover bg-center px-5 py-5 shadow-md transition-shadow hover:shadow-lg sm:min-h-[190px] sm:px-8 sm:py-6 lg:min-h-[205px]"
                   style={background ? { backgroundImage: `url('${background}')` } : undefined}
                 >
-                <div
-                  className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-r from-brand-blue-dark/95 via-brand-blue-dark/75 to-transparent"
-                  aria-hidden="true"
-                />
+                  {!hasNoTextOverlay && (
+                    <div
+                      className={`pointer-events-none absolute inset-0 z-0 bg-gradient-to-r ${overlayGradient}`}
+                      aria-hidden="true"
+                    />
+                  )}
 
                   <div className="relative z-[1] w-full max-w-[68%] sm:max-w-[62%]">
-                  <h3 className="mt-1 font-serif text-2xl font-bold leading-tight text-[var(--surface-card)] drop-shadow-sm sm:text-3xl">
+                    <h3
+                      className={`mt-1 font-serif text-2xl font-bold leading-tight drop-shadow-sm sm:text-3xl ${
+                        hasLightTextBackground
+                          ? "text-brand-blue-dark"
+                          : "text-[var(--surface-card)]"
+                      }`}
+                    >
                       {metal.name}
                     </h3>
 
                     {metal.purity && (
-                    <p className="mt-1 text-xs font-bold uppercase tracking-wide text-brand-orange-light">
+                      <p
+                        className={`mt-1 text-xs font-bold uppercase tracking-wide ${
+                          hasLightTextBackground
+                            ? "text-brand-blue-dark"
+                            : "text-brand-orange-light"
+                        }`}
+                      >
                         {metal.purity}
                       </p>
                     )}
 
                     {metal.description && (
-                    <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed text-[var(--surface-card)]">
+                      <p
+                        className={`mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed ${
+                          hasLightTextBackground
+                            ? "text-brand-blue-dark"
+                            : "text-[var(--surface-card)]"
+                        }`}
+                      >
                         {metal.description}
                       </p>
                     )}
 
                     <Link
                       to={exploreUrl}
-                    className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2 text-xs font-bold text-brand-black shadow-sm transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-light sm:mt-4"
+                      className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-orange px-4 py-2 text-xs font-bold text-brand-black shadow-sm transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-light sm:mt-4"
                     >
                       Explore {metal.name}
                       <ArrowRight

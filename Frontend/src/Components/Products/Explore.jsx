@@ -318,49 +318,49 @@ const Explore = () => {
   );
 
   const filterSection = (key, title, content) => (
-    <section className="border-b border-[#eee7dc] py-3 last:border-b-0">
+    <section className="border-b border-brand-blue/15 py-3 last:border-b-0">
       <button
         type="button"
         onClick={() => toggleFilterSection(key)}
         aria-expanded={openFilters[key]}
-        className="flex w-full items-center justify-between text-left text-sm font-bold text-[#28251f]"
+        className="flex w-full items-center justify-between text-left text-sm font-bold text-brand-blue-dark"
       >
         {title}
-        <FaChevronDown className={`text-xs text-[#777066] transition-transform ${openFilters[key] ? "" : "-rotate-90"}`} />
+        <FaChevronDown className={`text-xs text-[var(--text-muted)] transition-transform ${openFilters[key] ? "" : "-rotate-90"}`} />
       </button>
       {openFilters[key] && <div className="mt-2.5 space-y-2">{content}</div>}
     </section>
   );
 
   const checkboxOption = (label, checked, onChange, count) => (
-    <label key={label} className="flex cursor-pointer items-center gap-2 text-xs text-[#514b42]">
+    <label key={label} className="flex cursor-pointer items-center gap-2 text-xs text-brand-blue-dark/75">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="h-3.5 w-3.5 accent-[#174a38]"
+        className="h-3.5 w-3.5 accent-brand-blue-dark"
       />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count != null && <span className="text-[10px] text-[#9a9286]">{count}</span>}
+      {count != null && <span className="text-[10px] text-[var(--text-muted)]">{count}</span>}
     </label>
   );
 
   return (
-    <main className="min-h-screen bg-[#fffdf8] pb-12">
+    <main className="min-h-screen bg-surface-canvas pb-12">
       <PageHeader title={headerTitle} breadcrumbTitle="Explore" />
 
       <div className={`mx-auto grid max-w-[1700px] items-start gap-x-4 px-4 pt-4 sm:px-6 lg:px-8 ${filtersOpen ? "lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[235px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
         <section className={`mt-4 min-w-0 lg:row-start-1 lg:mt-3 ${filtersOpen ? "lg:col-start-2" : "lg:col-start-1"}`} aria-labelledby="top-searches-title">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="top-searches-title" className="flex items-center gap-2 font-serif text-base font-bold text-[#29231c]">
-              <FaSearch className="text-xs text-[#a77525]" /> Top Searches
+            <h2 id="top-searches-title" className="flex items-center gap-2 font-serif text-base font-bold text-brand-blue-dark">
+              <FaSearch className="text-xs text-brand-orange" /> Top Searches
             </h2>
             <button
               type="button"
               onClick={() => setFiltersOpen((open) => !open)}
               aria-expanded={filtersOpen}
               aria-controls="explore-filters"
-              className="flex cursor-pointer shrink-0 items-center gap-2 rounded-lg border border-[#e8dfd1] bg-white px-3 py-2 text-xs font-semibold text-[#174a38] transition hover:border-[#d8b46c] hover:bg-[#fffaf0]"
+              className="flex cursor-pointer shrink-0 items-center gap-2 rounded-lg border border-brand-orange/60 bg-brand-blue-dark px-3 py-2 text-xs font-semibold text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
             >
               <FaSlidersH /> {filtersOpen ? "Hide Filters" : "Show Filters"}
             </button>
@@ -376,12 +376,12 @@ const Explore = () => {
                   type="button"
                   onClick={() => setSearchFilter(searchQuery === product.name ? "" : product.name)}
                   title={product.name}
-                  className={`flex w-[calc(50%-4px)] shrink-0 snap-start items-center gap-2 rounded-lg border px-2 py-2 text-left text-[10px] font-medium transition sm:w-auto sm:min-w-0 sm:text-[11px] ${searchQuery === product.name ? "border-[#174a38] bg-[#edf5ef] text-[#174a38]" : "border-[#eee5d6] bg-white text-[#514638] hover:border-[#d8b46c] hover:bg-[#fffaf0]"}`}
+                  className={`flex w-[calc(50%-4px)] shrink-0 snap-start items-center gap-2 rounded-lg border px-2 py-2 text-left text-[10px] font-medium transition sm:w-auto sm:min-w-0 sm:text-[11px] ${searchQuery === product.name ? "border-brand-blue-dark bg-brand-blue/10 text-brand-blue-dark" : "border-brand-blue/15 bg-white text-brand-blue-dark/75 hover:border-brand-orange/60 hover:bg-brand-orange/5"}`}
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#f8f2e8]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-canvas">
                     {image
                       ? <img src={image} alt="" loading="lazy" className="h-full w-full object-contain" />
-                      : <FaGem className="text-sm text-[#bd913e]" aria-hidden="true" />}
+                      : <FaGem className="text-sm text-brand-orange" aria-hidden="true" />}
                   </span>
                   <span className="min-w-0 truncate">{product.name}</span>
                 </button>
@@ -389,15 +389,15 @@ const Explore = () => {
               })}
             </div>
           ) : (
-            <p className="mt-2 text-sm text-[#81786b]">Popular products will appear here.</p>
+            <p className="mt-2 text-sm text-[var(--text-muted)]">Popular products will appear here.</p>
           )}
         </section>
 
         <div id="explore-products" className="mt-4 grid scroll-mt-24 gap-5 lg:contents">
-          <aside id="explore-filters" className={`${filtersOpen ? "block" : "hidden"} h-fit rounded-xl border border-[#eee7dc] bg-white p-4 shadow-sm lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto`}>
+          <aside id="explore-filters" className={`${filtersOpen ? "block" : "hidden"} h-fit rounded-xl border border-brand-blue/15 bg-white p-4 shadow-sm lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto`}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[#29231c]"><FaSlidersH className="text-sm text-[#174a38]" /> Filters</h2>
-              <button type="button" onClick={clearFilters} className="text-[11px] font-semibold text-[#a77525] hover:underline">Clear All</button>
+              <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-brand-blue-dark"><FaSlidersH className="text-sm text-brand-blue-dark" /> Filters</h2>
+              <button type="button" onClick={clearFilters} className="text-[11px] font-semibold text-brand-orange-dark hover:underline">Clear All</button>
             </div>
 
             {filterSection("category", "Category", availableCategories.length ? (
@@ -407,7 +407,7 @@ const Explore = () => {
                 () => toggleQueryFilter("category", category.name),
                 categoryCounts[category.name] || 0
               ))
-            ) : <p className="text-xs text-[#81786b]">No categories found.</p>)}
+            ) : <p className="text-xs text-[var(--text-muted)]">No categories found.</p>)}
 
             {filterSection("metal", "Metal", availableMetals.length ? (
               availableMetals.map((metal) => checkboxOption(
@@ -416,7 +416,7 @@ const Explore = () => {
                 () => toggleQueryFilter("metal", metal.name),
                 metalCounts[metal.name] || 0
               ))
-            ) : <p className="text-xs text-[#81786b]">No metals found.</p>)}
+            ) : <p className="text-xs text-[var(--text-muted)]">No metals found.</p>)}
 
             {filterSection("offer", "Offer Percentage", (
               QUICK_FILTERS.map((threshold) => {
@@ -436,9 +436,9 @@ const Explore = () => {
               <>
                 <div className="px-1 pt-1">
                   <div className="relative h-5">
-                    <span className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[#eadfca]" />
+                    <span className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-brand-blue/15" />
                     <span
-                      className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-[#d49a19]"
+                      className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-brand-orange"
                       style={{
                         left: `${(minimumPriceValue / priceSliderMaximum) * 100}%`,
                         right: `${100 - (maximumPriceValue / priceSliderMaximum) * 100}%`,
@@ -455,7 +455,7 @@ const Explore = () => {
                         setCurrentPage(1);
                         setMinimumPrice(event.target.value === "0" ? "" : event.target.value);
                       }}
-                      className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#c98b1b] [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#c98b1b] [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#c98b1b] [&::-moz-range-thumb]:shadow-[0_0_0_1px_#c98b1b] [&::-moz-range-thumb]:cursor-pointer"
+                      className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-brand-orange [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#F28900] [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-brand-orange [&::-moz-range-thumb]:shadow-[0_0_0_1px_#F28900] [&::-moz-range-thumb]:cursor-pointer"
                     />
                     <input
                       type="range"
@@ -470,10 +470,10 @@ const Explore = () => {
                           Number(event.target.value) >= priceSliderMaximum ? "" : event.target.value
                         );
                       }}
-                      className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#c98b1b] [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#c98b1b] [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#c98b1b] [&::-moz-range-thumb]:shadow-[0_0_0_1px_#c98b1b] [&::-moz-range-thumb]:cursor-pointer"
+                      className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-brand-orange [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#F28900] [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-brand-orange [&::-moz-range-thumb]:shadow-[0_0_0_1px_#F28900] [&::-moz-range-thumb]:cursor-pointer"
                     />
                   </div>
-                  <div className="mt-1 flex justify-between text-[10px] text-[#70685d]">
+                  <div className="mt-1 flex justify-between text-[10px] text-[var(--text-muted)]">
                     <span>{formatPriceLabel(minimumPriceValue)}</span>
                     <span>{formatPriceLabel(priceSliderMaximum)}</span>
                   </div>
@@ -497,7 +497,7 @@ const Explore = () => {
                           setMinimumPrice(range.minimum === 0 ? "" : String(range.minimum));
                           setMaximumPrice(range.maximum === null ? "" : String(range.maximum));
                         }}
-                        className={`rounded-md border px-1.5 py-1.5 text-[9px] transition sm:text-[10px] ${selected ? "border-[#d49a19] bg-[#fff7e5] font-semibold text-[#765323]" : "border-[#eee9e0] bg-[#faf9f6] text-[#777066] hover:border-[#d8b46c] hover:bg-[#fffaf0]"}`}
+                        className={`rounded-md border px-1.5 py-1.5 text-[9px] transition sm:text-[10px] ${selected ? "border-brand-orange bg-brand-orange/10 font-semibold text-brand-blue-dark" : "border-brand-blue/10 bg-surface-canvas text-[var(--text-muted)] hover:border-brand-orange/60 hover:bg-brand-orange/5"}`}
                       >
                         {range.label}
                       </button>
@@ -510,7 +510,7 @@ const Explore = () => {
             {filterSection("rating", "Rating", (
               <div className="space-y-1.5">
                 {RATINGS.map((rating) => (
-                  <label key={rating} className="flex cursor-pointer items-center gap-2 text-[10px] text-[#514b42]">
+                  <label key={rating} className="flex cursor-pointer items-center gap-2 text-[10px] text-brand-blue-dark/75">
                     <input
                       type="checkbox"
                       checked={minimumRating === rating}
@@ -518,19 +518,19 @@ const Explore = () => {
                         setCurrentPage(1);
                         setMinimumRating((current) => current === rating ? 0 : rating);
                       }}
-                      className="h-3.5 w-3.5 shrink-0 accent-[#c98b1b]"
+                      className="h-3.5 w-3.5 shrink-0 accent-brand-orange"
                       aria-label={`${rating} stars and above`}
                     />
                     <span className="flex items-center gap-0.5" aria-hidden="true">
                       {Array.from({ length: 5 }, (_, index) => (
                         <FaStar
                           key={index}
-                          className={`text-[11px] ${index < rating ? "text-[#e6a323]" : "text-[#dedbd5]"}`}
+                          className={`text-[11px] ${index < rating ? "text-brand-orange" : "text-brand-blue/20"}`}
                         />
                       ))}
                     </span>
                     <span className="whitespace-nowrap">{rating} &amp; above</span>
-                    <span className="ml-auto text-[10px] text-[#9a9286]">({ratingCounts[rating]})</span>
+                    <span className="ml-auto text-[10px] text-[var(--text-muted)]">({ratingCounts[rating]})</span>
                   </label>
                 ))}
               </div>
@@ -554,17 +554,17 @@ const Explore = () => {
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="font-serif text-xl font-bold text-[#29231c] sm:text-2xl">
+                  <h2 className="font-serif text-xl font-bold text-brand-blue-dark sm:text-2xl">
                     {searchQuery ? `Results for “${searchQuery}”` : "All Products"}
                   </h2>
                 </div>
-                <p className="mt-1 text-xs text-[#81786b]">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {loading
                     ? "Loading products..."
                     : `Found ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"}`}
                 </p>
               </div>
-              <label className="flex items-center gap-2 text-xs text-[#62594d]">
+              <label className="flex items-center gap-2 text-xs text-brand-blue-dark/75">
                 Sort by:
                 <select
                   value={sortBy}
@@ -572,7 +572,7 @@ const Explore = () => {
                     setCurrentPage(1);
                     setSortBy(event.target.value);
                   }}
-                  className="rounded-md border border-[#e8dfd1] bg-white px-2.5 py-2 text-xs text-[#30271b] outline-none focus:border-[#174a38]"
+                  className="rounded-md border border-surface-border bg-white px-2.5 py-2 text-xs text-brand-blue-dark outline-none focus:border-brand-blue-dark"
                 >
                   {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
@@ -581,13 +581,13 @@ const Explore = () => {
 
             {searchQuery && (
               <div className="mb-3 flex items-center gap-2">
-                <span className="rounded-full bg-[#edf5ef] px-3 py-1 text-xs font-semibold text-[#174a38]">{searchQuery}</span>
-                <button type="button" onClick={() => setSearchFilter("")} aria-label="Clear search" className="text-xs text-[#81786b] hover:text-rose-700"><FaTimes /></button>
+                <span className="rounded-full bg-brand-blue/10 px-3 py-1 text-xs font-semibold text-brand-blue-dark">{searchQuery}</span>
+                <button type="button" onClick={() => setSearchFilter("")} aria-label="Clear search" className="text-xs text-[var(--text-muted)] hover:text-brand-orange"><FaTimes /></button>
               </div>
             )}
 
             {loading ? (
-              <p className="rounded-xl border border-[#eee7dc] bg-white py-16 text-center text-sm text-[#81786b]" role="status">Loading the collection...</p>
+              <p className="rounded-xl border border-brand-blue/15 bg-white py-16 text-center text-sm text-[var(--text-muted)]" role="status">Loading the collection...</p>
             ) : error ? (
               <p className="rounded-xl border border-rose-200 bg-white py-16 text-center text-sm text-rose-700" role="alert">{error}</p>
             ) : filteredProducts.length ? (
@@ -610,7 +610,7 @@ const Explore = () => {
                       type="button"
                       onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
                       disabled={activePage === 1}
-                      className="rounded-md border border-[#e8dfd1] bg-white px-3 py-2 text-xs font-semibold text-[#514638] transition hover:border-[#d8b46c] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-md border border-surface-border bg-white px-3 py-2 text-xs font-semibold text-brand-blue-dark/75 transition hover:border-brand-orange/60 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Previous
                     </button>
@@ -621,7 +621,7 @@ const Explore = () => {
                         onClick={() => setCurrentPage(page)}
                         aria-current={activePage === page ? "page" : undefined}
                         aria-label={`Page ${page}`}
-                        className={`h-9 min-w-9 rounded-md border px-3 text-xs font-semibold transition ${activePage === page ? "border-[#174a38] bg-[#174a38] text-white" : "border-[#e8dfd1] bg-white text-[#514638] hover:border-[#d8b46c]"}`}
+                        className={`h-9 min-w-9 rounded-md border px-3 text-xs font-semibold transition ${activePage === page ? "border-brand-blue-dark bg-brand-blue-dark text-white" : "border-surface-border bg-white text-brand-blue-dark/75 hover:border-brand-orange/60"}`}
                       >
                         {page}
                       </button>
@@ -630,7 +630,7 @@ const Explore = () => {
                       type="button"
                       onClick={() => setCurrentPage(Math.min(totalPages, activePage + 1))}
                       disabled={activePage === totalPages}
-                      className="rounded-md border border-[#e8dfd1] bg-white px-3 py-2 text-xs font-semibold text-[#514638] transition hover:border-[#d8b46c] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-md border border-surface-border bg-white px-3 py-2 text-xs font-semibold text-brand-blue-dark/75 transition hover:border-brand-orange/60 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Next
                     </button>
@@ -638,11 +638,11 @@ const Explore = () => {
                 )}
               </>
             ) : (
-              <div className="rounded-xl border border-[#eee7dc] bg-white px-5 py-16 text-center">
-                <FaGem className="mx-auto text-3xl text-[#bd913e]" />
-                <h3 className="mt-3 font-serif text-lg font-bold text-[#29231c]">No products match these filters</h3>
-                <p className="mt-1 text-sm text-[#81786b]">Try another search or clear your filters to see more jewellery.</p>
-                <button type="button" onClick={clearFilters} className="mt-4 rounded-lg bg-[#174a38] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#10382b]">Clear filters</button>
+              <div className="rounded-xl border border-brand-blue/15 bg-white px-5 py-16 text-center">
+                <FaGem className="mx-auto text-3xl text-brand-orange" />
+                <h3 className="mt-3 font-serif text-lg font-bold text-brand-blue-dark">No products match these filters</h3>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">Try another search or clear your filters to see more jewellery.</p>
+                <button type="button" onClick={clearFilters} className="mt-4 rounded-lg border border-brand-orange/70 bg-brand-blue-dark px-4 py-2 text-xs font-semibold text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark">Clear filters</button>
               </div>
             )}
           </section>
