@@ -1,10 +1,56 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const { pool } = require('../src/config/db');
 const {
+  getBillingCustomer,
   mapSelectedProducts,
   normalizeBilling,
   normalizeBillingFollowUp
 } = require('../src/controllers/billingController');
+
+test('billing customer lookup includes outstanding bills and total balance', async () => {
+  const originalExecute = pool.execute;
+  pool.execute = async (query, values) => {
+    if (query.includes('FROM users')) {
+      return [[{
+        user_id: 24,
+        name: 'Existing Customer',
+        phone: '9876543210',
+        email: 'customer@example.com',
+        address: '12 Gold Street',
+        role: 'user',
+        status: 'Active'
+      }]];
+    }
+
+    assert.match(query, /FROM billings b/);
+    assert.ok(values.includes(24));
+    return [[
+      { invoice_no: 'MS-20261207-009', balance_due: '1000.25', created_at: '2026-12-07 10:00:00' },
+      { invoice_no: 'MS-20261206-008', balance_due: '500.00', created_at: '2026-12-06 10:00:00' }
+    ]];
+  };
+
+  try {
+    const response = { json(body) { this.body = body; return this; } };
+    let forwardedError;
+    await getBillingCustomer(
+      { query: { phone: '9876543210' } },
+      response,
+      (error) => { forwardedError = error; }
+    );
+
+    assert.equal(forwardedError, undefined);
+    assert.equal(response.body.customer.name, 'Existing Customer');
+    assert.equal(response.body.outstanding_balance, 1500.25);
+    assert.deepEqual(response.body.due_bills.map((bill) => bill.invoice_no), [
+      'MS-20261207-009',
+      'MS-20261206-008'
+    ]);
+  } finally {
+    pool.execute = originalExecute;
+  }
+});
 
 const billingInput = (overrides = {}) => ({
   customers: [{

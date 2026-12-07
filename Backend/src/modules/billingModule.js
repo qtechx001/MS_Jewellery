@@ -1,6 +1,10 @@
 const { randomUUID } = require('node:crypto');
 const { pool } = require('../config/db');
-const { findBillingCustomerByPhone, saveBillingCustomersToUsers } = require('./authModule');
+const {
+  billingPhoneCandidates,
+  findBillingCustomerByPhone,
+  saveBillingCustomersToUsers
+} = require('./authModule');
 const { insertTransaction } = require('./fundModule');
 const { addDateRangeCondition } = require('../utils/dateRange');
 const AUTO_COLLECT_MIGRATION_KEY = 'mark-existing-bills-collected-v1';
@@ -320,6 +324,32 @@ async function listBillings(dateRange = {}) {
     ORDER BY b.created_at DESC, b.id DESC
   `, values);
   return rows.map(normalizeBillingAmounts);
+}
+
+async function getBillingOutstandingBillsForCustomer(phone, userId = null) {
+  const phoneCandidates = billingPhoneCandidates(phone);
+  if (!phoneCandidates.length) return [];
+
+  const conditions = [];
+  const values = [];
+  const normalizedUserId = Number(userId);
+  if (Number.isSafeInteger(normalizedUserId) && normalizedUserId > 0) {
+    conditions.push('b.user_id = ?');
+    values.push(normalizedUserId);
+  }
+  for (const candidate of phoneCandidates) {
+    conditions.push("JSON_CONTAINS(b.customers, JSON_OBJECT('phone', ?)) = 1");
+    values.push(candidate);
+  }
+
+  const [rows] = await pool.execute(
+    `SELECT b.invoice_no, b.balance_due, b.created_at
+     FROM billings b
+     WHERE b.balance_due > 0 AND (${conditions.join(' OR ')})
+     ORDER BY b.created_at DESC, b.id DESC`,
+    values
+  );
+  return rows;
 }
 
 async function getBillingById(id) {
@@ -836,6 +866,7 @@ module.exports = {
   createBillingFromTackOrder,
   deleteBilling,
   getBillingById,
+  getBillingOutstandingBillsForCustomer,
   getBillingProductsByIds,
   createBillingFollowUp,
   initializeBillingModule,

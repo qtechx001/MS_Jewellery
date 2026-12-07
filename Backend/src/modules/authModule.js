@@ -296,6 +296,7 @@ module.exports = {
   createAccessToken,
   createUser,
   deleteUser,
+  billingPhoneCandidates,
   findBillingCustomerByPhone,
   findUserForLogin,
   getOwnProfile,

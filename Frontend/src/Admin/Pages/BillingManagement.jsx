@@ -792,6 +792,7 @@ export default function BillingManagement() {
       : [{ ...EMPTY_CUSTOMER }]
   ));
   const [customerLookupStatuses, setCustomerLookupStatuses] = useState({});
+  const [customerOutstandingBalances, setCustomerOutstandingBalances] = useState({});
   const customerLookupTimers = useRef(new Map());
   const customerLookupRequests = useRef(new Map());
   useEffect(() => () => {
@@ -1635,6 +1636,7 @@ export default function BillingManagement() {
     customerLookupTimers.current.clear();
     customerLookupRequests.current.clear();
     setCustomerLookupStatuses({});
+    setCustomerOutstandingBalances({});
   };
 
   const resetForm = () => {
@@ -1725,6 +1727,11 @@ export default function BillingManagement() {
     const phoneKey = phoneDigits(phone);
     const requestId = (customerLookupRequests.current.get(index) || 0) + 1;
     customerLookupRequests.current.set(index, requestId);
+    setCustomerOutstandingBalances((balances) => {
+      const nextBalances = { ...balances };
+      delete nextBalances[phoneKey];
+      return nextBalances;
+    });
     if (phoneKey.length < 7) {
       setCustomerLookupStatuses((statuses) => {
         const nextStatuses = { ...statuses };
@@ -1742,6 +1749,8 @@ export default function BillingManagement() {
         const { data } = await api.get("/billings/customers/lookup", { params: { phone } });
         if (customerLookupRequests.current.get(index) !== requestId) return;
         const savedCustomer = data?.customer;
+        const dueBills = Array.isArray(data?.due_bills) ? data.due_bills : [];
+        const outstandingBalance = Number(data?.outstanding_balance) || 0;
         if (savedCustomer) {
           setCustomers((rows) => rows.map((row, rowIndex) => {
             if (rowIndex !== index || phoneDigits(row.phone) !== phoneKey) return row;
@@ -1753,6 +1762,15 @@ export default function BillingManagement() {
             };
           }));
         }
+        setCustomerOutstandingBalances((balances) => {
+          const nextBalances = { ...balances };
+          if (outstandingBalance > 0) {
+            nextBalances[phoneKey] = { amount: outstandingBalance, bills: dueBills };
+          } else {
+            delete nextBalances[phoneKey];
+          }
+          return nextBalances;
+        });
         setCustomerLookupStatuses((statuses) => ({
           ...statuses,
           [phoneKey]: savedCustomer ? "found" : "new"
@@ -2383,10 +2401,30 @@ export default function BillingManagement() {
                           {{
                             searching: "Looking up saved customer...",
                             found: "Saved customer found; details filled in.",
-                            new: "New customer; details will be saved with this bill.",
+                            new: "No saved customer profile; details will be saved with this bill.",
                             error: "Customer lookup failed; enter details manually."
                           }[customerLookupStatuses[phoneDigits(customer.phone)]]}
                         </p>
+                      )}
+                      {customerOutstandingBalances[phoneDigits(customer.phone)]?.amount > 0 && (
+                        <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950" role="alert">
+                          <p className="font-bold">
+                            Outstanding due: {currency(customerOutstandingBalances[phoneDigits(customer.phone)].amount)}
+                          </p>
+                          <p className="mt-1">This customer has unpaid previous bill(s). Review and collect the balance before proceeding.</p>
+                          <ul className="mt-1 space-y-0.5">
+                            {customerOutstandingBalances[phoneDigits(customer.phone)].bills.slice(0, 3).map((bill) => (
+                              <li key={bill.invoice_no}>
+                                {bill.invoice_no}: {currency(bill.balance_due)} due
+                              </li>
+                            ))}
+                          </ul>
+                          {customerOutstandingBalances[phoneDigits(customer.phone)].bills.length > 3 && (
+                            <p className="mt-1">
+                              Plus {customerOutstandingBalances[phoneDigits(customer.phone)].bills.length - 3} more unpaid bill(s).
+                            </p>
+                          )}
+                        </div>
                       )}
                     </div>
                     <TextField label="Email Address" value={customer.email} onChange={(value) => updateRow(setCustomers, index, "email", value)} type="email" placeholder="Enter email address" readOnly={Boolean(takeOrderBilling)} />
@@ -2488,17 +2526,6 @@ export default function BillingManagement() {
                               No active names available. <Link className="font-semibold underline" to="/admin/products/names">Add product names</Link>.
                             </span>
                           )}
-                        </label>
-                        <label className={labelClass}>
-                          Product / Category (optional)
-                          <select
-                            className={inputClass}
-                            value={manualProduct.category}
-                            onChange={(event) => setManualProduct((current) => ({ ...current, category: event.target.value }))}
-                          >
-                            <option value="">Select product category</option>
-                            {categories.map((category) => <option key={category.id || category.name} value={category.name}>{category.name}</option>)}
-                          </select>
                         </label>
                         <label className={labelClass}>
                           Metal<span className="ml-1 text-rose-500">*</span>
@@ -2659,12 +2686,10 @@ export default function BillingManagement() {
               <p className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">No products have been added to this bill.</p>
             ) : (
               <div className="w-full overflow-x-auto rounded-lg border border-slate-200">
-                <table className="w-full min-w-[1200px] border-collapse text-left">
+                <table className="w-full min-w-[1050px] border-collapse text-left">
                   <thead className="bg-gradient-to-r from-[#0A3556] via-[#0A416E] to-[#071E32] text-xs uppercase tracking-wide text-white">
                     <tr>
                       <th className="font-semibold px-4 py-4">Product</th>
-                      <th className="text-right font-semibold px-4 py-4">Qty</th>
-                      <th className="font-semibold px-4 py-4">Category</th>
                       <th className="font-semibold px-4 py-4">Metal</th>
                       <th className="font-semibold px-4 py-4">Purity</th>
                       <th className="text-right font-semibold px-4 py-4">Making Charge</th>
@@ -2704,8 +2729,6 @@ export default function BillingManagement() {
                             </span>
                           </div>
                         </td>
-                        <td className="text-right text-sm text-slate-700 px-4 py-4">{Number(product.quantity) || 1}</td>
-                        <td className="text-sm text-slate-700 px-4 py-4">{product.category || "—"}</td>
                         <td className="text-sm text-slate-700 px-4 py-4">{product.metal_type || "—"}</td>
                         <td className="text-sm text-slate-700 px-4 py-4">{product.purity || "—"}</td>
                         <td className="text-right text-sm text-slate-700 px-4 py-4">{formatMakingCharge(product)}</td>

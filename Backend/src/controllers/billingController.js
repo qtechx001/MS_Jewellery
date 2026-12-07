@@ -4,6 +4,7 @@ const {
   createBillingFromTackOrder,
   deleteBilling,
   getBillingById,
+  getBillingOutstandingBillsForCustomer,
   getBillingProductsByIds,
   listBillingFollowUps,
   listBillings,
@@ -480,6 +481,10 @@ async function getBillingCustomer(req, res, next) {
   }
   try {
     const savedCustomer = await findBillingCustomerByPhone(phone);
+    const dueBills = await getBillingOutstandingBillsForCustomer(
+      phone,
+      savedCustomer?.role === 'user' ? savedCustomer.user_id : null
+    );
     const customer = savedCustomer?.role === 'user'
       ? {
           name: savedCustomer.name,
@@ -488,7 +493,19 @@ async function getBillingCustomer(req, res, next) {
           address: savedCustomer.address
         }
       : null;
-    return res.json({ customer });
+    const outstandingBalance = dueBills.reduce(
+      (total, bill) => total + (Number(bill.balance_due) || 0),
+      0
+    );
+    return res.json({
+      customer,
+      outstanding_balance: Math.round((outstandingBalance + Number.EPSILON) * 100) / 100,
+      due_bills: dueBills.map((bill) => ({
+        invoice_no: bill.invoice_no,
+        balance_due: Number(bill.balance_due) || 0,
+        created_at: bill.created_at
+      }))
+    });
   } catch (error) {
     return next(error);
   }

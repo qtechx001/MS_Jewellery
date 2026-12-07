@@ -4,6 +4,7 @@ const { pool } = require('../src/config/db');
 const {
   createBilling,
   createBillingFromTackOrder,
+  getBillingOutstandingBillsForCustomer,
   initializeBillingModule,
   markExistingBillsCollectedOnce,
   renumberInvoicesGloballyOnce,
@@ -11,6 +12,33 @@ const {
   repairTakeOrderAdvanceBalancesOnce,
   updateBilling
 } = require('../src/modules/billingModule');
+
+test('outstanding bills can be matched by phone or linked customer profile', async () => {
+  const originalExecute = pool.execute;
+  let query = '';
+  let values = [];
+  pool.execute = async (sql, params) => {
+    query = sql;
+    values = params;
+    return [[{
+      invoice_no: 'MS-20261207-009',
+      balance_due: '50000.00',
+      created_at: '2026-12-07 10:00:00'
+    }]];
+  };
+
+  try {
+    const dueBills = await getBillingOutstandingBillsForCustomer('+91 98765-43210', 24);
+    assert.match(query, /b\.balance_due > 0/);
+    assert.match(query, /JSON_CONTAINS\(b\.customers/);
+    assert.match(query, /b\.user_id = \?/);
+    assert.ok(values.includes(24));
+    assert.ok(values.includes('919876543210'));
+    assert.equal(dueBills[0].balance_due, '50000.00');
+  } finally {
+    pool.execute = originalExecute;
+  }
+});
 
 test('billing startup adds the missing take-order link column and index', async () => {
   const originalQuery = pool.query;
