@@ -90,6 +90,9 @@ export default function MetalsShowcase() {
               const hasNoTextOverlay = ["silver", "diamond", "platinum"].includes(
                 metalKey
               );
+              const hasLightTextBackground = ["silver", "diamond"].includes(
+                metalKey
+              );
 
               return (
                 <article
@@ -105,18 +108,36 @@ export default function MetalsShowcase() {
                   )}
 
                   <div className="relative z-[1] w-full max-w-[68%] sm:max-w-[62%]">
-                    <h3 className="mt-1 font-serif text-2xl font-bold leading-tight text-[var(--surface-card)] drop-shadow-sm sm:text-3xl">
+                    <h3
+                      className={`mt-1 font-serif text-2xl font-bold leading-tight drop-shadow-sm sm:text-3xl ${
+                        hasLightTextBackground
+                          ? "text-brand-blue-dark"
+                          : "text-[var(--surface-card)]"
+                      }`}
+                    >
                       {metal.name}
                     </h3>
 
                     {metal.purity && (
-                      <p className="mt-1 text-xs font-bold uppercase tracking-wide text-brand-orange-light">
+                      <p
+                        className={`mt-1 text-xs font-bold uppercase tracking-wide ${
+                          hasLightTextBackground
+                            ? "text-brand-blue-dark"
+                            : "text-brand-orange-light"
+                        }`}
+                      >
                         {metal.purity}
                       </p>
                     )}
 
                     {metal.description && (
-                      <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed text-[var(--surface-card)]">
+                      <p
+                        className={`mt-1.5 line-clamp-2 text-xs font-medium leading-relaxed ${
+                          hasLightTextBackground
+                            ? "text-brand-blue-dark"
+                            : "text-[var(--surface-card)]"
+                        }`}
+                      >
                         {metal.description}
                       </p>
                     )}
