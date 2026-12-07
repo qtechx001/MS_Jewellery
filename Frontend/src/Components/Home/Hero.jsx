@@ -148,12 +148,12 @@ const Hero = () => {
         {/* Subtle overlay on the left only */}
         <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#00271e]/90 via-[#003326]/25 to-transparent sm:bg-gradient-to-r sm:from-[#00271e]/65 sm:via-[#003326]/20 sm:to-transparent" />
 
-        {/* Decorative gold border */}
-        <div className="pointer-events-none absolute inset-2 z-10 border border-[#d2b56e]/60 sm:inset-3">
-          <span className="absolute left-0 top-0 h-8 w-8 border-l-2 border-t-2 border-[#e5c879]" />
-          <span className="absolute right-0 top-0 h-8 w-8 border-r-2 border-t-2 border-[#e5c879]" />
-          <span className="absolute bottom-0 left-0 h-8 w-8 border-b-2 border-l-2 border-[#e5c879]" />
-          <span className="absolute bottom-0 right-0 h-8 w-8 border-b-2 border-r-2 border-[#e5c879]" />
+        {/* Decorative orange border */}
+        <div className="pointer-events-none absolute inset-2 z-10 border border-brand-orange/60 sm:inset-3">
+          <span className="absolute left-0 top-0 h-8 w-8 border-l-2 border-t-2 border-brand-orange" />
+          <span className="absolute right-0 top-0 h-8 w-8 border-r-2 border-t-2 border-brand-orange" />
+          <span className="absolute bottom-0 left-0 h-8 w-8 border-b-2 border-l-2 border-brand-orange" />
+          <span className="absolute bottom-0 right-0 h-8 w-8 border-b-2 border-r-2 border-brand-orange" />
         </div>
 
         {/* Hero content */}
@@ -162,14 +162,14 @@ const Hero = () => {
 
             {slide ? (
               <>
-                <p className="mb-5 hidden flex-wrap items-center gap-x-3 gap-y-2 text-[10px] font-medium uppercase tracking-[0.22em] text-[#f1dba4] sm:flex">
+                <p className="mb-5 hidden flex-wrap items-center gap-x-3 gap-y-2 text-[10px] font-medium uppercase tracking-[0.22em] text-brand-orange sm:flex">
                   {slide.subtitle}
                 </p>
 
                 <h1 className="font-serif text-[clamp(2.25rem,9vw,3rem)] leading-[1.04] tracking-[-1px] drop-shadow-lg sm:text-5xl sm:tracking-[-1.5px] md:text-6xl lg:text-[68px]">
                   {heading.title}
                   {heading.title && <br />}
-                  <span className="mt-1 inline-block bg-gradient-to-r from-[#fff0b5] via-[#eac66b] to-[#c99a36] bg-clip-text font-semibold italic text-transparent">
+                  <span className="mt-1 inline-block font-semibold italic text-brand-orange">
                     {heading.highlight}
                   </span>
                 </h1>
@@ -180,7 +180,7 @@ const Hero = () => {
 
                 <a
                   href={slide.link || "#collections"}
-                  className="group mt-5 inline-flex items-center gap-3 rounded-sm border border-[#f6d88b] bg-gradient-to-r from-[#f5d17c] to-[#dba53c] px-4 py-3 text-xs font-bold text-[#17372a] shadow-md transition duration-300 hover:-translate-y-1 hover:brightness-110 sm:mt-7 sm:gap-5 sm:px-8 sm:py-3.5 sm:text-sm"
+                  className="group mt-5 inline-flex items-center gap-3 rounded-sm border border-brand-orange bg-brand-orange px-4 py-3 text-xs font-bold text-brand-black shadow-md transition duration-300 hover:-translate-y-1 hover:brightness-110 sm:mt-7 sm:gap-5 sm:px-8 sm:py-3.5 sm:text-sm"
                 >
                   Explore Collections
                   <ArrowRight
@@ -203,7 +203,7 @@ const Hero = () => {
             {/* Trust indicators */}
             <div className="mt-8 hidden max-w-[490px] flex-wrap gap-x-7 gap-y-4 sm:flex">
               <div className="flex items-center gap-2.5">
-                <Gem className="h-8 w-8 shrink-0 rounded-full border border-[#d6b65f] p-1.5 text-[#f0d17e] sm:h-9 sm:w-9 sm:p-2" />
+                <Gem className="h-8 w-8 shrink-0 rounded-full border border-brand-orange p-1.5 text-brand-orange sm:h-9 sm:w-9 sm:p-2" />
                 <span className="text-[9px] leading-4 text-[#fff5e2] sm:text-[11px]">
                   100%
                   <br />
@@ -212,7 +212,7 @@ const Hero = () => {
               </div>
 
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-8 w-8 shrink-0 rounded-full border border-[#d6b65f] p-1.5 text-[#f0d17e] sm:h-9 sm:w-9 sm:p-2" />
+                <ShieldCheck className="h-8 w-8 shrink-0 rounded-full border border-brand-orange p-1.5 text-brand-orange sm:h-9 sm:w-9 sm:p-2" />
                 <span className="text-[9px] leading-4 text-[#fff5e2] sm:text-[11px]">
                   Trusted
                   <br />
@@ -221,7 +221,7 @@ const Hero = () => {
               </div>
 
               <div className="flex items-center gap-2.5">
-                <Truck className="h-8 w-8 shrink-0 rounded-full border border-[#d6b65f] p-1.5 text-[#f0d17e] sm:h-9 sm:w-9 sm:p-2" />
+                <Truck className="h-8 w-8 shrink-0 rounded-full border border-brand-orange p-1.5 text-brand-orange sm:h-9 sm:w-9 sm:p-2" />
                 <span className="text-[9px] leading-4 text-[#fff5e2] sm:text-[11px]">
                   Secure & Insured
                   <br />
@@ -233,14 +233,14 @@ const Hero = () => {
         </div>
 
         {/* Decorative tagline */}
-        <div className="pointer-events-none absolute bottom-8 right-12 z-[2] hidden font-serif text-sm italic leading-5 text-[#efd38c] drop-shadow-md lg:block">
+        <div className="pointer-events-none absolute bottom-8 right-12 z-[2] hidden font-serif text-sm italic leading-5 text-brand-orange drop-shadow-md lg:block">
           Where
           <br />
           Tradition
           <br />
           Shines Forever
-          <div className="mt-2 h-px w-16 bg-[#e6c56f]" />
-          <div className="mt-1 text-right text-[#e6c56f]">✦</div>
+          <div className="mt-2 h-px w-16 bg-brand-orange" />
+          <div className="mt-1 text-right text-brand-orange">✦</div>
         </div>
 
       </div>
