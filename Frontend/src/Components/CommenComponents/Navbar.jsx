@@ -162,7 +162,7 @@ const Navbar = () => {
     "relative flex min-w-[52px] flex-col items-center gap-1 text-black transition duration-300 hover:text-[#0571BA]";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[#0571BA] bg-white text-[#F28900] shadow-sm transition duration-300 group-hover:border-[#F28900] group-hover:text-[#0571BA]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#0571BA] bg-[#0571BA] text-white shadow-sm transition duration-300 group-hover:border-[#F28900] group-hover:bg-[#F28900]";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -617,7 +617,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-[#F28900] transition hover:text-[#0571BA]"
+                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-[#0571BA] transition"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
@@ -639,7 +639,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[48px] flex-col items-center gap-1 text-[#F28900] transition hover:text-[#0571BA]"
+                  className="group flex min-w-[48px] flex-col items-center gap-1 text-[#0571BA] transition"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
