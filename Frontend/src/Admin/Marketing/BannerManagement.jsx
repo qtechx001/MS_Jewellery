@@ -211,10 +211,10 @@ const BannerManagement = () => {
                         sub: "Storefront visuals",
                         icon: <FiImage />,
                         iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-                        cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-                        trendColor: "#86EFAC",
+                        cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+                        trendColor: "#86c6ef",
                         pulse: true,
-                        chartColor: "#6EE7B7",
+                        chartColor: "#6eb8e7",
                         onAction: () => {
                             setTypeFilter("all");
                             setActiveFilter("all");
@@ -229,7 +229,7 @@ const BannerManagement = () => {
                         icon: <FiFileText />,
                         iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
                         cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-                        trendColor: "#86EFAC",
+                        trendColor: "#86c6ef",
                         pulse: true,
                         chartColor: "#FCD36B",
                         onAction: () => setTypeFilter((prev) => (prev === "offer" ? "all" : "offer")),

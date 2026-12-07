@@ -191,11 +191,11 @@ function createDocument(loan, receiptSettings) {
   <title>Loan Agreement - ${escapeHtml(loan.loan_number || "Draft")}</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 28px; color: #172b28; font: 13px/1.45 Arial, sans-serif; background: #eef3f1; }
+    body { margin: 0; padding: 28px; color: #17232b; font: 13px/1.45 Arial, sans-serif; background: #eef3f1; }
     .toolbar { display: flex; justify-content: center; gap: 10px; margin: 0 auto 18px; }
-    .toolbar button { border: 0; border-radius: 8px; padding: 11px 18px; background: #07564b; color: white; font-weight: 700; cursor: pointer; }
+    .toolbar button { border: 0; border-radius: 8px; padding: 11px 18px; background: #073756; color: white; font-weight: 700; cursor: pointer; }
     .toolbar button.secondary { background: #52625e; }
-    .toolbar select { border: 1px solid #cbd5d1; border-radius: 8px; padding: 0 12px; background: white; color: #172b28; font: inherit; }
+    .toolbar select { border: 1px solid #cbd5d1; border-radius: 8px; padding: 0 12px; background: white; color: #17232b; font: inherit; }
     .translation-ta { display: none; }
     body.tamil .translation-en { display: none !important; }
     body.tamil .translation-ta { display: initial; }
@@ -209,21 +209,21 @@ function createDocument(loan, receiptSettings) {
     body.tamil { font-family: "Nirmala UI", "Latha", "Noto Sans Tamil", "Arial Unicode MS", sans-serif; }
     .page { width: 100%; max-width: 850px; margin: auto; padding: 38px; background: white; box-shadow: 0 8px 32px #12352b18; }
     .shop { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid #075B93; }
-    .brand { display: flex; align-items: center; gap: 12px; margin: 0; color: #07564b; font: 700 28px Georgia, serif; }
+    .brand { display: flex; align-items: center; gap: 12px; margin: 0; color: #073756; font: 700 28px Georgia, serif; }
     .shop-logo { width: 72px; height: 56px; object-fit: contain; }
     .shop p, .meta p { margin: 4px 0 0; color: #52625e; }
     .doc-title { text-align: right; }
-    .doc-title h2 { margin: 0; color: #07564b; font-size: 19px; text-transform: uppercase; letter-spacing: .08em; }
+    .doc-title h2 { margin: 0; color: #073756; font-size: 19px; text-transform: uppercase; letter-spacing: .08em; }
     .doc-title p { margin-top: 7px; font-weight: 700; }
     .meta { display: flex; justify-content: space-between; gap: 12px; margin: 18px 0; padding: 12px 14px; border-radius: 8px; background: #f0f8f5; }
     .section { margin-top: 20px; break-inside: avoid; }
-    .section h3 { margin: 0 0 10px; padding-bottom: 7px; border-bottom: 1px solid #dce8e3; color: #07564b; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+    .section h3 { margin: 0 0 10px; padding-bottom: 7px; border-bottom: 1px solid #dce8e3; color: #073756; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; }
     .detail { min-width: 0; padding: 2px 0; }
     .wide { grid-column: span 2; }
     .full-line { grid-column: 1 / -1; }
     .detail span { display: block; margin-bottom: 3px; color: #71817c; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
-    .detail strong { display: block; overflow-wrap: anywhere; color: #1e302b; font-size: 12px; }
+    .detail strong { display: block; overflow-wrap: anywhere; color: #1e2930; font-size: 12px; }
     .pledged-image-detail { grid-column: 1 / -1; }
     .pledged-image { display: block; max-width: 100%; max-height: 320px; margin-top: 10px; border: 1px solid #dce8e3; border-radius: 8px; object-fit: contain; object-position: left; }
     .notes { min-height: 36px; white-space: pre-wrap; }

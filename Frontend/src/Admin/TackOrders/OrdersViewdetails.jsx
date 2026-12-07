@@ -126,7 +126,7 @@ export default function OrdersViewdetails() {
         <h1 className="text-lg font-black text-rose-800">Unable to load order details</h1>
         <p className="mt-2 text-sm text-slate-600">{error || "Order not found."}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="rounded-lg bg-[#00695C] px-4 py-2 text-sm font-bold text-white hover:bg-[#00574d]">
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="rounded-lg bg-[#004069] px-4 py-2 text-sm font-bold text-white hover:bg-[#003557]">
             Try again
           </button>
           <button type="button" onClick={() => navigate("/admin/tackAllOrders")} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
@@ -155,7 +155,7 @@ export default function OrdersViewdetails() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-5 pb-8">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-sm sm:px-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#06293f] via-[#073553] to-[#0b466b] px-5 py-5 text-white shadow-sm sm:px-7">
         <div className="flex items-start gap-3">
           <button type="button" onClick={() => navigate("/admin/tackAllOrders")} aria-label="Back to all take orders" className="mt-0.5 rounded-lg p-2 text-white/80 transition hover:bg-white/10 hover:text-white">
             <ArrowLeft size={20} />
@@ -169,7 +169,7 @@ export default function OrdersViewdetails() {
           </div>
         </div>
         {order.order_status === "Ready" && (
-          <button type="button" onClick={() => navigate(`/admin/tackAllOrders/${order.id}/bill`)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#075348] shadow-sm transition hover:bg-emerald-50">
+          <button type="button" onClick={() => navigate(`/admin/tackAllOrders/${order.id}/bill`)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#073553] shadow-sm transition hover:bg-emerald-50">
             <FileText size={16} aria-hidden="true" /> Create bill
           </button>
         )}

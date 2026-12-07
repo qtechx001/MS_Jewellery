@@ -40,7 +40,7 @@ const settingsLinks = [
 
 const Settings = () => (
     <main className="space-y-6">
-        <header className="rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
+        <header className="rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#003659] to-[#084a75] px-5 py-6 text-white shadow-lg sm:px-7">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Admin preferences</p>
             <h1 className="mt-1 text-2xl font-black sm:text-3xl">All Settings</h1>
             <p className="mt-2 max-w-2xl text-sm text-white/75">Access and manage the settings available for your MS Jewellery admin panel.</p>
@@ -53,12 +53,12 @@ const Settings = () => (
                     to={setting.path}
                     className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
                 >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-xl text-[#00695C]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-xl text-[#004069]">
                         {setting.icon || <FiSettings />}
                     </span>
                     <h2 className="mt-4 text-base font-extrabold text-slate-900">{setting.title}</h2>
                     <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-500">{setting.description}</p>
-                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#00695C]">
+                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#004069]">
                         {setting.label}
                         <FiArrowRight className="transition-transform group-hover:translate-x-1" />
                     </span>

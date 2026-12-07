@@ -195,26 +195,26 @@ function FundManagement() {
   };
 
   const statCards = [
-    { label: "Opening Balance", value: summary?.opening_balance, icon: Wallet, card: "border-[#267864] bg-[#103F35]", iconColor: "bg-[#007A5E] text-white", accent: "bg-emerald-300" },
+    { label: "Opening Balance", value: summary?.opening_balance, icon: Wallet, card: "border-[#265878] bg-[#102d3f]", iconColor: "bg-[#004a7a] text-white", accent: "bg-emerald-300" },
     { label: "Total Fund Added", value: summary?.fund_added, icon: Plus, card: "border-[#9A7A32] bg-[#3D3218]", iconColor: "bg-gradient-to-br from-amber-300 to-amber-600 text-white", accent: "bg-amber-300" },
-    { label: "Total Debit", value: summary?.total_debit, icon: ArrowUpRight, card: "border-[#2F719B] bg-[#12324B]", iconColor: "bg-[#007A67] text-white", accent: "bg-sky-300" },
+    { label: "Total Debit", value: summary?.total_debit, icon: ArrowUpRight, card: "border-[#2F719B] bg-[#12324B]", iconColor: "bg-[#004a7a] text-white", accent: "bg-sky-300" },
     { label: "Total Credit", value: summary?.total_credit, icon: ArrowDownLeft, card: "border-[#A45945] bg-[#48281F]", iconColor: "bg-gradient-to-br from-amber-300 to-amber-600 text-white", accent: "bg-orange-300" },
-    { label: "Loan Disbursed", value: summary?.loan_disbursed, icon: Banknote, card: "border-[#267864] bg-[#103F35]", iconColor: "bg-[#007A5E] text-white", accent: "bg-emerald-300" },
+    { label: "Loan Disbursed", value: summary?.loan_disbursed, icon: Banknote, card: "border-[#265878] bg-[#102d3f]", iconColor: "bg-[#004a7a] text-white", accent: "bg-emerald-300" },
     { label: "Loan Repayment", value: summary?.loan_repayment_received, icon: RefreshCw, card: "border-[#9A7A32] bg-[#3D3218]", iconColor: "bg-gradient-to-br from-amber-300 to-amber-600 text-white", accent: "bg-amber-300" },
-    { label: "Billing Collection", value: summary?.billing_collection, icon: FileText, card: "border-[#2F719B] bg-[#12324B]", iconColor: "bg-[#007A67] text-white", accent: "bg-sky-300" },
-    { label: "Available Balance", value: summary?.current_balance, icon: Wallet, card: "border-[#267864] bg-[#103F35]", iconColor: "bg-[#007A5E] text-white", accent: "bg-emerald-300", strong: true }
+    { label: "Billing Collection", value: summary?.billing_collection, icon: FileText, card: "border-[#2F719B] bg-[#12324B]", iconColor: "bg-[#004a7a] text-white", accent: "bg-sky-300" },
+    { label: "Available Balance", value: summary?.current_balance, icon: Wallet, card: "border-[#265878] bg-[#102d3f]", iconColor: "bg-[#004a7a] text-white", accent: "bg-emerald-300", strong: true }
   ];
 
   return (
     <main className="space-y-6">
-      <header className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-7 print:bg-white print:text-slate-900 print:shadow-none">
+      <header className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#0A3556] via-[#003659] to-[#084a75] px-5 py-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-7 print:bg-white print:text-slate-900 print:shadow-none">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200 print:text-emerald-800">MS Jewellery · Finance</p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">Fund Management</h1>
           <p className="mt-2 text-sm text-white/75 print:text-slate-600">Review cash flow, account balances, collections, and business expenses.</p>
         </div>
         <div className="flex flex-wrap items-start justify-end gap-2 print:hidden">
-          <button onClick={() => openEntry("FUND_ADDED")} className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-extrabold text-[#00594f] hover:bg-emerald-50">
+          <button onClick={() => openEntry("FUND_ADDED")} className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-extrabold text-[#003659] hover:bg-emerald-50">
             <Plus size={16} /> Add Fund
           </button>
         </div>
@@ -303,7 +303,7 @@ function FundManagement() {
                       <td className="text-right font-bold text-rose-700 px-4 py-4">{isDebit ? money(transaction.amount) : "—"}</td>
                       <td className="text-right font-bold text-emerald-700 px-4 py-4">{isCredit ? money(transaction.amount) : "—"}</td>
                       <td className="text-right font-extrabold text-slate-800 px-4 py-4">{money(transaction.running_balance)}</td>
-                      <td className="px-4 py-4"><span className="rounded-full bg-emerald-50 px-2 py-1 font-bold text-emerald-700">{transaction.status}</span><div className="mt-2 flex gap-2"><button onClick={() => setSelectedTransaction(transaction)} className="font-bold text-[#00695C] hover:underline">Details</button>{transaction.receipt_url && <button onClick={() => openReceipt(transaction.receipt_url)} className="font-bold text-sky-700 hover:underline">Receipt</button>}</div></td>
+                      <td className="px-4 py-4"><span className="rounded-full bg-emerald-50 px-2 py-1 font-bold text-emerald-700">{transaction.status}</span><div className="mt-2 flex gap-2"><button onClick={() => setSelectedTransaction(transaction)} className="font-bold text-[#004069] hover:underline">Details</button>{transaction.receipt_url && <button onClick={() => openReceipt(transaction.receipt_url)} className="font-bold text-sky-700 hover:underline">Receipt</button>}</div></td>
                     </tr>
                   );
                 })}
@@ -337,7 +337,7 @@ function FundManagement() {
                     <div className="col-span-2 rounded-lg bg-slate-50 px-3 py-2"><p className="text-slate-500">Running Balance</p><p className="mt-1 font-extrabold text-slate-900">{money(transaction.running_balance)}</p></div>
                   </div>
                   <div className="mt-3 flex gap-4 border-t border-slate-100 pt-3">
-                    <button type="button" onClick={() => setSelectedTransaction(transaction)} className="text-xs font-bold text-[#00695C] hover:underline">Details</button>
+                    <button type="button" onClick={() => setSelectedTransaction(transaction)} className="text-xs font-bold text-[#004069] hover:underline">Details</button>
                     {transaction.receipt_url && <button type="button" onClick={() => openReceipt(transaction.receipt_url)} className="text-xs font-bold text-sky-700 hover:underline">Receipt</button>}
                   </div>
                 </article>
@@ -369,7 +369,7 @@ function FundManagement() {
               <label className="text-xs font-bold text-slate-600 sm:col-span-2">Description / Notes<textarea rows="2" maxLength={2000} value={entry.description} onChange={(event) => setEntry({ ...entry, description: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal" /></label>
               <label className="text-xs font-bold text-slate-600 sm:col-span-2">Upload Receipt <span className="font-normal text-slate-400">(PDF, JPG, PNG, WEBP; max 10 MB)</span><input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onChange={(event) => setReceipt(event.target.files?.[0] || null)} className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal" /></label>
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-100 p-5"><button type="button" onClick={() => setEntryType("")} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Cancel</button><button disabled={saving || !activeAccounts.length} className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{saving ? "Saving…" : "Save Transaction"}</button></div>
+            <div className="flex justify-end gap-2 border-t border-slate-100 p-5"><button type="button" onClick={() => setEntryType("")} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Cancel</button><button disabled={saving || !activeAccounts.length} className="rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{saving ? "Saving…" : "Save Transaction"}</button></div>
           </form>
         </div>
       )}
@@ -382,7 +382,7 @@ function FundManagement() {
               {[["Type", TYPE_LABELS[selectedTransaction.transaction_type]], ["Date", displayDate(selectedTransaction.transaction_date)], ["Account", selectedTransaction.account_name], ["Amount", money(selectedTransaction.amount)], ["Party", selectedTransaction.party_name || "—"], ["Payment method", selectedTransaction.payment_method], ["Reference", selectedTransaction.reference_number || "—"], ["Related record", selectedTransaction.related_reference || "—"], ["Created by user ID", selectedTransaction.created_by || "—"], ["Status", selectedTransaction.status]].map(([label, value]) => <div key={label}><dt className="text-xs font-semibold text-slate-500">{label}</dt><dd className="mt-1 font-bold text-slate-800">{value}</dd></div>)}
               <div className="col-span-2"><dt className="text-xs font-semibold text-slate-500">Notes</dt><dd className="mt-1 whitespace-pre-wrap font-medium text-slate-800">{selectedTransaction.description || "—"}</dd></div>
             </dl>
-            <div className="flex justify-end gap-2 border-t border-slate-100 p-5">{selectedTransaction.receipt_url && <button onClick={() => openReceipt(selectedTransaction.receipt_url)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold">View Receipt</button>}<button onClick={() => setSelectedTransaction(null)} className="rounded-lg bg-[#00695C] px-4 py-2 text-sm font-bold text-white">Close</button></div>
+            <div className="flex justify-end gap-2 border-t border-slate-100 p-5">{selectedTransaction.receipt_url && <button onClick={() => openReceipt(selectedTransaction.receipt_url)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold">View Receipt</button>}<button onClick={() => setSelectedTransaction(null)} className="rounded-lg bg-[#004069] px-4 py-2 text-sm font-bold text-white">Close</button></div>
           </article>
         </div>
       )}

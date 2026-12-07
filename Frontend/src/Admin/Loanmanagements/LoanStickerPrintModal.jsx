@@ -56,10 +56,10 @@ function createPrintDocument({ loans, shopName, width, height, mode, layout, aut
   return `<!doctype html><html><head><meta charset="utf-8"><title>Loan Identification Stickers</title><style>
     *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,sans-serif}
     ${pageRules}
-    .sticker{position:relative;overflow:hidden;width:${width}mm;height:${height}mm;padding:1.5mm;border:.25mm solid #064a41;border-radius:1mm;background:#fff;color:#111;break-inside:avoid}
-    .brand{max-width:100%;overflow:hidden;color:#064a41;font-size:7pt;font-weight:800;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
+    .sticker{position:relative;overflow:hidden;width:${width}mm;height:${height}mm;padding:1.5mm;border:.25mm solid #062f4a;border-radius:1mm;background:#fff;color:#111;break-inside:avoid}
+    .brand{max-width:100%;overflow:hidden;color:#062f4a;font-size:7pt;font-weight:800;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
     .customer{max-width:100%;overflow:hidden;margin-top:.6mm;font-size:8pt;font-weight:800;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
-    .loan-number{margin-top:.4mm;color:#064a41;font-size:7pt;font-weight:800;line-height:1.1}
+    .loan-number{margin-top:.4mm;color:#062f4a;font-size:7pt;font-weight:800;line-height:1.1}
     .details{max-width:100%;margin-top:.6mm;font-size:5.7pt;line-height:1.3}
     .details>div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .details .dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1mm}
@@ -277,7 +277,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
         aria-labelledby="loan-sticker-title"
         className={`flex ${inline ? "min-h-[70vh] w-full" : "max-h-[96vh] w-full max-w-7xl"} flex-col overflow-hidden rounded-2xl bg-slate-50 shadow-2xl`}
       >
-        <header className="flex items-start justify-between gap-4 bg-gradient-to-r from-[#0A416E] to-[#087568] px-5 py-4 text-white">
+        <header className="flex items-start justify-between gap-4 bg-gradient-to-r from-[#0A416E] to-[#084a75] px-5 py-4 text-white">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-100">Loan Management</p>
             <h2 id="loan-sticker-title" className="mt-1 text-xl font-extrabold">Loan Identification Sticker Print</h2>
@@ -296,12 +296,12 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
               <h3 className="text-sm font-bold text-slate-800">Choose printing option</h3>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <button type="button" aria-pressed={mode === "customer"} onClick={() => chooseMode("customer")} disabled={loading || Boolean(loadError)}
-                  className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${mode === "customer" ? "border-[#087568] bg-emerald-50 ring-2 ring-emerald-700/10" : "border-slate-200 hover:border-slate-300"}`}>
+                  className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${mode === "customer" ? "border-[#084a75] bg-emerald-50 ring-2 ring-emerald-700/10" : "border-slate-200 hover:border-slate-300"}`}>
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-[#0A416E]"><FiUsers size={19} /></span>
                   <span><span className="block text-sm font-bold text-slate-800">Particular Customer</span><span className="mt-0.5 block text-xs text-slate-500">Pick one customer and their loans</span></span>
                 </button>
                 <button type="button" aria-pressed={mode === "all"} onClick={() => chooseMode("all")} disabled={loading || Boolean(loadError)}
-                  className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${mode === "all" ? "border-[#087568] bg-emerald-50 ring-2 ring-emerald-700/10" : "border-slate-200 hover:border-slate-300"}`}>
+                  className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${mode === "all" ? "border-[#084a75] bg-emerald-50 ring-2 ring-emerald-700/10" : "border-slate-200 hover:border-slate-300"}`}>
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-[#0A416E]"><FiPrinter size={19} /></span>
                   <span><span className="block text-sm font-bold text-slate-800">All Customers</span><span className="mt-0.5 block text-xs text-slate-500">Print stickers for every loan</span></span>
                 </button>
@@ -311,7 +311,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
                 <label className="mt-4 block text-sm font-semibold text-slate-700">
                   Customer
                   <select value={customerId} onChange={(event) => chooseCustomer(event.target.value)} disabled={loading || Boolean(loadError)}
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#087568] focus:ring-4 focus:ring-emerald-700/10">
+                    className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#084a75] focus:ring-4 focus:ring-emerald-700/10">
                     <option value="">Select a customer with loans</option>
                     {customers.map((customer) => (
                       <option key={customer.id} value={customer.id}>
@@ -349,7 +349,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
                     return (
                       <label key={id} className="flex cursor-pointer items-start gap-3 px-3 py-2.5 transition hover:bg-emerald-50/60">
                         <input type="checkbox" checked={selectedLoanIds.has(id)} onChange={() => toggleLoan(id)}
-                          className="mt-1 h-4 w-4 rounded border-slate-300 text-[#087568] focus:ring-[#087568]" />
+                          className="mt-1 h-4 w-4 rounded border-slate-300 text-[#084a75] focus:ring-[#084a75]" />
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                             <span className="text-sm font-bold text-[#0A416E]">{loanLabel(loan)}</span>
@@ -369,7 +369,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
               <div className="mt-3 flex flex-wrap gap-2">
                 {[["a4", "A4 sheet"], ["thermal", "Thermal roll"]].map(([value, label]) => (
                   <button key={value} type="button" aria-pressed={layoutMode === value} onClick={() => { setPreviewPageIndex(0); setLayoutMode(value); }}
-                    className={`rounded-lg border px-3 py-2 text-sm font-bold transition ${layoutMode === value ? "border-[#087568] bg-emerald-50 text-[#0A416E]" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
+                    className={`rounded-lg border px-3 py-2 text-sm font-bold transition ${layoutMode === value ? "border-[#084a75] bg-emerald-50 text-[#0A416E]" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
                     {label}
                   </button>
                 ))}
@@ -377,11 +377,11 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <label className="text-xs font-semibold text-slate-600">Width (mm)
                   <input type="number" min="20" max="200" step="1" value={stickerWidth} onChange={(event) => { setPreviewPageIndex(0); setStickerWidth(event.target.value); }}
-                    className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#087568] focus:ring-4 focus:ring-emerald-700/10" />
+                    className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#084a75] focus:ring-4 focus:ring-emerald-700/10" />
                 </label>
                 <label className="text-xs font-semibold text-slate-600">Height (mm)
                   <input type="number" min="15" max="287" step="1" value={stickerHeight} onChange={(event) => { setPreviewPageIndex(0); setStickerHeight(event.target.value); }}
-                    className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#087568] focus:ring-4 focus:ring-emerald-700/10" />
+                    className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#084a75] focus:ring-4 focus:ring-emerald-700/10" />
                 </label>
               </div>
               {layoutMode === "a4" && !layout.valid && (
@@ -434,11 +434,11 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
           <p className="text-xs text-slate-500">{selectedLoans.length} sticker{selectedLoans.length === 1 ? "" : "s"} ready · {layoutMode === "a4" ? "A4 sheets" : "Thermal labels"}</p>
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" onClick={() => openPrintPreview(false)} disabled={!selectedLoans.length || !layout.valid || loading || Boolean(loadError)}
-              className="rounded-lg border border-[#087568] px-3 py-2 text-sm font-bold text-[#0A416E] transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40">
+              className="rounded-lg border border-[#084a75] px-3 py-2 text-sm font-bold text-[#0A416E] transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40">
               Print Preview
             </button>
             <button type="button" onClick={() => openPrintPreview(true)} disabled={!selectedLoans.length || !layout.valid || loading || Boolean(loadError)}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0A416E] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#087568] disabled:cursor-not-allowed disabled:opacity-40">
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0A416E] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#084a75] disabled:cursor-not-allowed disabled:opacity-40">
               <FiPrinter /> Print Selected
             </button>
             <button type="button" onClick={downloadPdf} disabled={!selectedLoans.length || !layout.valid || loading || Boolean(loadError) || downloading}

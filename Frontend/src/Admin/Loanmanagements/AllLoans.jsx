@@ -167,10 +167,10 @@ export default function AllLoans() {
       sub: "Loan portfolio",
       icon: <FiLayers />,
       iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-      trendColor: "#86EFAC",
+      cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+      trendColor: "#86c6ef",
       pulse: true,
-      chartColor: "#6EE7B7",
+      chartColor: "#6eb8e7",
       actionLabel: "Show all loans",
       onAction: () => {
         setStatusFilter("All");
@@ -186,7 +186,7 @@ export default function AllLoans() {
       icon: <FiCheckCircle />,
       iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-      trendColor: "#86EFAC",
+      trendColor: "#86c6ef",
       pulse: true,
       chartColor: "#FCD36B",
       actionLabel: "Filter active loans",
@@ -220,11 +220,11 @@ export default function AllLoans() {
       trend: "Closed & released",
       sub: "Settled accounts",
       icon: <FiCheck />,
-      iconStyle: { backgroundColor: "#0F766E", color: "#FFFFFF" },
-      cardStyle: { backgroundColor: "#163B3A", borderColor: "#34736B" },
-      trendColor: "#5EEAD4",
+      iconStyle: { backgroundColor: "#0f4e76", color: "#FFFFFF" },
+      cardStyle: { backgroundColor: "#162d3b", borderColor: "#345a73" },
+      trendColor: "#5eb3ea",
       pulse: false,
-      chartColor: "#5EEAD4",
+      chartColor: "#5eb3ea",
       actionLabel: "Filter completed loans",
       onAction: () => {
         setStatusFilter((prev) => (prev === "Completed" ? "All" : "Completed"));
@@ -240,7 +240,7 @@ export default function AllLoans() {
       icon: <FiAlertCircle />,
       iconStyle: { backgroundColor: "#BE123C", color: "#FFFFFF" },
       cardStyle: { backgroundColor: "#472333", borderColor: "#98445D" },
-      trendColor: overdueLoansCount > 0 ? "#FDA4AF" : "#86EFAC",
+      trendColor: overdueLoansCount > 0 ? "#FDA4AF" : "#86c6ef",
       pulse: false,
       chartColor: "#FDA4AF",
       actionLabel: "View overdue loans",
@@ -301,7 +301,7 @@ export default function AllLoans() {
   return (
     <main className="space-y-6 p-2 sm:p-2">
 
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
@@ -501,7 +501,7 @@ export default function AllLoans() {
         if (event.target === event.currentTarget) setReleaseSelectorOpen(false);
       }}>
         <section role="dialog" aria-modal="true" aria-labelledby="select-gold-release-title" className="my-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-          <div className="flex items-center justify-between bg-gradient-to-r from-[#0A416E] to-[#087568] px-5 py-4 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#0A416E] to-[#084a75] px-5 py-4 text-white">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-200">All Loans</p>
               <h2 id="select-gold-release-title" className="mt-1 text-lg font-black">Select a loan for gold release</h2>
@@ -576,7 +576,7 @@ export default function AllLoans() {
         if (event.target === event.currentTarget) setPaySelectorOpen(false);
       }}>
         <section role="dialog" aria-modal="true" aria-labelledby="select-loan-payment-title" className="my-auto w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-          <div className="flex items-center justify-between bg-gradient-to-r from-[#0A416E] to-[#087568] px-5 py-4 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#0A416E] to-[#084a75] px-5 py-4 text-white">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-200">All Loans</p>
               <h2 id="select-loan-payment-title" className="mt-1 text-lg font-black">Select a customer to {paySelectorMode === "renew" ? "renew" : "pay"}</h2>

@@ -344,10 +344,10 @@ const Category = () => {
                             sub: "Catalog groups",
                             icon: <FiBox />,
                             iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-                            cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-                            trendColor: "#86EFAC",
+                            cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
+                            trendColor: "#86c6ef",
                             pulse: true,
-                            chartColor: "#6EE7B7",
+                            chartColor: "#6eb8e7",
                             onAction: () => {
                                 setStatusFilter("All");
                                 setCurrentPage(1);
@@ -362,7 +362,7 @@ const Category = () => {
                             icon: <FiCheckCircle />,
                             iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
                             cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-                            trendColor: "#86EFAC",
+                            trendColor: "#86c6ef",
                             pulse: true,
                             chartColor: "#FCD36B",
                             onAction: () => {
@@ -762,7 +762,7 @@ const Category = () => {
                                 onClick={handleSaveCategory}
                                 disabled={!formData.name || isCategoryBusy}
                                 aria-busy={isSavingCategory}
-                                className="px-6 py-2.5 bg-[#003B3B] hover:bg-[#008577] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2"
+                                className="px-6 py-2.5 bg-[#00243b] hover:bg-[#005185] text-white disabled:opacity-50 disabled:cursor-not-allowed text-sm font-bold rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2"
                             >
                                 {isCategoryBusy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />}
                                 {isProcessingImages

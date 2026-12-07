@@ -75,7 +75,7 @@ function DetailCard({ title, icon: Icon, fields, className = "" }) {
 
   return (
     <section className={`overflow-hidden rounded-xl border border-[#eee8dc] bg-white shadow-sm ${className}`}>
-      <h2 className="flex items-center gap-2 border-b border-[#f1ebdf] bg-[#fffdf8] px-4 py-3 font-semibold text-[#173f38]">
+      <h2 className="flex items-center gap-2 border-b border-[#f1ebdf] bg-[#fffdf8] px-4 py-3 font-semibold text-[#172f3f]">
         {Icon && <Icon className="shrink-0 text-[#c99435]" />}
         {title}
       </h2>
@@ -200,13 +200,13 @@ function ProductDetail() {
     return (
       <main className="mx-auto max-w-2xl rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-sm">
         <FiPackage className="mx-auto text-3xl text-slate-300" />
-        <h1 className="mt-3 text-xl font-bold text-[#173f38]">Product details unavailable</h1>
+        <h1 className="mt-3 text-xl font-bold text-[#172f3f]">Product details unavailable</h1>
         <p className="mt-2 text-sm text-slate-500" role="alert">{errorMessage || "This product may have been removed."}</p>
         <div className="mt-5 flex justify-center gap-3">
           <button type="button" onClick={refreshProduct} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             <FiRefreshCw /> Retry
           </button>
-          <Link to="/admin/products/all" className="rounded-lg bg-[#174a3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#10382f]">All Products</Link>
+          <Link to="/admin/products/all" className="rounded-lg bg-[#17364a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#102838]">All Products</Link>
         </div>
       </main>
     );
@@ -273,7 +273,7 @@ function ProductDetail() {
 
   return (
     <main className="space-y-5 pb-8 text-[#35443f]">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#056458] to-[#087568] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
         <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
@@ -308,10 +308,10 @@ function ProductDetail() {
             )}
             {images.length > 1 && (
               <>
-                <button type="button" aria-label="Previous product image" onClick={() => setActiveImage((activeImage + images.length - 1) % images.length)} className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[#174a3f] shadow transition hover:bg-white">
+                <button type="button" aria-label="Previous product image" onClick={() => setActiveImage((activeImage + images.length - 1) % images.length)} className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[#17364a] shadow transition hover:bg-white">
                   <FiChevronLeft size={20} />
                 </button>
-                <button type="button" aria-label="Next product image" onClick={() => setActiveImage((activeImage + 1) % images.length)} className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[#174a3f] shadow transition hover:bg-white">
+                <button type="button" aria-label="Next product image" onClick={() => setActiveImage((activeImage + 1) % images.length)} className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[#17364a] shadow transition hover:bg-white">
                   <FiChevronRight size={20} />
                 </button>
               </>
@@ -320,7 +320,7 @@ function ProductDetail() {
           {images.length > 0 && (
             <div className="mt-2 grid grid-cols-5 gap-2">
               {images.slice(0, 5).map((image, index) => (
-                <button key={`${image}-${index}`} type="button" onClick={() => setActiveImage(index)} aria-label={`Show product image ${index + 1}`} aria-pressed={activeImage === index} className={`aspect-square overflow-hidden rounded-lg border-2 bg-white transition ${activeImage === index ? "border-[#1c765d]" : "border-transparent hover:border-[#d6c59d]"}`}>
+                <button key={`${image}-${index}`} type="button" onClick={() => setActiveImage(index)} aria-label={`Show product image ${index + 1}`} aria-pressed={activeImage === index} className={`aspect-square overflow-hidden rounded-lg border-2 bg-white transition ${activeImage === index ? "border-[#1c5376]" : "border-transparent hover:border-[#d6c59d]"}`}>
                   <img src={assetUrl(image)} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
@@ -385,7 +385,7 @@ function ProductDetail() {
       <nav aria-label="Product details sections" className="hide-scrollbar overflow-x-auto rounded-xl border border-[#eee8dc] bg-white shadow-sm">
         <div className="flex min-w-max">
           {tabs.map(({ id: tabId, label, icon: Icon }) => (
-            <button key={tabId} type="button" onClick={() => setActiveTab(tabId)} aria-current={activeTab === tabId ? "page" : undefined} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3.5 text-xs font-semibold transition sm:px-5 ${activeTab === tabId ? "border-[#174a3f] bg-[#174a3f] text-white" : "border-transparent text-[#66726c] hover:bg-[#faf9f5] hover:text-[#174a3f]"}`}>
+            <button key={tabId} type="button" onClick={() => setActiveTab(tabId)} aria-current={activeTab === tabId ? "page" : undefined} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3.5 text-xs font-semibold transition sm:px-5 ${activeTab === tabId ? "border-[#17364a] bg-[#17364a] text-white" : "border-transparent text-[#66726c] hover:bg-[#faf9f5] hover:text-[#17364a]"}`}>
               <Icon className="text-sm" />{label}
             </button>
           ))}
@@ -417,7 +417,7 @@ function ProductDetail() {
 
       {activeTab === "images" && (
         <section className="rounded-xl border border-[#eee8dc] bg-white p-4 shadow-sm">
-          <h2 className="mb-4 flex items-center gap-2 font-semibold text-[#173f38]"><FiImage className="text-[#c99435]" />Product Images</h2>
+          <h2 className="mb-4 flex items-center gap-2 font-semibold text-[#172f3f]"><FiImage className="text-[#c99435]" />Product Images</h2>
           {images.length ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {images.map((image, index) => (
@@ -428,13 +428,13 @@ function ProductDetail() {
             </div>
           ) : <p className="text-sm text-slate-500">No product images have been added.</p>}
           {product.video && <video src={assetUrl(product.video)} controls preload="metadata" className="mt-5 max-h-96 w-full rounded-xl bg-black" />}
-          {product.certificate && <a href={assetUrl(product.certificate)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#174a3f]"><FiExternalLink />View certificate</a>}
+          {product.certificate && <a href={assetUrl(product.certificate)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#17364a]"><FiExternalLink />View certificate</a>}
         </section>
       )}
 
       {activeTab === "variants" && (
         <section className="rounded-xl border border-[#eee8dc] bg-white p-4 shadow-sm">
-          <h2 className="mb-4 flex items-center gap-2 font-semibold text-[#173f38]"><FiGrid className="text-[#c99435]" />Variants & Size Stock</h2>
+          <h2 className="mb-4 flex items-center gap-2 font-semibold text-[#172f3f]"><FiGrid className="text-[#c99435]" />Variants & Size Stock</h2>
           {variants.length ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {variants.map((variant, index) => {
@@ -481,7 +481,7 @@ function ProductDetail() {
             ["Age", product.age]
           ]} />
           <section className="rounded-xl border border-[#eee8dc] bg-white p-4 shadow-sm">
-            <h2 className="mb-3 flex items-center gap-2 font-semibold text-[#173f38]"><FiLayers className="text-[#c99435]" />Product Specifications</h2>
+            <h2 className="mb-3 flex items-center gap-2 font-semibold text-[#172f3f]"><FiLayers className="text-[#c99435]" />Product Specifications</h2>
             <p className="whitespace-pre-wrap text-sm leading-6 text-[#59645e]">{product.specifications || "No specifications have been added."}</p>
           </section>
         </div>
@@ -497,10 +497,10 @@ function ProductDetail() {
           ]} />
           {(product.size_guide_chart || product.certificate) && (
             <section className="rounded-xl border border-[#eee8dc] bg-white p-4 shadow-sm">
-              <h2 className="mb-3 font-semibold text-[#173f38]">Product Documents</h2>
+              <h2 className="mb-3 font-semibold text-[#172f3f]">Product Documents</h2>
               <div className="flex flex-wrap gap-3">
-                {product.size_guide_chart && <a href={assetUrl(product.size_guide_chart)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#174a3f]"><FiExternalLink />Size guide</a>}
-                {product.certificate && <a href={assetUrl(product.certificate)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#174a3f]"><FiExternalLink />Certificate</a>}
+                {product.size_guide_chart && <a href={assetUrl(product.size_guide_chart)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#17364a]"><FiExternalLink />Size guide</a>}
+                {product.certificate && <a href={assetUrl(product.certificate)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#17364a]"><FiExternalLink />Certificate</a>}
               </div>
             </section>
           )}

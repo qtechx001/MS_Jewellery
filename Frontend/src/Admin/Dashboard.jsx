@@ -316,7 +316,7 @@ const Dashboard = () => {
       tooltip: {
         backgroundColor: '#0F172A',
         titleColor: '#F8FAFC',
-        bodyColor: '#34D399',
+        bodyColor: '#3495d3',
         padding: { top: 8, bottom: 8, left: 12, right: 12 },
         cornerRadius: 8,
         displayColors: false,
@@ -353,7 +353,7 @@ const Dashboard = () => {
 
   // ── Doughnut Chart: Loan Status ──────────────────────────────────
   const loanStatusLabels = ['Active', 'Processing', 'Pending', 'Overdue', 'Completed'];
-  const loanStatusColors = ['#10B981', '#F59E0B', '#38BDF8', '#EF4444', '#0F766E'];
+  const loanStatusColors = ['#1077b9', '#F59E0B', '#38BDF8', '#EF4444', '#0f4e76'];
   const loanStatusValues = [
     loanStatusCounts.Active ?? 0,
     loanStatusCounts.Processing ?? 0,

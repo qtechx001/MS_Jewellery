@@ -159,9 +159,9 @@ async function printTackOrder(order) {
             header { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 12px; text-align: center; }
             .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
             .logo { display: block; width: 96px; height: 76px; object-fit: contain; }
-            h1 { margin: 0 0 6px; color: #00695c; font-size: 26px; }
+            h1 { margin: 0 0 6px; color: #004069; font-size: 26px; }
             .address { max-width: 620px; color: #475569; line-height: 1.5; }
-            .invoice-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid #cbd5e1; border-bottom: 2px solid #00695c; }
+            .invoice-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid #cbd5e1; border-bottom: 2px solid #004069; }
             .invoice-meta-right { text-align: right; }
             h2 { margin: 24px 0 10px; font-size: 16px; }
             p { margin: 4px 0; }
@@ -380,7 +380,7 @@ export default function AllTackOrders() {
   return (
     <section className="min-h-full bg-slate-50/70 p-3 sm:p-4">
       <div className="mx-auto max-w-[1600px] space-y-4">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-[0_14px_32px_rgba(6,63,54,0.18)] sm:px-7">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#06293f] via-[#073553] to-[#0b466b] px-5 py-5 text-white shadow-[0_14px_32px_rgba(6,41,63,0.18)] sm:px-7">
           <div>
             <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-200">Order management</p>
             <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">Take order overview</h1>
@@ -389,7 +389,7 @@ export default function AllTackOrders() {
           <button
             type="button"
             onClick={() => navigate("/admin/tack-orders")}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#075348] shadow-sm transition hover:bg-emerald-50"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#073553] shadow-sm transition hover:bg-emerald-50"
           >
             <FiPlus size={18} aria-hidden="true" /> New take order
           </button>
@@ -422,7 +422,7 @@ export default function AllTackOrders() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search orders, customers, phone..."
               aria-label="Search take orders"
-              className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+              className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
             />
           </label>
           <div className="grid min-w-0 grid-cols-2 gap-2 lg:flex lg:items-center lg:justify-end">
@@ -437,7 +437,7 @@ export default function AllTackOrders() {
               value={orderStatusFilter}
               onChange={(event) => setOrderStatusFilter(event.target.value)}
               aria-label="Filter take orders by order status"
-              className="h-[52px] w-full min-w-0 truncate rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100 sm:px-4 sm:text-sm lg:w-auto lg:min-w-[170px]"
+              className="h-[52px] w-full min-w-0 truncate rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100 sm:px-4 sm:text-sm lg:w-auto lg:min-w-[170px]"
             >
               <option value="ALL">All Order Statuses</option>
               {ORDER_STATUS_FILTERS.map((status) => (
@@ -449,7 +449,7 @@ export default function AllTackOrders() {
                 value={paymentFilter}
                 onChange={(event) => setPaymentFilter(event.target.value)}
                 aria-label="Filter take orders by payment status"
-                className="h-[52px] w-full min-w-0 flex-1 truncate rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100 sm:px-4 sm:text-sm lg:w-auto lg:flex-none lg:min-w-[170px]"
+                className="h-[52px] w-full min-w-0 flex-1 truncate rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100 sm:px-4 sm:text-sm lg:w-auto lg:flex-none lg:min-w-[170px]"
               >
                 <option value="ALL">All Payment Statuses</option>
                 <option value="PAID">Paid</option>
@@ -497,7 +497,7 @@ export default function AllTackOrders() {
                 setDateRange(resolveDatePreset("all"));
                 setDateFilterResetKey((current) => current + 1);
               }}
-              className="rounded-lg px-3 py-1.5 text-xs font-bold text-[#087768] transition hover:bg-emerald-50"
+              className="rounded-lg px-3 py-1.5 text-xs font-bold text-[#084c77] transition hover:bg-emerald-50"
             >
               Reset filters
             </button>
@@ -624,7 +624,7 @@ export default function AllTackOrders() {
                             type="button"
                             onClick={() => navigate(`/admin/tackAllOrders/${order.id}/bill`)}
                             aria-label={`Create a bill from take order ${order.order_no}`}
-                            className="inline-flex min-h-8 items-center justify-center gap-1 rounded-lg bg-[#00695C] px-2 py-1.5 text-[10px] font-bold text-white transition hover:bg-[#1687C8]"
+                            className="inline-flex min-h-8 items-center justify-center gap-1 rounded-lg bg-[#004069] px-2 py-1.5 text-[10px] font-bold text-white transition hover:bg-[#1687C8]"
                           >
                             <FiFileText aria-hidden="true" />
                             Bill
@@ -719,7 +719,7 @@ export default function AllTackOrders() {
                           type="button"
                           onClick={() => navigate(`/admin/tackAllOrders/${order.id}/bill`)}
                           aria-label={`Create a bill from take order ${order.order_no}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1687C8]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#004069] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1687C8]"
                         >
                           <FiFileText aria-hidden="true" />
                           Bill

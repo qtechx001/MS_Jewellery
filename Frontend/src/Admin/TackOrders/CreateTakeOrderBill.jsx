@@ -425,7 +425,7 @@ export default function CreateTakeOrderBill() {
         <h1 className="text-lg font-black text-rose-800">Unable to create bill</h1>
         <p className="mt-2 text-sm text-slate-600">{loadError || "Take order not found."}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="rounded-lg bg-[#00695C] px-4 py-2 text-sm font-bold text-white hover:bg-[#00574d]">
+          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="rounded-lg bg-[#004069] px-4 py-2 text-sm font-bold text-white hover:bg-[#003557]">
             Try again
           </button>
           <button type="button" onClick={() => navigate("/admin/tackAllOrders")} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
@@ -439,7 +439,7 @@ export default function CreateTakeOrderBill() {
   return (
     <>
     <main className="mx-auto max-w-6xl space-y-5 pb-8">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-sm sm:px-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#06293f] via-[#073553] to-[#0b466b] px-5 py-5 text-white shadow-sm sm:px-7">
         <div className="flex items-start gap-3">
           <button type="button" onClick={() => navigate(`/admin/tackAllOrders/${order.id}`)} aria-label="Back to take order details" className="mt-0.5 rounded-lg p-2 text-white/80 transition hover:bg-white/10 hover:text-white">
             <ArrowLeft size={20} aria-hidden="true" />
@@ -551,14 +551,14 @@ export default function CreateTakeOrderBill() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="bg-linear-to-r from-[#00655d] to-[#0b7d72] px-5 py-4 text-white">
+          <div className="bg-linear-to-r from-[#003e65] to-[#0b517d] px-5 py-4 text-white">
             <h2 className="font-bold">Payment method</h2>
             <p className="mt-1 text-xs text-white/80">Choose how this invoice is settled. The order advance is included in the summary.</p>
           </div>
           <div className="space-y-4 p-5">
           <div className="flex flex-wrap gap-3">
             {[["FULL_PAYMENT", "No Exchange"], ["EXCHANGE_GOLD", "Exchange Gold"]].map(([value, label]) => (
-              <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#00695C]" : "border-slate-200 bg-white text-slate-600"}`}>
+              <label key={value} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${paymentType === value ? "border-[#1687C8] bg-emerald-50 text-[#004069]" : "border-slate-200 bg-white text-slate-600"}`}>
                 <input type="radio" name="take_order_payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="accent-[#1687C8]" />
                 {label}
               </label>
@@ -634,7 +634,7 @@ export default function CreateTakeOrderBill() {
         </section>
 
         <section className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="bg-linear-to-r from-[#00655d] to-[#0b7d72] px-5 py-4 text-white">
+          <div className="bg-linear-to-r from-[#003e65] to-[#0b517d] px-5 py-4 text-white">
             <h2 className="font-bold">Bill summary</h2>
             <p className="mt-1 text-xs text-white/80">Review the totals and payment breakdown before creating the bill.</p>
           </div>
@@ -670,7 +670,7 @@ export default function CreateTakeOrderBill() {
           <button
             type="submit"
             disabled={saving || order.order_status !== "Ready" || invalidExchange || !validCollectedAmount}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-5 py-3 text-sm font-bold text-white hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#004069] px-5 py-3 text-sm font-bold text-white hover:bg-[#1687C8] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CheckCircle2 size={16} aria-hidden="true" /> {saving ? "Creating bill..." : "Create Bill"}
           </button>
@@ -700,7 +700,7 @@ export default function CreateTakeOrderBill() {
             <div><dt className="text-slate-500">Balance Due</dt><dd className={`mt-1 font-bold ${Number(savedBill.balance_due) > 0 ? "text-rose-700" : "text-emerald-700"}`}>{currency(savedBill.balance_due)}</dd></div>
           </dl>
           <div className="flex justify-end">
-            <button type="button" onClick={() => navigate("/admin/tackAllOrders")} className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]">
+            <button type="button" onClick={() => navigate("/admin/tackAllOrders")} className="rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]">
               Back to Take Orders
             </button>
           </div>
