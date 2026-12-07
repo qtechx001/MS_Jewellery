@@ -150,7 +150,7 @@ const Navbar = () => {
   }, []);
 
   const navLinkClass = ({ isActive }) =>
-    `relative flex h-[76px] items-center justify-center whitespace-nowrap px-3 text-[15px] font-semibold transition-all duration-300 xl:px-4
+    `relative flex h-[76px] items-center justify-center whitespace-nowrap px-3 text-[15px] font-bold transition-all duration-300 xl:px-4
     after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all after:duration-300
     ${
       isActive
@@ -353,7 +353,7 @@ const Navbar = () => {
                     if (next) setSelectedCategory(categories[0] || null);
                   }}
                   aria-expanded={openDropdown === "categories"}
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
+                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-bold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "categories" || hasCategoryFilter
                       ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
                       : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
@@ -456,7 +456,7 @@ const Navbar = () => {
                     )
                   }
                   aria-expanded={openDropdown === "metals"}
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
+                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-bold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "metals" || hasMetalFilter
                       ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
                       : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
@@ -513,7 +513,7 @@ const Navbar = () => {
                   onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
                   aria-expanded={openDropdown === "pages"}
                   aria-haspopup="true"
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
+                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-bold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all xl:px-4 ${
                     openDropdown === "pages" || isInfoPageActive
                       ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
                       : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
