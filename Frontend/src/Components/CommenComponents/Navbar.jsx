@@ -162,7 +162,7 @@ const Navbar = () => {
     "relative flex min-w-[52px] flex-col items-center gap-1 text-black transition duration-300 hover:text-[#0571BA]";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white shadow-sm transition duration-300 group-hover:bg-[#F28900]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white shadow-sm transition duration-300 group-hover:border-[#0571BA] group-hover:bg-[#F28900]";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -591,7 +591,7 @@ const Navbar = () => {
                   <button
                     type="submit"
                     aria-label="Submit search"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0571BA] text-white transition hover:bg-[#F28900] hover:text-black"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white transition hover:border-[#0571BA] hover:bg-[#F28900]"
                   >
                     <Search size={20} />
                   </button>
@@ -765,7 +765,7 @@ const Navbar = () => {
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0571BA] text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white transition hover:border-[#0571BA] hover:bg-[#F28900]"
               >
                 <Search size={18} />
               </button>
