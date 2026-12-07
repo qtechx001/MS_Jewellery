@@ -155,7 +155,7 @@ const Navbar = () => {
     ${
       isActive
         ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-        : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
+        : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
     }`;
 
   const iconButtonClass =
@@ -358,7 +358,7 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all hover:after:bg-[#0571BA] xl:px-4 ${
                     openDropdown === "categories" || hasCategoryFilter
                       ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-                      : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
+                      : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
                   Category
@@ -466,7 +466,7 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all hover:after:bg-[#0571BA] xl:px-4 ${
                     openDropdown === "metals" || hasMetalFilter
                       ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-                      : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
+                      : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
                   Metal
@@ -524,7 +524,7 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all hover:after:bg-[#0571BA] xl:px-4 ${
                     openDropdown === "pages" || isInfoPageActive
                       ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-                      : "text-black after:w-0 hover:text-[#0571BA] hover:after:w-7"
+                      : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
                   }`}
                 >
                   Pages
