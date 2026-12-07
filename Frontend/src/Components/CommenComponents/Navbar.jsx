@@ -151,18 +151,18 @@ const Navbar = () => {
 
   const navLinkClass = ({ isActive }) =>
     `relative flex h-[76px] items-center justify-center whitespace-nowrap px-3 text-[15px] font-semibold transition-all duration-300 xl:px-4
-    after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all after:duration-300 hover:after:bg-[#0571BA]
+    after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all after:duration-300 hover:after:bg-brand-blue
     ${
       isActive
-        ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-        : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
+        ? "text-brand-orange after:w-8 hover:text-brand-blue"
+        : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
     }`;
 
   const iconButtonClass =
-    "relative flex min-w-[52px] flex-col items-center gap-1 text-black transition duration-300 hover:text-[#0571BA]";
+    "relative flex min-w-[52px] flex-col items-center gap-1 text-brand-black transition duration-300 hover:text-brand-blue";
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white shadow-sm transition duration-300 group-hover:border-[#0571BA] group-hover:bg-[#F28900]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-brand-orange bg-brand-blue text-white shadow-sm transition duration-300 group-hover:border-brand-blue group-hover:bg-brand-orange";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -297,12 +297,12 @@ const Navbar = () => {
       
 
       {/* Main navbar */}
-      <nav className="site-navbar relative bg-[#FFFFFF] text-black">
+      <nav className="site-navbar relative bg-[#FFFFFF] text-brand-black">
 
         {/* Subtle ornamental background */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
-          <div className="absolute -left-12 -top-20 h-48 w-48 rounded-full border border-[#0571BA]/30" />
-          <div className="absolute -right-12 -top-20 h-48 w-48 rounded-full border border-[#0571BA]/30" />
+          <div className="absolute -left-12 -top-20 h-48 w-48 rounded-full border border-brand-blue/30" />
+          <div className="absolute -right-12 -top-20 h-48 w-48 rounded-full border border-brand-blue/30" />
         </div>
 
         <PageContainer>
@@ -355,10 +355,10 @@ const Navbar = () => {
                   }}
                   aria-expanded={openDropdown === "categories"}
                   style={{ fontWeight: 600 }}
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all hover:after:bg-[#0571BA] xl:px-4 ${
+                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all hover:after:bg-brand-blue xl:px-4 ${
                     openDropdown === "categories" || hasCategoryFilter
-                      ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-                      : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
+                      ? "text-brand-orange after:w-8 hover:text-brand-blue"
+                      : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
                   }`}
                 >
                   Category
@@ -387,8 +387,8 @@ const Navbar = () => {
                             onFocus={() => setSelectedCategory(category)}
                             className={`flex items-center rounded-lg pr-2 transition ${
                               isSelected
-                                ? "bg-[#0571BA]/10"
-                                : "hover:bg-[#0571BA]/10"
+                                ? "bg-brand-blue/10"
+                                : "hover:bg-brand-blue/10"
                             }`}
                           >
                             <button
@@ -397,8 +397,8 @@ const Navbar = () => {
                               aria-current={isCategoryActive(category.name) ? "page" : undefined}
                               className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm transition-colors ${
                                 isSelected
-                                  ? "font-semibold text-[#0571BA]"
-                                  : "font-medium text-[#30271b] hover:text-[#0571BA]"
+                                  ? "font-semibold text-brand-blue"
+                                  : "font-medium text-[#30271b] hover:text-brand-blue"
                               }`}
                             >
                               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#fbf5e9]">
@@ -414,7 +414,7 @@ const Navbar = () => {
                               type="button"
                               aria-label={`Show ${category.name} subcategories`}
                               onClick={() => setSelectedCategory(category)}
-                              className="rounded-md p-2 text-[#0571BA] transition"
+                              className="rounded-md p-2 text-brand-blue transition"
                             >
                               <ChevronRight size={16} />
                             </button>
@@ -434,7 +434,7 @@ const Navbar = () => {
                               key={subcategory}
                               type="button"
                               onClick={() => handleCategoryClick(selectedCategory, subcategory)}
-                              className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-[#514638] transition hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
+                              className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-[#514638] transition hover:bg-brand-blue/10 hover:text-brand-blue"
                             >
                               {subcategory}
                             </button>
@@ -463,10 +463,10 @@ const Navbar = () => {
                   }
                   aria-expanded={openDropdown === "metals"}
                   style={{ fontWeight: 600 }}
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all hover:after:bg-[#0571BA] xl:px-4 ${
+                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all hover:after:bg-brand-blue xl:px-4 ${
                     openDropdown === "metals" || hasMetalFilter
-                      ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-                      : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
+                      ? "text-brand-orange after:w-8 hover:text-brand-blue"
+                      : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
                   }`}
                 >
                   Metal
@@ -481,7 +481,7 @@ const Navbar = () => {
                 {openDropdown === "metals" && (
                   <div className="absolute left-0 top-full z-50 w-[250px] rounded-xl border border-[#e6d5b2] bg-[#fffdf7] p-2 shadow-[0_12px_28px_rgba(30,50,35,0.16)]">
                     <div className="border-b border-[#eee4d0] px-4 py-3">
-                      <p className="font-serif text-base text-[#0571BA]">
+                      <p className="font-serif text-base text-brand-blue">
                         Shop by Metal
                       </p>
                     </div>
@@ -492,8 +492,8 @@ const Navbar = () => {
                         type="button"
                         onClick={() => handleMetalClick(metal.name)}
                         aria-current={isMetalActive(metal.name) ? "page" : undefined}
-                        className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm font-medium transition hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
-                          isMetalActive(metal.name) ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-[#30271b]"
+                        className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm font-medium transition hover:bg-brand-blue/10 hover:text-brand-blue ${
+                          isMetalActive(metal.name) ? "bg-brand-blue/10 text-brand-blue" : "text-[#30271b]"
                         }`}
                       >
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#efe5d4] bg-[#fbf5e9]">
@@ -521,10 +521,10 @@ const Navbar = () => {
                   aria-expanded={openDropdown === "pages"}
                   aria-haspopup="true"
                   style={{ fontWeight: 600 }}
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-[#F28900] after:transition-all hover:after:bg-[#0571BA] xl:px-4 ${
+                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-brand-orange after:transition-all hover:after:bg-brand-blue xl:px-4 ${
                     openDropdown === "pages" || isInfoPageActive
-                      ? "text-[#F28900] after:w-8 hover:text-[#0571BA]"
-                      : "text-[#0571BA] after:w-0 hover:text-[#0571BA] hover:after:w-7"
+                      ? "text-brand-orange after:w-8 hover:text-brand-blue"
+                      : "text-brand-blue after:w-0 hover:text-brand-blue hover:after:w-7"
                   }`}
                 >
                   Pages
@@ -545,8 +545,8 @@ const Navbar = () => {
                         className={({ isActive }) =>
                           `block rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                             isActive
-                              ? "bg-[#0571BA]/10 text-[#0571BA] hover:text-[#0571BA]"
-                              : "text-[#30271b] hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
+                              ? "bg-brand-blue/10 text-brand-blue hover:text-brand-blue"
+                              : "text-[#30271b] hover:bg-brand-blue/10 hover:text-brand-blue"
                           }`
                         }
                       >
@@ -565,11 +565,11 @@ const Navbar = () => {
               <div className="relative">
                 <form
                   onSubmit={handleSearch}
-                  className="flex w-[210px] items-center overflow-hidden rounded-full border border-[#0571BA] bg-white p-1 shadow-sm transition focus-within:ring-2 focus-within:ring-[#F28900]/40 xl:w-[260px] 2xl:w-[300px]"
+                  className="flex w-[210px] items-center overflow-hidden rounded-full border border-brand-blue bg-white p-1 shadow-sm transition focus-within:ring-2 focus-within:ring-brand-orange/40 xl:w-[260px] 2xl:w-[300px]"
                 >
                   <Search
                     size={20}
-                    className="ml-2 shrink-0 text-[#0571BA]"
+                    className="ml-2 shrink-0 text-brand-blue"
                   />
 
                   <input
@@ -585,13 +585,13 @@ const Navbar = () => {
                     aria-label="Search jewellery"
                     aria-controls="desktop-product-search-results"
                     aria-autocomplete="list"
-                    className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-xs text-black outline-none placeholder:text-[#6b7280]"
+                    className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-xs text-brand-black outline-none placeholder:text-[#6b7280]"
                   />
 
                   <button
                     type="submit"
                     aria-label="Submit search"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white transition hover:border-[#0571BA] hover:bg-[#F28900]"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue text-white transition hover:border-brand-blue hover:bg-brand-orange"
                   >
                     <Search size={20} />
                   </button>
@@ -606,7 +606,7 @@ const Navbar = () => {
                     closeMenus();
                     setAddEnquiryOpen(true);
                   }}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0571BA] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#F28900] hover:text-black"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-blue px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-orange hover:text-brand-black"
                 >
                   <MessageCircle size={16} />
                   Add Enquiry
@@ -617,14 +617,14 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-[#0571BA] transition"
+                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-brand-blue transition"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
                   <Heart size={21} />
                 </span>
                 {wishlistCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F28900] px-1 text-[10px] font-bold text-black">
+                  <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-orange px-1 text-[10px] font-bold text-brand-black">
                     {wishlistCount}
                   </span>
                 )}
@@ -639,7 +639,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[48px] flex-col items-center gap-1 text-[#0571BA] transition"
+                  className="group flex min-w-[48px] flex-col items-center gap-1 text-brand-blue transition"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
@@ -698,7 +698,7 @@ const Navbar = () => {
                           setAccountOpen(false);
                           navigate("/login");
                         }}
-                        className="w-full rounded-lg bg-[#0571BA] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F28900] hover:text-black"
+                        className="w-full rounded-lg bg-brand-blue px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-orange hover:text-brand-black"
                       >
                         Login / Register
                       </button>
@@ -718,11 +718,11 @@ const Navbar = () => {
                   setWishlistOpen(true);
                 }}
                 aria-label="Wishlist"
-                className="relative rounded-full p-2 text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
+                className="relative rounded-full p-2 text-brand-black hover:bg-brand-blue/10 hover:text-brand-blue"
               >
                 <Heart size={21} />
                 {wishlistCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F28900] px-1 text-[9px] text-black">
+                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-orange px-1 text-[9px] text-brand-black">
                     {wishlistCount}
                   </span>
                 )}
@@ -733,7 +733,7 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
-                className="rounded-full border border-[#0571BA] p-2 text-black transition hover:bg-[#F28900] hover:text-black"
+                className="rounded-full border border-brand-blue p-2 text-brand-black transition hover:bg-brand-orange hover:text-brand-black"
               >
                 {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
               </button>
@@ -744,9 +744,9 @@ const Navbar = () => {
           <div className="relative z-30 mb-3 lg:hidden">
             <form
               onSubmit={handleSearch}
-              className="flex items-center overflow-hidden rounded-full border border-[#0571BA] bg-white p-1"
+              className="flex items-center overflow-hidden rounded-full border border-brand-blue bg-white p-1"
             >
-              <Search size={19} className="ml-3 shrink-0 text-[#0571BA]" />
+              <Search size={19} className="ml-3 shrink-0 text-brand-blue" />
               <input
                 type="search"
                 value={search}
@@ -760,12 +760,12 @@ const Navbar = () => {
                 aria-label="Search jewellery"
                 aria-controls="mobile-product-search-results"
                 aria-autocomplete="list"
-                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-black outline-none placeholder:text-[#6b7280]"
+                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-brand-black outline-none placeholder:text-[#6b7280]"
               />
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F28900] bg-[#0571BA] text-white transition hover:border-[#0571BA] hover:bg-[#F28900]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange bg-brand-blue text-white transition hover:border-brand-blue hover:bg-brand-orange"
               >
                 <Search size={18} />
               </button>
@@ -781,7 +781,7 @@ const Navbar = () => {
                   closeMenus();
                   setAddEnquiryOpen(true);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0571BA] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#F28900] hover:text-black"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-orange hover:text-brand-black"
               >
                 <MessageCircle size={17} />
                 Add Enquiry
@@ -791,7 +791,7 @@ const Navbar = () => {
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
-            <div className="relative z-20 border-t border-[#0571BA] pb-5 pt-3 lg:hidden">
+            <div className="relative z-20 border-t border-brand-blue pb-5 pt-3 lg:hidden">
 
               <NavLink
                 to="/"
@@ -800,8 +800,8 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive
-                      ? "bg-[#0571BA]/10 text-[#0571BA]"
-                      : "text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
+                      ? "bg-brand-blue/10 text-brand-blue"
+                      : "text-brand-black hover:bg-brand-blue/10 hover:text-brand-blue"
                   }`
                 }
               >
@@ -814,8 +814,8 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive && !hasCollectionFilter
-                      ? "bg-[#0571BA]/10 text-[#0571BA]"
-                      : "text-black hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
+                      ? "bg-brand-blue/10 text-brand-blue"
+                      : "text-brand-black hover:bg-brand-blue/10 hover:text-brand-blue"
                   }`
                 }
               >
@@ -829,8 +829,8 @@ const Navbar = () => {
                     openDropdown === "categories" ? null : "categories"
                   )
                 }
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
-                  hasCategoryFilter ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-black"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-brand-blue/10 hover:text-brand-blue ${
+                  hasCategoryFilter ? "bg-brand-blue/10 text-brand-blue" : "text-brand-black"
                 }`}
               >
                 Category
@@ -843,15 +843,15 @@ const Navbar = () => {
               </button>
 
               {openDropdown === "categories" && (
-                <div className="ml-4 border-l-2 border-[#0571BA] pl-3">
+                <div className="ml-4 border-l-2 border-brand-blue pl-3">
                   {categories.map((category) => (
                     <button
                       key={category.id || category.catId}
                       type="button"
                       onClick={() => handleCategoryClick(category)}
                       aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
-                        isCategoryActive(category.name) ? "bg-[#0571BA]/10 font-semibold text-[#0571BA]" : "text-black/80"
+                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-brand-blue/10 hover:text-brand-blue ${
+                        isCategoryActive(category.name) ? "bg-brand-blue/10 font-semibold text-brand-blue" : "text-brand-black/80"
                       }`}
                     >
                       {category.name}
@@ -867,8 +867,8 @@ const Navbar = () => {
                     openDropdown === "metals" ? null : "metals"
                   )
                 }
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
-                  hasMetalFilter ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-black"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-brand-blue/10 hover:text-brand-blue ${
+                  hasMetalFilter ? "bg-brand-blue/10 text-brand-blue" : "text-brand-black"
                 }`}
               >
                 Metal
@@ -881,15 +881,15 @@ const Navbar = () => {
               </button>
 
               {openDropdown === "metals" && (
-                <div className="ml-4 border-l-2 border-[#0571BA] pl-3">
+                <div className="ml-4 border-l-2 border-brand-blue pl-3">
                   {metals.map((metal) => (
                     <button
                       key={metal.id}
                       type="button"
                       onClick={() => handleMetalClick(metal.name)}
                       aria-current={isMetalActive(metal.name) ? "page" : undefined}
-                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
-                        isMetalActive(metal.name) ? "bg-[#0571BA]/10 font-semibold text-[#0571BA]" : "text-black/80"
+                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-brand-blue/10 hover:text-brand-blue ${
+                        isMetalActive(metal.name) ? "bg-brand-blue/10 font-semibold text-brand-blue" : "text-brand-black/80"
                       }`}
                     >
                       {metal.name}
@@ -902,8 +902,8 @@ const Navbar = () => {
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
                 aria-expanded={openDropdown === "pages"}
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-[#0571BA]/10 hover:text-[#0571BA] ${
-                  isInfoPageActive ? "bg-[#0571BA]/10 text-[#0571BA]" : "text-black"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-brand-blue/10 hover:text-brand-blue ${
+                  isInfoPageActive ? "bg-brand-blue/10 text-brand-blue" : "text-brand-black"
                 }`}
               >
                 Pages
@@ -914,7 +914,7 @@ const Navbar = () => {
               </button>
 
               {openDropdown === "pages" && (
-                <div className="ml-4 border-l-2 border-[#0571BA] pl-3">
+                <div className="ml-4 border-l-2 border-brand-blue pl-3">
                   {INFO_PAGES.map((page) => (
                     <NavLink
                       key={page.to}
@@ -923,8 +923,8 @@ const Navbar = () => {
                       className={({ isActive }) =>
                         `block rounded-lg px-3 py-2.5 text-sm transition ${
                           isActive
-                            ? "bg-[#0571BA]/10 font-semibold text-[#0571BA] hover:text-[#0571BA]"
-                            : "text-black/80 hover:bg-[#0571BA]/10 hover:text-[#0571BA]"
+                            ? "bg-brand-blue/10 font-semibold text-brand-blue hover:text-brand-blue"
+                            : "text-brand-black/80 hover:bg-brand-blue/10 hover:text-brand-blue"
                         }`
                       }
                     >
@@ -940,7 +940,7 @@ const Navbar = () => {
                   closeMenus();
                   navigate(user ? "/profile" : "/login");
                 }}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#0571BA] px-4 py-3 text-sm font-semibold text-white hover:bg-[#F28900] hover:text-black"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-brand-blue px-4 py-3 text-sm font-semibold text-white hover:bg-brand-orange hover:text-brand-black"
               >
                 <UserRound size={17} />
                 {user ? "My Account" : "Login / Register"}
@@ -950,7 +950,7 @@ const Navbar = () => {
           )}
         </PageContainer>
 
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#0571BA]/30 via-[#F28900] to-[#0571BA]/30" />
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-brand-blue/30 via-brand-orange to-brand-blue/30" />
       </nav>
     </header>
     {addEnquiryOpen && (

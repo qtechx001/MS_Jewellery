@@ -21,21 +21,21 @@ const Header = () => {
 
           <div className="flex flex-1 items-center justify-center gap-4 sm:gap-6">
 
-            <span className="flex shrink-0 items-center gap-2 transition-colors duration-300 hover:text-[#0571BA]">
+            <span className="flex shrink-0 items-center gap-2 transition-colors duration-300 hover:text-brand-blue">
               <Gem size={16} className="top-brand-header__orange" />
               <span>TIMELESS DESIGNS</span>
             </span>
 
             <span className="top-brand-header__divider hidden h-4 w-px sm:block" />
 
-            <span className="hidden items-center gap-2 transition-colors duration-300 hover:text-[#0571BA] sm:flex">
+            <span className="hidden items-center gap-2 transition-colors duration-300 hover:text-brand-blue sm:flex">
               <Sparkles size={16} className="top-brand-header__orange" />
               <span>MADE FOR EVERY MOMENT</span>
             </span>
 
             <span className="top-brand-header__divider hidden h-4 w-px md:block" />
 
-            <span className="hidden items-center gap-2 transition-colors duration-300 hover:text-[#0571BA] md:flex">
+            <span className="hidden items-center gap-2 transition-colors duration-300 hover:text-brand-blue md:flex">
               <Headset size={16} className="top-brand-header__orange" />
               <span>PERSONAL SERVICE</span>
             </span>
