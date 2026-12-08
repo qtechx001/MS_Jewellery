@@ -6,11 +6,8 @@ import {
   CircleDollarSign,
   Clock3,
   Eye,
-  FileText,
-  Gem,
   Mail,
   Phone,
-  ShoppingBag,
   TriangleAlert,
   UserRound
 } from "lucide-react";
@@ -19,13 +16,6 @@ import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import { getLoanCustomerSummary } from "../Loanmanagements/loanCustomerSummary";
 import { isLoanOverdue } from "../Loanmanagements/loanPolicy";
-
-const TABS = [
-  { key: "overview", label: "Overview", icon: UserRound },
-  { key: "loans", label: "Loan Customer", icon: Gem, source: "Loan Customers" },
-  { key: "orders", label: "Take Order", icon: ShoppingBag, source: "Take Order Customers" },
-  { key: "bills", label: "Billing", icon: FileText, source: "Billing Customers" }
-];
 
 const SOURCE_LABELS = {
   users: "Registered Users",
@@ -37,7 +27,6 @@ const SOURCE_LABELS = {
 export default function UserDetails() {
   const { state } = useLocation();
   const customer = state?.customer;
-  const [activeTab, setActiveTab] = useState("overview");
   const [loanData, setLoanData] = useState({ key: "", loans: [], error: "" });
 
   useEffect(() => {
@@ -100,104 +89,96 @@ export default function UserDetails() {
     if (Number(bill.balanceDue) <= 0) summary.paidCount += 1;
     return summary;
   }, { totalAmount: 0, paidAmount: 0, balanceDue: 0, paidCount: 0 });
-  const isLoanSummary = activeTab === "overview" || activeTab === "loans";
-  const summaryTitle = activeTab === "orders"
-    ? "Take Order Summary"
-    : activeTab === "bills"
-      ? "Billing Summary"
-      : "Loan Summary";
-  const summaryCards = activeTab === "orders"
-    ? [
-      {
-        label: "Total Order Amount",
-        value: formatCurrency(orderSummary?.totalAmount || 0),
-        detail: "Total value of take orders",
-        icon: CircleDollarSign,
-        color: "emerald"
-      },
-      {
-        label: "Total Paid",
-        value: formatCurrency(orderSummary?.paidAmount || 0),
-        detail: "Paid toward take orders",
-        icon: CircleCheck,
-        color: "sky"
-      },
-      {
-        label: "Balance Due",
-        value: formatCurrency(orderSummary?.balanceDue || 0),
-        detail: "Outstanding order balance",
-        icon: Clock3,
-        color: "amber"
-      },
-      {
-        label: "Completed Orders",
-        value: (orderSummary?.completedCount || 0).toLocaleString("en-IN"),
-        detail: "Completed take orders",
-        icon: CircleCheck,
-        color: "rose"
-      }
-    ]
-    : activeTab === "bills"
-      ? [
-        {
-          label: "Total Billed",
-          value: formatCurrency(billingSummary?.totalAmount || 0),
-          detail: "Total linked invoice value",
-          icon: CircleDollarSign,
-          color: "emerald"
-        },
-        {
-          label: "Total Paid",
-          value: formatCurrency(billingSummary?.paidAmount || 0),
-          detail: "Paid on linked invoices",
-          icon: CircleCheck,
-          color: "sky"
-        },
-        {
-          label: "Balance Due",
-          value: formatCurrency(billingSummary?.balanceDue || 0),
-          detail: "Outstanding invoice balance",
-          icon: Clock3,
-          color: "amber"
-        },
-        {
-          label: "Paid Bills",
-          value: (billingSummary?.paidCount || 0).toLocaleString("en-IN"),
-          detail: "Fully paid linked invoices",
-          icon: CircleCheck,
-          color: "rose"
-        }
-      ]
-      : [
-        {
-          label: "Total Paid",
-          value: cardValue(formatCurrency(loanSummary.amountPaidCents / 100)),
-          detail: "Recorded loan repayments",
-          icon: CircleDollarSign,
-          color: "emerald"
-        },
-        {
-          label: "Loan Pending",
-          value: cardValue(formatCurrency(loanSummary.pendingAmountCents / 100)),
-          detail: "Outstanding loan principal",
-          icon: Clock3,
-          color: "amber"
-        },
-        {
-          label: "Overdue",
-          value: cardValue(overdueLoans.toLocaleString("en-IN")),
-          detail: "Loans past maturity and grace period",
-          icon: TriangleAlert,
-          color: "rose"
-        },
-        {
-          label: "Completed",
-          value: cardValue(loanSummary.completedLoans.toLocaleString("en-IN")),
-          detail: "Completed or released loans",
-          icon: CircleCheck,
-          color: "sky"
-        }
-      ];
+  const loanCards = [
+    {
+    label: "Total Paid",
+    value: cardValue(formatCurrency(loanSummary.amountPaidCents / 100)),
+    detail: "Recorded loan repayments",
+    icon: CircleDollarSign,
+    color: "emerald"
+    },
+    {
+    label: "Loan Pending",
+    value: cardValue(formatCurrency(loanSummary.pendingAmountCents / 100)),
+    detail: "Outstanding loan principal",
+    icon: Clock3,
+    color: "amber"
+    },
+    {
+    label: "Overdue Loans",
+    value: cardValue(overdueLoans.toLocaleString("en-IN")),
+    detail: "Past maturity and grace period",
+    icon: TriangleAlert,
+    color: "rose"
+    },
+    {
+    label: "Completed Loans",
+    value: cardValue(loanSummary.completedLoans.toLocaleString("en-IN")),
+    detail: "Completed or released loans",
+    icon: CircleCheck,
+    color: "sky"
+    }
+  ];
+  const orderCards = [
+    {
+    label: "Total Order Amount",
+    value: formatCurrency(orderSummary?.totalAmount || 0),
+    detail: "Total value of take orders",
+    icon: CircleDollarSign,
+    color: "emerald"
+    },
+    {
+    label: "Total Paid",
+    value: formatCurrency(orderSummary?.paidAmount || 0),
+    detail: "Paid toward take orders",
+    icon: CircleCheck,
+    color: "sky"
+    },
+    {
+    label: "Balance Due",
+    value: formatCurrency(orderSummary?.balanceDue || 0),
+    detail: "Outstanding order balance",
+    icon: Clock3,
+    color: "amber"
+    },
+    {
+    label: "Completed Orders",
+    value: (orderSummary?.completedCount || 0).toLocaleString("en-IN"),
+    detail: "Completed take orders",
+    icon: CircleCheck,
+    color: "rose"
+    }
+  ];
+  const billingCards = [
+    {
+    label: "Total Billed",
+    value: formatCurrency(billingSummary.totalAmount),
+    detail: "Total linked invoice value",
+    icon: CircleDollarSign,
+    color: "emerald"
+    },
+    {
+    label: "Total Paid",
+    value: formatCurrency(billingSummary.paidAmount),
+    detail: "Paid on linked invoices",
+    icon: CircleCheck,
+    color: "sky"
+    },
+    {
+    label: "Balance Due",
+    value: formatCurrency(billingSummary.balanceDue),
+    detail: "Outstanding invoice balance",
+    icon: Clock3,
+    color: "amber"
+    },
+    {
+    label: "Paid Bills",
+    value: billingSummary.paidCount.toLocaleString("en-IN"),
+    detail: "Fully paid linked invoices",
+    icon: CircleCheck,
+    color: "rose"
+    }
+  ];
 
   return (
     <section className="mx-auto max-w-7xl space-y-5 p-2">
@@ -218,84 +199,48 @@ export default function UserDetails() {
         </Link>
       </header>
 
-      <section aria-label={`${summaryTitle} for ${customer.name || "customer"}`}>
-        <div className="mb-3">
-          <h2 className="text-lg font-extrabold text-slate-900">{summaryTitle}</h2>
-          <p className="text-xs text-slate-500">Amounts update to match the selected customer tab.</p>
-        </div>
-        {isLoanSummary && loanError && (
-          <p role="alert" className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            Loan summary unavailable: {loanError}
-          </p>
-        )}
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {summaryCards.map((card) => <SummaryCard key={card.label} {...card} />)}
-        </div>
-      </section>
+      <Overview customer={customer} />
+      <nav aria-label="Customer detail sections" className="flex flex-wrap gap-2">
+        <SectionLink href="#customer-loans" label="Loans" count={loanLoading ? "…" : loans.length} />
+        <SectionLink href="#customer-orders" label="Take orders" count={orderSummary?.count || 0} />
+        <SectionLink href="#customer-bills" label="Billing" count={customerBills.length} />
+      </nav>
+      <SummarySection id="customer-loans" title="Loan Summary" cards={loanCards}>
+        <CustomerLoanHistory loans={loans} loading={loanLoading} error={loanError} />
+      </SummarySection>
+      <SummarySection id="customer-orders" title="Take Order Summary" cards={orderCards}>
+        <CustomerTakeOrderHistory orders={orderSummary?.orders || []} />
+      </SummarySection>
+      <SummarySection id="customer-bills" title="Billing Summary" cards={billingCards}>
+        <CustomerBillingHistory bills={customerBills} />
+      </SummarySection>
+    </section>
+  );
+}
 
-      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <nav
-          aria-label="Customer details sections"
-          role="tablist"
-          aria-orientation="vertical"
-          className="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm lg:flex-col lg:overflow-visible"
-        >
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const selected = activeTab === tab.key;
-            const count = !tab.source
-              ? null
-              : tab.key === "loans"
-                ? loanLoading ? "…" : loanError ? "!" : loans.length
-                : tab.key === "bills"
-                  ? customerBills.length
-                : customer.sources?.[tab.key]?.count || 0;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                id={`customer-tab-${tab.key}`}
-                aria-selected={selected}
-                aria-controls="customer-details-panel"
-                onClick={() => setActiveTab(tab.key)}
-                className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${
-                  selected
-                    ? "bg-[#073553] text-white shadow-sm"
-                    : "text-slate-600 hover:bg-emerald-50 hover:text-[#073553]"
-                }`}
-              >
-                <Icon size={18} className="shrink-0" aria-hidden="true" />
-                <span className="flex-1">{tab.label}</span>
-                {count !== null && (
-                  <span className={`rounded-full px-2 py-0.5 text-xs ${selected ? "bg-white/15 text-white" : "bg-slate-100 text-slate-500"}`}>
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+function SectionLink({ href, label, count }) {
+  return (
+    <a
+      href={href}
+      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#084c77] shadow-sm transition hover:border-[#1687C8] hover:bg-sky-50"
+    >
+      {label}
+      <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs text-[#084c77]">{count}</span>
+    </a>
+  );
+}
 
-        <section
-          id="customer-details-panel"
-          role="tabpanel"
-          aria-labelledby={`customer-tab-${activeTab}`}
-          className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-        >
-          {activeTab === "overview" ? (
-            <Overview customer={customer} />
-          ) : activeTab === "loans" ? (
-            <CustomerLoanHistory loans={loans} loading={loanLoading} error={loanError} />
-          ) : activeTab === "orders" ? (
-            <CustomerTakeOrderHistory orders={customer.sources?.orders?.orders || []} />
-          ) : activeTab === "bills" ? (
-            <CustomerBillingHistory bills={customerBills} />
-          ) : (
-            <SourceDetails source={activeTab} details={customer.sources?.[activeTab]} />
-          )}
-        </section>
+function SummarySection({ id, title, cards, children }) {
+  return (
+    <section id={id} aria-label={title} className="scroll-mt-24 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div>
+        <h2 className="text-lg font-extrabold text-slate-900">{title}</h2>
+        <p className="mt-1 text-xs text-slate-500">Customer records and totals for this section.</p>
       </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card) => <SummaryCard key={card.label} {...card} />)}
+      </div>
+      {children}
     </section>
   );
 }
@@ -559,15 +504,30 @@ function CustomerBillingHistory({ bills }) {
 }
 
 function Overview({ customer }) {
+  const healthClass = customer.healthStatus === "Good"
+    ? "bg-emerald-100 text-emerald-800"
+    : customer.healthStatus === "Average"
+      ? "bg-amber-100 text-amber-800"
+      : customer.healthStatus === "Bad"
+        ? "bg-rose-100 text-rose-800"
+        : "bg-slate-100 text-slate-600";
   return (
-    <div className="space-y-6">
+    <section aria-label={`Overview for ${customer.name || "customer"}`} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#084c77]">Customer overview</p>
         <h2 className="mt-1 text-xl font-black text-slate-900">Contact information</h2>
         <p className="mt-1 text-sm text-slate-500">Latest activity: {formatDate(customer.date)}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <article className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Customer status</p>
+          <p className="mt-2">
+            <span className={`inline-flex rounded-full px-3 py-1 text-sm font-bold ${healthClass}`}>
+              {customer.healthStatus || "Unavailable"}
+            </span>
+          </p>
+        </article>
         <article className="rounded-xl border border-slate-200 bg-slate-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Phone</p>
           <p className="mt-2 flex items-center gap-2 break-all text-sm font-semibold text-slate-800">
@@ -597,61 +557,7 @@ function Overview({ customer }) {
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function SourceDetails({ source, details }) {
-  const sourceLabel = SOURCE_LABELS[source] || source;
-  if (!details) {
-    return (
-      <div className="py-4">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#084c77]">{sourceLabel}</p>
-        <h2 className="mt-1 text-xl font-black text-slate-900">No linked records</h2>
-        <p className="mt-2 text-sm text-slate-500">This customer has no records in this section.</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#084c77]">{sourceLabel}</p>
-          <h2 className="mt-1 text-xl font-black text-slate-900">
-            {details.count} record{details.count === 1 ? "" : "s"}
-          </h2>
-        </div>
-        <Link
-          to={details.to}
-          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-[#084c77] transition hover:bg-emerald-50"
-        >
-          Open records <ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
-      </div>
-      {details.status?.length > 0 && (
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Status</h3>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {details.status.map((status) => (
-              <span key={status} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                {status}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-      {details.records?.length > 0 && (
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Record references</h3>
-          <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
-            {details.records.map((record, index) => (
-              <li key={`${record}-${index}`} className="px-4 py-3 text-sm font-medium text-slate-700">{record}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
+    </section>
   );
 }
 

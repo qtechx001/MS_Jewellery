@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronLeft,
@@ -16,6 +16,11 @@ import {
 import api from "../../api";
 import DateRangeFilter from "../Components/DateRangeFilter";
 import { resolveDatePreset } from "../Components/dateRange";
+import {
+  getCustomerHealthStatus,
+  getCustomerIdentityKeys,
+  isCustomerHealthStatus
+} from "./customerHealth";
 
 const CATEGORIES = [
   { key: "users", label: "Registered Users", icon: UsersRound },
@@ -55,20 +60,6 @@ const CATEGORY_CARD_THEMES = {
   }
 };
 
-function getIdentityKeys(customer) {
-  const phone = String(customer.phone || "").replace(/\D/g, "");
-  const normalizedPhone = phone.length === 12 && phone.startsWith("91")
-    ? phone.slice(2)
-    : phone.length === 11 && phone.startsWith("0")
-      ? phone.slice(1)
-      : phone;
-  const email = String(customer.email || "").trim().toLowerCase();
-  return [
-    normalizedPhone ? `phone:${normalizedPhone}` : "",
-    email ? `email:${email}` : ""
-  ].filter(Boolean);
-}
-
 function getUniqueCustomers(lists) {
   const groups = new Map();
   const identityIndex = new Map();
@@ -76,7 +67,7 @@ function getUniqueCustomers(lists) {
 
   Object.entries(lists).forEach(([source, records]) => {
     records.forEach((record) => {
-      const identityKeys = getIdentityKeys(record);
+      const identityKeys = getCustomerIdentityKeys(record);
       const group = identityKeys
         .map((key) => identityIndex.get(key))
         .find(Boolean);
@@ -267,7 +258,12 @@ function normalizeBills(data) {
     const billCustomers = customers.length ? customers : [{ name: "Guest Customer" }];
     const totalAmount = Math.max(0, Number(bill.total_amount) || 0);
     const paidAmount = Math.max(0, Math.min(Number(bill.paid_amount) || 0, totalAmount));
-    const balanceDue = Math.max(0, totalAmount - paidAmount);
+    const reportedBalance = bill.balance_due == null || bill.balance_due === ""
+      ? Number.NaN
+      : Number(bill.balance_due);
+    const balanceDue = Math.max(0, Number.isFinite(reportedBalance)
+      ? reportedBalance
+      : totalAmount - paidAmount);
     const paymentStatus = bill.payment_status
       || (balanceDue <= 0 ? "Paid" : paidAmount > 0 ? "Partially Paid" : "Unpaid");
 
@@ -310,9 +306,12 @@ export default function UserManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [riskRecords, setRiskRecords] = useState(null);
+  const [riskError, setRiskError] = useState("");
+  const riskRecordsLoaded = useRef(false);
 
-  const loadCustomers = useCallback(async () => {
-    await Promise.all(LIST_LOADERS.map(async ([key, path, normalize, label]) => {
+  const loadCustomers = useCallback(async (refreshRiskRecords = false) => {
+    const listLoads = LIST_LOADERS.map(async ([key, path, normalize, label]) => {
       try {
         const { data } = await api.get(path, {
           params: { startDate: dateRange.startDate, endDate: dateRange.endDate }
@@ -332,7 +331,34 @@ export default function UserManagement() {
           [key]: error.response?.data?.message || error.message || `Could not load ${label.toLowerCase()}.`
         }));
       }
-    }));
+    });
+    const riskLoad = refreshRiskRecords || !riskRecordsLoaded.current ? (async () => {
+      try {
+        const [loansResponse, ordersResponse, billsResponse] = await Promise.all([
+          api.get("/loans"),
+          api.get("/tack-orders"),
+          api.get("/billings")
+        ]);
+        setRiskRecords({
+          loans: getRecords(loansResponse.data, "Loan records").map((loan) => ({
+            ...loan,
+            phone: loan.customer_mobile || loan.mobile || "",
+            email: loan.customer_email || loan.email || ""
+          })),
+          orders: normalizeOrders(ordersResponse.data),
+          bills: normalizeBills(billsResponse.data)
+        });
+        riskRecordsLoaded.current = true;
+        setRiskError("");
+      } catch (error) {
+        console.error("Failed to load all-time customer health records:", error);
+        riskRecordsLoaded.current = false;
+        setRiskRecords(null);
+        setRiskError(error.response?.data?.message || error.message || "Could not load customer health records.");
+      }
+    })() : Promise.resolve();
+
+    await Promise.all([...listLoads, riskLoad]);
 
     setLoading(false);
     setRefreshing(false);
@@ -345,34 +371,37 @@ export default function UserManagement() {
   const refreshCustomers = () => {
     setErrors({});
     setRefreshing(true);
-    void loadCustomers();
+    void loadCustomers(true);
   };
 
   const uniqueCustomers = useMemo(() => getUniqueCustomers(lists), [lists]);
+  const healthStatusByCustomer = useMemo(() => new Map(uniqueCustomers.map((customer) => [
+    customer.id,
+    getCustomerHealthStatus(customer, riskRecords)
+  ])), [uniqueCustomers, riskRecords]);
   const currentCategory = activeCategory === "all"
     ? ALL_CUSTOMERS
     : CATEGORIES.find((category) => category.key === activeCategory) || ALL_CUSTOMERS;
-  const statusOptions = useMemo(() => [...new Set(uniqueCustomers.flatMap((customer) =>
-    Object.values(customer.sources).flatMap((source) => source.status)
-  ))].sort((a, b) => a.localeCompare(b)), [uniqueCustomers]);
+  const statusOptions = ["Good", "Average", "Bad"];
   const filteredCustomers = useMemo(() => {
     const query = search.trim().toLowerCase();
     return uniqueCustomers.filter((customer) => {
       const belongsToCategory = activeCategory === "all" || Boolean(customer.sources[activeCategory]);
-      const hasStatus = statusFilter === "all" || Object.values(customer.sources)
-        .some((source) => source.status.includes(statusFilter));
+      const healthStatus = healthStatusByCustomer.get(customer.id);
+      const hasStatus = statusFilter === "all"
+        || (isCustomerHealthStatus(statusFilter) && healthStatus === statusFilter);
       const matchesSearch = !query || [
         customer.name,
         customer.phone,
         customer.email,
-        ...Object.entries(customer.sources).flatMap(([source, details]) => [
-          CATEGORIES.find((category) => category.key === source)?.label,
-          ...details.status
-        ])
+        healthStatus,
+        ...Object.keys(customer.sources).map((source) => (
+          CATEGORIES.find((category) => category.key === source)?.label
+        ))
       ].some((value) => String(value || "").toLowerCase().includes(query));
       return belongsToCategory && hasStatus && matchesSearch;
     });
-  }, [activeCategory, search, statusFilter, uniqueCustomers]);
+  }, [activeCategory, healthStatusByCustomer, search, statusFilter, uniqueCustomers]);
   const totalPages = Math.ceil(filteredCustomers.length / PAGE_SIZE);
   const safePage = Math.min(currentPage, Math.max(totalPages, 1));
   const visibleCustomers = filteredCustomers.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
@@ -524,6 +553,11 @@ export default function UserManagement() {
       </div>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {riskError && (
+          <div role="alert" className="m-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            Customer health statuses are unavailable: {riskError}
+          </div>
+        )}
         {errors[activeCategory] && (
           <div role="alert" className="m-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             Could not load {currentCategory.label.toLowerCase()}: {errors[activeCategory]}
@@ -554,18 +588,12 @@ export default function UserManagement() {
                     <td className="px-5 py-4 text-slate-600">{customer.phone || "—"}</td>
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap gap-1.5">
-                        {Object.entries(customer.sources).flatMap(([source, details]) => (
-                          details.status.map((status) => (
-                            <span key={`${source}-${status}`} className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                              {status}
-                            </span>
-                          ))
-                        ))}
+                        <CustomerHealthBadge status={healthStatusByCustomer.get(customer.id)} />
                       </div>
                     </td>
                     <td className="px-5 py-4 text-slate-600">{formatDate(customer.date)}</td>
                     <td className="px-5 py-4 text-right">
-                      <CustomerLinks customer={customer} />
+                      <CustomerLinks customer={customer} healthStatus={healthStatusByCustomer.get(customer.id)} />
                     </td>
                   </tr>
                 ))}
@@ -596,16 +624,10 @@ export default function UserManagement() {
                   <p className="mt-1 text-xs text-slate-500">{customer.phone}</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {Object.entries(customer.sources).flatMap(([source, details]) => (
-                    details.status.map((status) => (
-                      <span key={`${source}-${status}`} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                        {status}
-                      </span>
-                    ))
-                  ))}
+                  <CustomerHealthBadge status={healthStatusByCustomer.get(customer.id)} />
                 </div>
                 <div className="mt-4 flex justify-end border-t border-slate-100 pt-2">
-                  <CustomerLinks customer={customer} />
+                  <CustomerLinks customer={customer} healthStatus={healthStatusByCustomer.get(customer.id)} />
                 </div>
               </article>
             ))}
@@ -648,12 +670,30 @@ export default function UserManagement() {
   );
 }
 
-function CustomerLinks({ customer }) {
+function CustomerHealthBadge({ status }) {
+  const colorClass = status === "Good"
+    ? "bg-emerald-100 text-emerald-800"
+    : status === "Average"
+      ? "bg-amber-100 text-amber-800"
+      : status === "Bad"
+        ? "bg-rose-100 text-rose-800"
+        : "bg-slate-100 text-slate-600";
+  return (
+    <span
+      title="Customer health based on unpaid bills and loan status"
+      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${colorClass}`}
+    >
+      {status || "Unknown"}
+    </span>
+  );
+}
+
+function CustomerLinks({ customer, healthStatus }) {
   return (
     <div className="flex justify-end">
       <Link
         to="/admin/users/management/details"
-        state={{ customer }}
+        state={{ customer: { ...customer, healthStatus } }}
         aria-label={`View details for ${customer.name}`}
         title="View customer details"
         className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[#084c77] transition hover:bg-emerald-50"

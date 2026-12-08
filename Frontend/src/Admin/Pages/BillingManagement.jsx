@@ -9,6 +9,7 @@ import { DEFAULT_RECEIPT_SETTINGS, getReceiptSettings } from "./receiptSettings"
 import { formatCompactCurrency, formatCurrency as currency, roundCurrency } from "../../utils/currency";
 import { getProductImageUrl } from "../../Components/Home/productDisplay";
 import { downloadXlsx, readXlsxRows } from "../../utils/xlsxWorkbook";
+import { matchesBillDueFilter } from "./billingFilters";
 
 const EMPTY_CUSTOMER = { name: "", phone: "", email: "", address: "" };
 const EMPTY_PRODUCT = {
@@ -782,6 +783,7 @@ export default function BillingManagement() {
   });
   const [billSearch, setBillSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("ALL");
+  const [dueFilter, setDueFilter] = useState("ALL");
   const [billView, setBillView] = useState("list");
   const [currentPage, setCurrentPage] = useState(1);
   const billsPerPage = 10;
@@ -1310,6 +1312,7 @@ export default function BillingManagement() {
     const query = billSearch.trim().toLowerCase();
     return bills.filter((bill) => {
       if (paymentFilter !== "ALL" && bill.payment_type !== paymentFilter) return false;
+      if (!matchesBillDueFilter(bill, dueFilter)) return false;
       if (!query) return true;
       const searchableValues = [
         bill.invoice_no,
@@ -1320,7 +1323,7 @@ export default function BillingManagement() {
       ];
       return searchableValues.some((value) => String(value || "").toLowerCase().includes(query));
     });
-  }, [bills, billSearch, paymentFilter]);
+  }, [bills, billSearch, dueFilter, paymentFilter]);
   const totalPages = Math.ceil(visibleBills.length / billsPerPage);
   const activePage = Math.min(currentPage, Math.max(totalPages, 1));
   const paginatedBills = useMemo(
@@ -2079,8 +2082,8 @@ export default function BillingManagement() {
               </article>
             ))}
           </section>
-          <section aria-label="Search and filter bills" className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-            <label className="relative min-w-[220px] flex-1 sm:max-w-[480px]">
+          <section aria-label="Search and filter bills" className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-2.5 sm:p-4">
+            <label className="relative min-w-[200px] flex-1">
               <FiSearch aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
@@ -2094,8 +2097,8 @@ export default function BillingManagement() {
                 className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
               />
             </label>
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-              <DateRangeFilter onApply={(range) => {
+            <div className="ml-auto flex shrink-0 flex-nowrap items-center justify-end gap-2">
+              <DateRangeFilter compact className="w-40 shrink-0" onApply={(range) => {
                 setCurrentPage(1);
                 setDateRange(range);
               }} />
@@ -2106,11 +2109,24 @@ export default function BillingManagement() {
                   setPaymentFilter(event.target.value);
                 }}
                 aria-label="Filter bills by payment type"
-                className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
+                className="h-[52px] min-w-[160px] shrink-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="ALL">All Payment Types</option>
                 <option value="FULL_PAYMENT">Full Payment</option>
                 <option value="EXCHANGE_GOLD">Exchange Gold</option>
+              </select>
+              <select
+                value={dueFilter}
+                onChange={(event) => {
+                  setCurrentPage(1);
+                  setDueFilter(event.target.value);
+                }}
+                aria-label="Filter bills by due status"
+                className="h-[52px] min-w-[150px] shrink-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
+              >
+                <option value="ALL">All Due Statuses</option>
+                <option value="DUE">Due Customers</option>
+                <option value="SETTLED">No Due</option>
               </select>
               <div role="group" aria-label="Bill view" className="flex h-[52px] items-center rounded-xl bg-slate-100 p-1">
                 <button
@@ -2145,7 +2161,7 @@ export default function BillingManagement() {
                 onClick={() => importFileRef.current?.click()}
                 disabled={importing || catalogLoading}
                 title="Import new bills from the billing template. Imported bills start unpaid."
-                className="inline-flex h-[52px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-[52px] shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FiUpload size={17} /> {importing ? "Importing..." : "Import Excel"}
               </button>
@@ -2154,7 +2170,7 @@ export default function BillingManagement() {
                 onClick={exportBills}
                 disabled={!visibleBills.length || importing}
                 title="Export all bills matching the current filters, not only this page."
-                className="inline-flex h-[52px] items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-[52px] shrink-0 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <FiDownload size={17} /> Export Excel
               </button>
