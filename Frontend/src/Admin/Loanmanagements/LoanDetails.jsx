@@ -15,7 +15,8 @@ const dateText = (value) => value ? new Date(value).toLocaleDateString("en-IN") 
 const DETAIL_TABS = [
   { id: "loan", label: "Loan & Jewellery" },
   { id: "customer", label: "Customer" },
-  { id: "terms", label: "Contract Terms" }
+  { id: "terms", label: "Contract Terms" },
+  { id: "breakdown", label: "Month-wise Breakdown" }
 ];
 
 function Detail({ label, value }) {
@@ -28,6 +29,10 @@ export default function LoanDetails() {
   const [loading, setLoading] = useState(true);
   const [goldImage, setGoldImage] = useState(null);
   const [activeTab, setActiveTab] = useState("loan");
+  const [monthlyBreakdown, setMonthlyBreakdown] = useState(null);
+  const [breakdownForLoanId, setBreakdownForLoanId] = useState("");
+  const [breakdownLoading, setBreakdownLoading] = useState(false);
+  const [breakdownError, setBreakdownError] = useState("");
   const tabRefs = useRef([]);
 
   useEffect(() => {
@@ -76,6 +81,29 @@ export default function LoanDetails() {
     : isAwaitingGoldRelease
       ? "Paid · Awaiting Gold Release"
       : loan.loan_status;
+  const loadMonthlyBreakdown = () => {
+    if (breakdownLoading || (breakdownForLoanId === id && monthlyBreakdown)) return;
+    setBreakdownLoading(true);
+    setBreakdownError("");
+    setMonthlyBreakdown(null);
+    api.get(`/loans/${id}/monthly-breakdown`)
+      .then(({ data }) => {
+        if (!data || !Array.isArray(data.months)) {
+          throw new Error("The server returned an invalid monthly loan breakdown.");
+        }
+        setMonthlyBreakdown(data);
+        setBreakdownForLoanId(id);
+      })
+      .catch((error) => {
+        console.error("Failed to load monthly loan breakdown:", error);
+        setBreakdownError(error.response?.data?.message || error.message || "Could not load the monthly loan breakdown.");
+      })
+      .finally(() => setBreakdownLoading(false));
+  };
+  const selectTab = (tabId) => {
+    setActiveTab(tabId);
+    if (tabId === "breakdown") loadMonthlyBreakdown();
+  };
   const handleTabKeyDown = (event, index) => {
     let nextIndex = index;
     if (event.key === "ArrowRight") nextIndex = (index + 1) % DETAIL_TABS.length;
@@ -84,7 +112,7 @@ export default function LoanDetails() {
     else if (event.key === "End") nextIndex = DETAIL_TABS.length - 1;
     else return;
     event.preventDefault();
-    setActiveTab(DETAIL_TABS[nextIndex].id);
+    selectTab(DETAIL_TABS[nextIndex].id);
     tabRefs.current[nextIndex]?.focus();
   };
 
@@ -127,7 +155,7 @@ export default function LoanDetails() {
               aria-selected={selected}
               aria-controls={`loan-detail-panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => selectTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
               className={`shrink-0 rounded-lg px-4 py-3 text-left text-sm font-semibold transition md:w-full ${
                 selected
@@ -161,12 +189,13 @@ export default function LoanDetails() {
         <h2 className="mb-4 font-bold text-[#0A3556]">Pledged Jewellery & Loan Amount</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label="Gold Pledge Number" value={loan.gold_pledge_number} />
-          <Detail label="Jewellery Type" value={loan.jewellery_type} />
+          <Detail label="Pledged Products" value={loan.jewellery_type} />
           <Detail label="Metal Type" value={loan.metal_type || "Gold"} />
           <Detail label={`${loan.metal_type || "Gold"} Purity / Quality`} value={loan.gold_purity} />
           <Detail label="Gross Weight" value={`${loan.gross_weight} ${loan.rate_unit === "carat" ? "ct" : "g"}`} />
           <Detail label="Stone Weight" value={`${loan.stone_weight} ${loan.rate_unit === "carat" ? "ct" : "g"}`} />
           <Detail label={`Net ${loan.metal_type || "Gold"} Weight`} value={`${loan.net_gold_weight} ${loan.rate_unit === "carat" ? "ct" : "g"}`} />
+          <Detail label="Total Value" value={money(loan.gold_total_value ?? loan.gold_valuation)} />
           <Detail label={`${loan.metal_type || "Gold"} Valuation`} value={money(loan.gold_valuation)} />
           {loan.gold_rate_per_gram != null && <Detail label="Applied Rate Snapshot" value={`${money(loan.gold_rate_per_gram)} / ${loan.rate_unit === "carat" ? "carat" : "g"}`} />}
           {loan.gold_rate_date && <Detail label="Rate Date" value={dateText(loan.gold_rate_date)} />}
@@ -191,6 +220,12 @@ export default function LoanDetails() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label="Interest Type" value={String(loan.interest_type || "").replaceAll("_", " ")} />
           <Detail label="Interest Rate" value={`${rateText(loan.interest_rate)}% / ${String(loan.interest_frequency || "").replaceAll("_", " ")}`} />
+          <Detail
+            label="First-Month Interest Status"
+            value={Number(loan.first_month_interest_collected) === 1
+              ? `Collected${loan.first_month_interest_collected_until ? ` · waived through ${dateText(loan.first_month_interest_collected_until)}` : ""}`
+              : "Not collected"}
+          />
           {loan.custom_period_days != null && <Detail label="Custom Interest Period" value={`${loan.custom_period_days} days`} />}
           <Detail label="Calculation Start" value={dateText(loan.interest_calculation_start_date)} />
           <Detail label="Day-Count Convention" value={loan.day_count_convention} />
@@ -213,6 +248,83 @@ export default function LoanDetails() {
           : loan.release_status === "Released with Balance"
             ? <Link to={`/admin/loans/completeloan/${loan.id}`} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 hover:bg-amber-100"><FiCalendar /> View gold release and collect balance</Link>
             : loan.release_status !== "Released" && <Link to={`/admin/loans/loanreniwel/${loan.id}`} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100"><FiCalendar /> Review payment and renew loan</Link>}
+      </section>
+      )}
+      {activeTab === "breakdown" && (
+      <section id="loan-detail-panel-breakdown" role="tabpanel" aria-labelledby="loan-detail-tab-breakdown" tabIndex={0} className="min-w-0 rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+        <h2 className="font-bold text-[#0A3556]">Month-wise Loan Breakdown</h2>
+        <p className="mt-1 text-sm leading-relaxed text-slate-500">
+          Projected monthly balance roll-forward; unpaid interest carries into the next month.
+          Payment status and current balances use recorded payment history. Actual payment processing is unchanged.
+        </p>
+        {breakdownLoading ? (
+          <p role="status" className="mt-5 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Calculating monthly breakdown...</p>
+        ) : breakdownError ? (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-rose-50 p-4">
+            <p role="alert" className="text-sm text-rose-700">{breakdownError}</p>
+            <button type="button" onClick={loadMonthlyBreakdown} className="rounded-lg bg-rose-700 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-800">Retry</button>
+          </div>
+        ) : monthlyBreakdown && breakdownForLoanId === id ? (
+          <>
+            <div className="mt-5 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <Detail label="Loan Start Date" value={dateText(monthlyBreakdown.loan_start_date)} />
+              <Detail label="Loan End Date" value={dateText(monthlyBreakdown.loan_end_date)} />
+              <Detail label="Total Loan Duration" value={`${monthlyBreakdown.duration_months} months`} />
+              <Detail label="Loan Principal Amount" value={money(monthlyBreakdown.principal_amount)} />
+              <Detail label="Interest Rate / Frequency" value={`${rateText(monthlyBreakdown.interest_rate)}% / ${String(monthlyBreakdown.interest_frequency || "").replaceAll("_", " ")}`} />
+              <Detail label="Total Interest (Projected)" value={money(monthlyBreakdown.total_interest)} />
+              <Detail label="Total Payable (Projected)" value={money(monthlyBreakdown.total_payable)} />
+              <Detail label="Payment Status" value={monthlyBreakdown.payment_status} />
+            </div>
+            <div className="mt-5 min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200">
+              <div className="max-w-full overflow-x-auto overscroll-x-contain">
+                <table className="w-full min-w-[980px] text-left text-sm">
+                  <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                    <tr>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3">Month</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3">Start Date</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3">End Date</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Opening Balance (₹)</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Interest (₹)</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Total Payable (₹)</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Paid (₹)</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3 text-right">Balance After (₹)</th>
+                      <th scope="col" className="whitespace-nowrap px-3 py-3">Payment Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {monthlyBreakdown.months.map((month) => (
+                      <tr key={`${month.month}-${month.start_date}`} className="text-slate-700">
+                        <th scope="row" className="whitespace-nowrap px-3 py-3 font-semibold">{month.month}</th>
+                        <td className="whitespace-nowrap px-3 py-3">{dateText(month.start_date)}</td>
+                        <td className="whitespace-nowrap px-3 py-3">{dateText(month.end_date)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(month.opening_balance)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(month.interest)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums">{money(month.total_payable)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(month.paid)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{money(month.balance_after)}</td>
+                        <td className="whitespace-nowrap px-3 py-3">
+                          <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            month.payment_status === "Paid"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : month.payment_status === "Partial"
+                                ? "bg-amber-50 text-amber-700"
+                                : month.payment_status === "Unpaid"
+                                  ? "bg-rose-50 text-rose-700"
+                                  : "bg-slate-100 text-slate-600"
+                          }`}>{month.payment_status}</span>
+                        </td>
+                      </tr>
+                    ))}
+                    {monthlyBreakdown.months.length === 0 && (
+                      <tr><td colSpan={9} className="px-3 py-8 text-center text-sm text-slate-500">No monthly periods are available for this loan.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        ) : null}
       </section>
       )}
       </div>

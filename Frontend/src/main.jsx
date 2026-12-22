@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
@@ -59,6 +59,7 @@ const Settings = React.lazy(() => import("./Admin/Pages/Settings.jsx"));
 const FundManagement = React.lazy(() => import("./Admin/Pages/FundManagement.jsx"));
 const DailyGoldRate = React.lazy(() => import("./Admin/Pages/DailyGoldRate.jsx"));
 const ReceiptSettings = React.lazy(() => import("./Admin/Pages/ReceiptSettings.jsx"));
+const LoanTerms = React.lazy(() => import("./Admin/Pages/LoanTerms.jsx"));
 const HomeSections = React.lazy(() => import("./Admin/Pages/HomeSections.jsx"));
 const Profile = React.lazy(() => import("./Admin/Pages/Profile.jsx"));
 const Dealers = React.lazy(() => import("./Admin/Dealers/Dealers.jsx"));
@@ -71,6 +72,36 @@ const CreateTakeOrderBill = React.lazy(() => import("./Admin/TackOrders/CreateTa
 const Reports = React.lazy(() => import("./Admin/Pages/Reports.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
+
+function NumericInputZeroReset() {
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      const input = event.target;
+      if (
+        !(input instanceof HTMLInputElement) ||
+        input.type !== "number" ||
+        input.disabled ||
+        input.readOnly ||
+        input.value === "" ||
+        Number(input.value) !== 0 ||
+        !/^\d$/.test(event.key)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      // Bypass React's value tracker so the input event updates controlled fields.
+      const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      valueSetter.call(input, event.key);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, []);
+
+  return null;
+}
 
 if (window.location.pathname !== "/" && !window.location.hash) {
   window.location.replace(
@@ -174,6 +205,7 @@ const router = createHashRouter([
       { path: "funds", element: <FundManagement /> },
       { path: "settings/daily-gold-rate", element: <DailyGoldRate /> },
       { path: "settings/receipt", element: <ReceiptSettings /> },
+      { path: "settings/loan-terms", element: <LoanTerms /> },
       { path: "settings/home-sections", element: <HomeSections /> },
       { path: "profile", element: <Profile /> },
     ],
@@ -187,6 +219,7 @@ createRoot(document.getElementById("root")).render(
         <StoreProvider>
           <GoldRatesProvider>
             <Toaster position="top-left" reverseOrder={false} />
+            <NumericInputZeroReset />
             <React.Suspense fallback={<Loader />}>
               <RouterProvider router={router} />
             </React.Suspense>

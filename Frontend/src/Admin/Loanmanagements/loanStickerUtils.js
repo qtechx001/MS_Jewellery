@@ -8,6 +8,15 @@ export function getUniqueStickerLoans(loans) {
   return [...uniqueLoans.values()];
 }
 
+export function getActiveStickerLoans(loans) {
+  return getUniqueStickerLoans(loans.filter((loan) => {
+    if (String(loan?.loan_status || "").trim().toLowerCase() !== "active") return false;
+    const outstanding = Number(loan.outstanding_principal ?? loan.principal_amount);
+    return outstanding > 0
+      && !["Released", "Released with Balance"].includes(loan.release_status);
+  }));
+}
+
 export function getStickerLayout(width, height, mode) {
   const stickerWidth = Number(width);
   const stickerHeight = Number(height);
@@ -58,5 +67,13 @@ export function formatStickerAmount(value) {
   const amount = Number(value);
   return Number.isFinite(amount)
     ? `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : "—";
+}
+
+export function formatStickerWeight(value) {
+  if (value == null || value === "") return "—";
+  const weight = Number(value);
+  return Number.isFinite(weight)
+    ? `${weight.toLocaleString("en-IN", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} g`
     : "—";
 }

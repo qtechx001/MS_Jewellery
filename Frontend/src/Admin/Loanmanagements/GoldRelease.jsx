@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiCalendar, FiCheckCircle, FiDownload, FiEye, FiFileText, FiGrid, FiList, FiPrinter, FiSearch, FiShield, FiUpload, FiUsers, FiX } from "react-icons/fi";
@@ -79,7 +80,7 @@ function printReleaseForm(loan, recipient, preview) {
           ["Loan number", loan.loan_number], ["Pledge number", loan.gold_pledge_number],
           ["Customer ID", loan.customer_code], ["Customer name", loan.customer_name],
           ["Customer mobile", loan.customer_mobile], ["Address", customerAddress],
-          ["Jewellery", loan.jewellery_type], ["Metal", loan.metal_type || "Gold"],
+          ["Pledged Products", loan.jewellery_type], ["Metal", loan.metal_type || "Gold"],
           ["Purity", loan.gold_purity], ["Gross weight", `${loan.gross_weight} ${loan.rate_unit === "carat" ? "ct" : "g"}`],
           ["Stone weight", `${loan.stone_weight || 0} ${loan.rate_unit === "carat" ? "ct" : "g"}`],
           ["Net weight", `${loan.net_gold_weight} ${loan.rate_unit === "carat" ? "ct" : "g"}`],
@@ -475,13 +476,13 @@ export default function GoldRelease() {
               className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-3 pl-12 pr-4 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#1687C8] focus:bg-white focus:ring-4 focus:ring-emerald-700/10" />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2 sm:ml-auto sm:justify-start sm:gap-3">
-            <select aria-label="Filter gold release records by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}
+            <CustomSelect aria-label="Filter gold release records by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}
               className="min-w-[180px] rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10">
               <option value="All">All Status</option>
               {completionPage && <option value="Awaiting Gold Release">Awaiting Gold Release</option>}
               {completionPage && <option value="Completed">Completed</option>}
               {!completionPage && <option value="Awaiting Gold Release">Awaiting Gold Release</option>}
-            </select>
+            </CustomSelect>
             <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
               <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
               <button type="button" onClick={() => setViewMode("card")} aria-label="Card view" aria-pressed={viewMode === "card"} className={`rounded-lg p-2.5 transition-all ${viewMode === "card" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>
@@ -653,7 +654,7 @@ export default function GoldRelease() {
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <h2 className="mb-4 font-bold text-slate-800">Pledged jewellery and valuation</h2>
             <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Info label="Jewellery type" value={loan.jewellery_type} /><Info label="Metal type" value={loan.metal_type || "Gold"} />
+              <Info label="Pledged products" value={loan.jewellery_type} /><Info label="Metal type" value={loan.metal_type || "Gold"} />
               <Info label="Purity / quality" value={loan.gold_purity} /><Info label="Gross weight" value={`${loan.gross_weight} ${unit}`} />
               <Info label="Stone weight" value={`${loan.stone_weight || 0} ${unit}`} /><Info label="Net weight" value={`${loan.net_gold_weight} ${unit}`} />
               <Info label="Gold valuation" value={money(loan.gold_valuation)} />
@@ -720,7 +721,7 @@ export default function GoldRelease() {
             <Info label="KYC status" value={loan.customer_kyc_status} />
             <div className="sm:col-span-2 xl:col-span-3"><Info label="Address" value={customerAddress} /></div>
             <Info label="Loan number" value={loan.loan_number} /><Info label="Gold pledge number" value={loan.gold_pledge_number} />
-            <Info label="Jewellery" value={`${loan.jewellery_type} · ${loan.metal_type || "Gold"}`} /><Info label="Purity" value={loan.gold_purity} />
+            <Info label="Pledged products" value={`${loan.jewellery_type} · ${loan.metal_type || "Gold"}`} /><Info label="Purity" value={loan.gold_purity} />
             <Info label="Gross weight" value={`${loan.gross_weight} ${unit}`} />
             <Info label="Stone weight" value={`${loan.stone_weight || 0} ${unit}`} />
             <Info label="Net weight" value={`${loan.net_gold_weight} ${unit}`} />

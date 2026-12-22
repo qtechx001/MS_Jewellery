@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -101,7 +102,7 @@ function ExchangeFields({ item, index, categories, rates, onChange, onCategoryCh
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <label className={labelClass}>
           Category*
-          <select
+          <CustomSelect
             className={inputClass}
             value={item.category_is_other ? "__other__" : item.category}
             onChange={(event) => onCategoryChange(index, event.target.value)}
@@ -112,7 +113,7 @@ function ExchangeFields({ item, index, categories, rates, onChange, onCategoryCh
               <option key={category.id || category.name} value={category.name}>{category.name}</option>
             ))}
             <option value="__other__">Other</option>
-          </select>
+          </CustomSelect>
         </label>
         {item.category_is_other && (
           <label className={labelClass}>
@@ -128,18 +129,18 @@ function ExchangeFields({ item, index, categories, rates, onChange, onCategoryCh
         )}
         <label className={labelClass}>
           Metal type*
-          <select
+          <CustomSelect
             className={inputClass}
             value={item.metal_type}
             onChange={(event) => onMetalChange(index, event.target.value)}
             required
           >
             {metalTypes.map((metalType) => <option key={metalType} value={metalType}>{metalType}</option>)}
-          </select>
+          </CustomSelect>
         </label>
         <label className={labelClass}>
           {item.metal_type || "Gold"} purity*
-          <select
+          <CustomSelect
             className={inputClass}
             value={item.purity}
             onChange={(event) => onChange(index, "purity", event.target.value)}
@@ -149,7 +150,7 @@ function ExchangeFields({ item, index, categories, rates, onChange, onCategoryCh
             {purityOptions.length === 0
               ? <option value="">No active purity rates</option>
               : purityOptions.map((purity) => <option key={purity} value={purity}>{purity}</option>)}
-          </select>
+          </CustomSelect>
         </label>
         <label className={labelClass}>
           Weight ({rateUnit === "carat" ? "carat" : "g"})*
@@ -581,7 +582,7 @@ export default function CreateTakeOrderBill() {
             </label>
             <label className={labelClass}>
               Payment method
-              <select
+              <CustomSelect
                 className={inputClass}
                 value={paymentMethod}
                 onChange={(event) => setPaymentMethod(event.target.value)}
@@ -590,7 +591,7 @@ export default function CreateTakeOrderBill() {
                 {["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"].map((method) => (
                   <option key={method} value={method}>{method}</option>
                 ))}
-              </select>
+              </CustomSelect>
             </label>
           </div>
           <p className="text-xs text-slate-500">Prefilled with the remaining balance; enter the actual amount received (0 if none).</p>

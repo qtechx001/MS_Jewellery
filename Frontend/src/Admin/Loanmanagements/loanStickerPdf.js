@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import { formatStickerDate, paginateStickerLoans } from "./loanStickerUtils.js";
+import { formatStickerDate, formatStickerWeight, paginateStickerLoans } from "./loanStickerUtils.js";
 
 function loanLabel(loan) {
   return loan.loan_number || `LOAN-${loan.id}`;
@@ -17,14 +17,15 @@ function addSticker(pdf, loan, shopName, x, y, width, height) {
     pdf.text(String(text), textX, y + offset * verticalScale, { maxWidth: textWidth });
   };
 
-  pdf.setDrawColor(6, 74, 65);
+  pdf.setDrawColor(10, 65, 110);
   pdf.setLineWidth(0.25 * textScale);
   pdf.roundedRect(x, y, width, height, 1 * textScale, 1 * textScale);
-  line(shopName, 3.3, 7, [6, 74, 65], true);
-  line(loan.customer_name || "Customer name unavailable", 7.2, 8, [15, 23, 42], true);
-  line(`Loan ${loanLabel(loan)}`, 10.8, 7, [6, 74, 65], true);
-  line(`Mobile: ${loan.customer_mobile || "—"}`, 14.5, 5.7);
-  line(`Date: ${formatStickerDate(loan.loan_date)}    Due: ${formatStickerDate(loan.maturity_date)}`, 17.5, 5.7);
+  line(shopName, 2.8, 7, [10, 65, 110], true);
+  line(loan.customer_name || "Customer name unavailable", 6.1, 8, [15, 23, 42], true);
+  line(`Loan ${loanLabel(loan)}`, 9.3, 7, [10, 65, 110], true);
+  line(`Mobile: ${loan.customer_mobile || "—"}`, 12.4, 5.7);
+  line(`Net Gold Weight: ${formatStickerWeight(loan.net_gold_weight)}`, 15.3, 5.5);
+  line(`Date: ${formatStickerDate(loan.loan_date)}    Due: ${formatStickerDate(loan.maturity_date)}`, 18.1, 5.3);
 }
 
 export function createLoanStickerPdf({ loans, shopName, width, height, mode, layout }) {

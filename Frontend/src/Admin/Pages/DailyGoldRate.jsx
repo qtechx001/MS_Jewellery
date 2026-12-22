@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { FiChevronLeft, FiChevronRight, FiEdit2, FiEye, FiPlus, FiSave, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
@@ -8,6 +9,7 @@ import { formatCurrency as currency } from "../../utils/currency";
 
 const inputClassName = "mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-semibold text-slate-800 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#1687C8] focus:ring-4 focus:ring-sky-100";
 const HISTORY_PAGE_SIZE = 10;
+const RATE_CHANGE_REASON = "Rate set activated";
 
 const rateKey = (metal, purity) => `${String(metal).trim().toLowerCase()}\u0000${String(purity).trim().toLowerCase()}`;
 
@@ -75,7 +77,6 @@ function blankForm(rateSpecs = []) {
     making_charge_type: "Percentage",
     making_charge_value: "0",
     wastage_percentage: "0",
-    reason: "",
     rate_specs: rateSpecs,
     rates: Object.fromEntries(rateSpecs.map(({ key }) => [key, ""]))
   };
@@ -163,7 +164,6 @@ export default function DailyGoldRate() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
-  const [reasonOption, setReasonOption] = useState("");
   const [batchPage, setBatchPage] = useState(1);
   const [changePage, setChangePage] = useState(1);
 
@@ -259,6 +259,7 @@ export default function DailyGoldRate() {
 
   const requestBody = () => ({
     ...form,
+    reason: RATE_CHANGE_REASON,
     making_charge_value: Number(form.making_charge_value),
     wastage_percentage: Number(form.wastage_percentage),
     rates: form.rate_specs
@@ -283,10 +284,6 @@ export default function DailyGoldRate() {
 
   const handleSave = async (event) => {
     event.preventDefault();
-    if (!form.reason.trim()) {
-      toast.error("Select or enter a reason for this rate change.");
-      return;
-    }
     const enteredRates = form.rate_specs.filter(({ key }) => String(form.rates[key] ?? "").trim() !== "");
     if (!enteredRates.length) {
       toast.error("Enter at least one metal purity rate.");
@@ -303,7 +300,7 @@ export default function DailyGoldRate() {
       let activated;
       if (form.id) {
         const batch = await persistDraft();
-        const response = await api.post(`/gold-rates/${batch.id}/activate`, { reason: form.reason.trim() });
+        const response = await api.post(`/gold-rates/${batch.id}/activate`, { reason: RATE_CHANGE_REASON });
         activated = response.data;
       } else {
         const response = await api.post("/gold-rates/save-and-activate", requestBody());
@@ -341,10 +338,8 @@ export default function DailyGoldRate() {
       id: batch.status === "Draft" ? batchForm.id : null,
       expected_updated_at: batch.status === "Draft" ? batchForm.expected_updated_at : null,
       expected_version: batch.status === "Draft" ? batchForm.expected_version : null,
-      status: "Draft",
-      reason: ""
+      status: "Draft"
     });
-    setReasonOption("");
     setFormOpen(true);
   };
 
@@ -459,7 +454,7 @@ export default function DailyGoldRate() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
               <label className="text-xs font-bold text-slate-600">Rate Date<input className={inputClassName} type="date" required value={form.rate_date} onChange={(event) => setField("rate_date", event.target.value)} /></label>
               <label className="text-xs font-bold text-slate-600">Effective From<input className={inputClassName} type="datetime-local" required value={form.effective_from} onChange={(event) => setField("effective_from", event.target.value)} /></label>
-              <label className="text-xs font-bold text-slate-600">Making Charge Type<select className={inputClassName} value={form.making_charge_type} onChange={(event) => setField("making_charge_type", event.target.value)}><option>Percentage</option><option>Fixed Amount</option></select></label>
+              <label className="text-xs font-bold text-slate-600">Making Charge Type<CustomSelect className={inputClassName} value={form.making_charge_type} onChange={(event) => setField("making_charge_type", event.target.value)}><option>Percentage</option><option>Fixed Amount</option></CustomSelect></label>
               <label className="text-xs font-bold text-slate-600">Default Making Charge ({form.making_charge_type === "Percentage" ? "%" : "₹"})<input className={inputClassName} type="number" min="0" step="0.01" value={form.making_charge_value} onChange={(event) => setField("making_charge_value", event.target.value)} placeholder="0.00" /></label>
               <label className="text-xs font-bold text-slate-600">Wastage Percentage<input className={inputClassName} type="number" min="0" max="100" step="0.01" value={form.wastage_percentage} onChange={(event) => setField("wastage_percentage", event.target.value)} placeholder="0.00" /></label>
             </div>
@@ -493,41 +488,6 @@ export default function DailyGoldRate() {
           </section>
 
           <section className="border-t border-slate-100 pt-6">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-sky-50 text-sm font-black text-sky-700">03</span>
-              <div><h3 className="font-bold text-slate-900">Audit & activation</h3><p className="text-xs text-slate-500">Record why the rate set is changing for a clear audit trail.</p></div>
-            </div>
-            <label className="block text-xs font-bold text-slate-600">
-              Reason for change
-              <select
-                className={inputClassName}
-                required
-                value={reasonOption}
-                onChange={(event) => {
-                  const option = event.target.value;
-                  setReasonOption(option);
-                  setField("reason", option === "Other" ? "" : option);
-                }}
-              >
-                <option value="">Select a reason</option>
-                <option value="Daily market price update">Daily market price update</option>
-                <option value="Market price correction">Market price correction</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-            {reasonOption === "Other" && (
-              <label className="mt-4 block text-xs font-bold text-slate-600">
-                Enter reason
-                <input
-                  className={inputClassName}
-                  maxLength="500"
-                  required
-                  value={form.reason}
-                  onChange={(event) => setField("reason", event.target.value)}
-                  placeholder="Enter the reason for this rate change"
-                />
-              </label>
-            )}
             <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">
               Review pending work before activation. The system cannot identify open transactions automatically. Previously saved product and loan valuations are not recalculated.
             </p>

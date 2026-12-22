@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -864,36 +865,36 @@ export default function Reports() {
           {activeTab !== "billing" && activeTab !== "dealers" && (
             <label>
               <span className="sr-only">Loan status</span>
-              <select value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
+              <CustomSelect value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
                 <option value="">All statuses</option>
                 {LOAN_STATUS_OPTIONS.map((status) => <option key={status} value={status}>{status}</option>)}
-              </select>
+              </CustomSelect>
             </label>
           )}
           {activeTab === "dealers" && (
             <label>
               <span className="sr-only">Dealer status</span>
-              <select value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
+              <CustomSelect value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
                 <option value="">All dealer statuses</option>
                 {DEALER_STATUS_OPTIONS.map((status) => <option key={status} value={status}>{status}</option>)}
-              </select>
+              </CustomSelect>
             </label>
           )}
           {activeTab === "billing" && (
             <>
               <label>
                 <span className="sr-only">Payment status</span>
-                <select value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
+                <CustomSelect value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
                   <option value="">All payment statuses</option>
                   {BILLING_STATUS_OPTIONS.map((status) => <option key={status} value={status}>{status}</option>)}
-                </select>
+                </CustomSelect>
               </label>
               <label>
                 <span className="sr-only">Payment method</span>
-                <select value={filters.paymentMethod} onChange={(event) => updateFilter("paymentMethod", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
+                <CustomSelect value={filters.paymentMethod} onChange={(event) => updateFilter("paymentMethod", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
                   <option value="">All payment methods</option>
                   {PAYMENT_METHODS.map((method) => <option key={method} value={method}>{method}</option>)}
-                </select>
+                </CustomSelect>
               </label>
             </>
           )}

@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useMemo, useState } from "react";
 import api from "../../api";
 import { toast } from "react-hot-toast";
@@ -267,7 +268,7 @@ const Metals = () => {
         </div>
           <label className="relative w-full min-w-0 xl:w-auto">
             <span className="sr-only">Filter by status</span>
-            <select
+            <CustomSelect
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
               className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-2.5 pl-4 pr-10 text-sm font-semibold text-slate-600 outline-none transition focus:border-amber-400 xl:w-auto"
@@ -275,7 +276,7 @@ const Metals = () => {
               <option value="All">All Statuses</option>
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
-            </select>
+            </CustomSelect>
           </label>
           <div className="flex justify-self-end items-center rounded-xl border border-gray-200 bg-white p-1 shadow-sm xl:justify-self-auto">
             <button
@@ -530,14 +531,14 @@ const Metals = () => {
                   </div>
                   <label className="block text-sm font-semibold text-slate-700">
                     Status
-                    <select
+                    <CustomSelect
                       value={formData.status}
                       onChange={(event) => setFormData((current) => ({ ...current, status: event.target.value }))}
                       className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                     >
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
-                    </select>
+                    </CustomSelect>
                   </label>
                 </div>
               </div>

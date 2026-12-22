@@ -1,4 +1,4 @@
-import { FiArrowRight, FiPrinter, FiSettings, FiUsers, FiLayout, FiDollarSign } from "react-icons/fi";
+import { FiArrowRight, FiPrinter, FiSettings, FiUsers, FiLayout, FiDollarSign, FiFileText } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 const settingsLinks = [
@@ -28,6 +28,13 @@ const settingsLinks = [
         path: "/admin/settings/receipt",
         label: "Configure receipt",
         icon: <FiPrinter />
+    },
+    {
+        title: "Loan Terms & Conditions",
+        description: "Manage the bilingual terms printed on the customer copy of each loan agreement.",
+        path: "/admin/settings/loan-terms",
+        label: "Configure loan terms",
+        icon: <FiFileText />
     },
     {
         title: "User Management",

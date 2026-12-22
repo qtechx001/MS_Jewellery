@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { DATE_RANGE_OPTIONS, resolveDatePreset } from "./dateRange";
@@ -34,14 +35,14 @@ export default function DateRangeFilter({
         <label className={`flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-slate-700 focus-within:border-[#1687C8] focus-within:ring-2 focus-within:ring-emerald-800/10 ${compact && preset !== "custom" ? "w-40 shrink-0" : "flex-1"} ${controlClassName}`}>
           <CalendarDays size={16} className="shrink-0 text-[#1687C8]" aria-hidden="true" />
           <span className="sr-only">Filter records by date</span>
-          <select
+          <CustomSelect
             value={preset}
             onChange={(event) => changePreset(event.target.value)}
             aria-label="Date range preset"
             className="w-full bg-transparent py-2 text-slate-700 outline-none [&_option]:text-slate-900"
           >
             {DATE_RANGE_OPTIONS.map(([option, label]) => <option key={option} value={option}>{label}</option>)}
-          </select>
+          </CustomSelect>
         </label>
       </div>
       {preset === "custom" && (

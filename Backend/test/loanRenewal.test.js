@@ -5,7 +5,9 @@ const { pool } = require('../src/config/db');
 const {
   allocateRenewalPayment,
   assertRenewalDate,
+  calculateEstimatedInterest,
   isLoanReviewDue,
+  makeMonthlyLoanBreakdown,
   makeRenewalPreview,
   replayRenewals,
   releaseGold,
@@ -58,6 +60,166 @@ test('calculates eleven monthly interest periods and the next eleven-month matur
   assert.equal(preview.accrued_interest, 11000);
   assert.equal(preview.total_due, 61000);
   assert.equal(preview.next_maturity_date, '2027-08-19');
+});
+
+test('excludes the already-collected first month from total renewal interest', () => {
+  const loan = {
+    principal_amount: '50000.00',
+    outstanding_principal: '50000.00',
+    interest_calculation_start_date: '2025-10-19',
+    first_month_interest_collected: 1,
+    first_month_interest_collected_until: '2025-11-19',
+    maturity_date: '2026-09-19',
+    interest_type: 'simple',
+    interest_rate: '2.0000',
+    interest_frequency: 'monthly',
+    grace_period_days: 0,
+    interest_free_days: 0
+  };
+
+  const preview = makeRenewalPreview(loan, '2026-09-19');
+
+  assert.equal(preview.regular_interest, 10000);
+  assert.equal(preview.total_due, 60000);
+});
+
+test('projects monthly interest from the original principal even when current balance is zero', () => {
+  const loan = {
+    principal_amount: '24000.00',
+    outstanding_principal: '0.00',
+    loan_date: '2026-12-17',
+    maturity_date: '2027-11-17',
+    interest_calculation_start_date: '2026-12-17',
+    interest_type: 'simple',
+    interest_rate: '3.0000',
+    interest_frequency: 'monthly',
+    grace_period_days: 0,
+    interest_free_days: 0
+  };
+  const breakdown = makeMonthlyLoanBreakdown(loan, []);
+
+  assert.equal(breakdown.duration_months, 11);
+  assert.equal(breakdown.total_interest, 7920);
+  assert.equal(breakdown.total_payable, 31920);
+  assert.equal(breakdown.months[0].interest, 720);
+});
+
+test('waives only the collected first month in the monthly projection', () => {
+  const loan = {
+    principal_amount: '24000.00',
+    outstanding_principal: '24000.00',
+    loan_date: '2026-12-17',
+    maturity_date: '2027-02-17',
+    interest_calculation_start_date: '2026-12-17',
+    first_month_interest_collected: 1,
+    first_month_interest_collected_until: '2027-01-17',
+    interest_type: 'simple',
+    interest_rate: '3.0000',
+    interest_frequency: 'monthly',
+    grace_period_days: 0,
+    interest_free_days: 0
+  };
+  const breakdown = makeMonthlyLoanBreakdown(loan, []);
+
+  assert.equal(breakdown.months[0].interest, 0);
+  assert.equal(breakdown.months[1].interest, 720);
+  assert.equal(breakdown.total_interest, 720);
+});
+
+test('calculates complete calendar-month interest after the collected first month', () => {
+  const loan = {
+    principal_amount: '100000.00',
+    outstanding_principal: '100000.00',
+    loan_date: '2026-05-01',
+    maturity_date: '2027-04-01',
+    interest_calculation_start_date: '2026-05-01',
+    first_month_interest_collected: 1,
+    first_month_interest_collected_until: '2026-06-01',
+    interest_type: 'simple',
+    interest_rate: '2.0000',
+    interest_frequency: 'monthly',
+    day_count_convention: 'actual_365',
+    grace_period_days: 0,
+    interest_free_days: 0
+  };
+
+  assert.equal(calculateEstimatedInterest(loan), '20000.00');
+  assert.equal(calculateEstimatedInterest({ ...loan, first_month_interest_collected: 0 }), '22000.00');
+});
+
+test('charges no interest when the collected first month reaches maturity', () => {
+  const loan = {
+    principal_amount: '100000.00',
+    interest_calculation_start_date: '2026-05-01',
+    maturity_date: '2026-05-20',
+    first_month_interest_collected: 1,
+    first_month_interest_collected_until: '2026-06-01',
+    interest_type: 'simple',
+    interest_rate: '2.0000',
+    interest_frequency: 'monthly',
+    day_count_convention: 'actual_365'
+  };
+
+  assert.equal(calculateEstimatedInterest(loan), '0.00');
+});
+
+test('uses recorded payment history to stop future principal and interest projections', () => {
+  const loan = {
+    principal_amount: '24000.00',
+    outstanding_principal: '0.00',
+    loan_date: '2026-12-17',
+    maturity_date: '2027-11-17',
+    interest_calculation_start_date: '2026-12-17',
+    interest_type: 'simple',
+    interest_rate: '3.0000',
+    interest_frequency: 'monthly',
+    grace_period_days: 0,
+    interest_free_days: 0
+  };
+  const breakdown = makeMonthlyLoanBreakdown(loan, [{
+    renewal_date: '2027-01-16',
+    period_start_date: '2026-12-17',
+    payment_amount: '24720.00',
+    interest_paid: '720.00',
+    interest_discount: '0.00',
+    accrued_interest: '720.00',
+    principal_paid: '24000.00',
+    principal_after: '0.00'
+  }]);
+
+  assert.equal(breakdown.total_interest, 720);
+  assert.equal(breakdown.months[0].payment_status, 'Paid');
+  assert.equal(breakdown.months[0].balance_after, 0);
+  assert.equal(breakdown.months[1].interest, 0);
+});
+
+test('keeps the original first-month cutoff when a renewal occurs before it', () => {
+  const loan = {
+    principal_amount: '50000.00',
+    outstanding_principal: '50000.00',
+    loan_date: '2025-10-19',
+    interest_calculation_start_date: '2025-10-19',
+    first_month_interest_collected: 1,
+    first_month_interest_collected_until: '2025-11-19',
+    maturity_date: '2026-09-19',
+    interest_type: 'simple',
+    interest_rate: '2.0000',
+    interest_frequency: 'monthly',
+    grace_period_days: 0,
+    interest_free_days: 0
+  };
+  const preview = makeRenewalPreview(loan, '2025-10-30');
+
+  assert.equal(preview.accrued_interest, 0);
+  const replay = replayRenewals(loan, [], [{
+    renewal_date: '2025-10-30',
+    payment_amount: '1.00'
+  }]);
+
+  assert.equal(replay.renewals[0].period_start_date, '2025-10-19');
+  assert.equal(replay.renewals[0].accrued_interest, '0.00');
+  assert.equal(loan.first_month_interest_collected_until, '2025-11-19');
+  assert.equal(makeRenewalPreview(replay.loan, '2025-11-30').accrued_interest, 367);
 });
 
 test('applies the saved late-payment rate only after maturity and reports it separately', () => {

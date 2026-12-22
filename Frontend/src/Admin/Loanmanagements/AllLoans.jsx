@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiAlertCircle, FiCheck, FiCheckCircle, FiChevronLeft, FiChevronRight, FiCreditCard, FiEdit2, FiEye, FiGrid, FiLayers, FiList, FiPlus, FiPrinter, FiRefreshCw, FiSearch, FiTrash2, FiX } from "react-icons/fi";
@@ -375,11 +376,11 @@ export default function AllLoans() {
           className="w-full min-w-0 sm:w-auto"
           controlClassName="w-full min-w-0 sm:w-auto"
         />
-          <select aria-label="Filter loans by status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}
+          <CustomSelect aria-label="Filter loans by status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}
             className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10 sm:w-[190px] sm:min-w-[142px] sm:shrink-0 sm:px-4">
             <option value="All">All Statuses</option>
             {["Active", "Incomplete Loan", "Suspended", "Awaiting Gold Release", "Inactive", "Completed", "Pending"].map((status) => <option key={status} value={status}>{status}</option>)}
-          </select>
+          </CustomSelect>
         <div className="col-span-2 flex justify-end sm:ml-auto sm:col-span-1">
           <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
             <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
@@ -522,12 +523,12 @@ export default function AllLoans() {
             ) : (
               <>
                 <label className="block text-sm font-semibold text-slate-700">Customer with completed loans
-                  <select value={selectedReleaseCustomerId} onChange={(event) => setSelectedReleaseCustomerId(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
+                  <CustomSelect value={selectedReleaseCustomerId} onChange={(event) => setSelectedReleaseCustomerId(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
                     <option value="">Select a customer</option>
                     {releaseEligibleCustomers.map((customer) => <option key={customer.id} value={String(customer.id)}>
                       {customer.full_name} · {customer.customer_code || `ID ${customer.id}`}{customer.mobile ? ` · ${customer.mobile}` : ""}
                     </option>)}
-                  </select>
+                  </CustomSelect>
                 </label>
                 <section aria-label="Eligible gold release loans" className="space-y-3">
                   {!selectedReleaseCustomerId ? (
@@ -591,14 +592,14 @@ export default function AllLoans() {
             ) : (
               <>
                 <label className="block text-sm font-semibold text-slate-700">Customer
-                  <select value={selectedPayCustomerId} onChange={(event) => {
+                  <CustomSelect value={selectedPayCustomerId} onChange={(event) => {
                     setSelectedPayCustomerId(event.target.value);
                   }} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
                     <option value="">Select a customer</option>
                     {loanCustomers.map((customer) => <option key={customer.id} value={String(customer.id)}>
                       {customer.full_name} · {customer.customer_code || `ID ${customer.id}`}{customer.mobile ? ` · ${customer.mobile}` : ""}
                     </option>)}
-                  </select>
+                  </CustomSelect>
                 </label>
                 <section aria-label={`Active loans available for ${paySelectorMode === "renew" ? "renewal" : "payment"}`} className="space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Active loans available for {paySelectorMode === "renew" ? "renewal" : "payment"}</h3>

@@ -5,8 +5,10 @@ const {
   deleteLoan,
   getGoldReleaseDetails,
   getLoanById,
+  getLoanMonthlyBreakdown,
   getLoanRenewal,
   getLoanRenewalHistory,
+  isManualBillNoTaken,
   listInterestTypes,
   listGoldReleaseEligible,
   listLoans,
@@ -50,8 +52,15 @@ const INTEREST_TYPES = new Set([
   'annual', 'fixed', 'slab_based', 'custom'
 ]);
 const PAYMENT_METHODS = new Set(['Cash', 'UPI', 'Card', 'Bank Transfer', 'Cheque', 'Other']);
-const REQUIRED_TEXT = ['jewellery_type', 'gold_purity'];
+const REQUIRED_TEXT = ['gold_purity'];
 const MAXIMUM = 999999999999;
+const MAX_PLEDGED_PRODUCTS = 25;
+const MANUAL_BILL_NO_CONFLICT_MESSAGE = 'Manual Bill No is already in use. Enter a unique value.';
+
+function isManualBillNoUniqueIndexError(error) {
+  return error.code === 'ER_DUP_ENTRY'
+    && String(error.message || '').includes('uq_loans_manual_bill_no');
+}
 
 function validId(value) {
   return /^\d+$/.test(String(value)) && BigInt(value) > 0n;
@@ -61,6 +70,26 @@ function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+}
+
+function addCalendarMonth(value) {
+  const date = new Date(`${value}T00:00:00.000Z`);
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + 1);
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
+  return date.toISOString().slice(0, 10);
+}
+
+function parseBooleanFlag(value, label) {
+  if (value == null || value === '' || value === false || value === 0 || value === '0' || value === 'false') {
+    return { value: false };
+  }
+  if (value === true || value === 1 || value === '1' || value === 'true') {
+    return { value: true };
+  }
+  return { error: `${label} must be true or false` };
 }
 
 function parseAmount(value, label, { min = 0, max = MAXIMUM } = {}) {
@@ -80,18 +109,49 @@ function parseOptionalText(value, label, maxLength) {
   return { value: text || null };
 }
 
-function calculateLoanAmount(goldValuation) {
-  return (Math.round(Number(goldValuation) * 50) / 100).toFixed(2);
+function calculateLoanAmount(totalValue) {
+  return Number(totalValue).toFixed(2);
 }
 
 function calculateMetalValuation(netWeight, ratePerUnit) {
   return (Number(netWeight) * Number(ratePerUnit)).toFixed(2);
 }
 
+function normalizePledgedProducts(body) {
+  let submittedProducts = body.pledged_products;
+  if (submittedProducts == null || submittedProducts === '') {
+    submittedProducts = [body.jewellery_type];
+  } else if (typeof submittedProducts === 'string') {
+    try {
+      const parsed = JSON.parse(submittedProducts);
+      submittedProducts = Array.isArray(parsed) ? parsed : [submittedProducts];
+    } catch {
+      submittedProducts = [submittedProducts];
+    }
+  }
+  if (!Array.isArray(submittedProducts) || submittedProducts.length < 1 || submittedProducts.length > MAX_PLEDGED_PRODUCTS) {
+    return { error: `Add between 1 and ${MAX_PLEDGED_PRODUCTS} pledged product names` };
+  }
+  const names = [];
+  for (const [index, product] of submittedProducts.entries()) {
+    if (typeof product !== 'string' || !product.trim() || product.trim().length > 100) {
+      return { error: `Pledged product name ${index + 1} is required and must be 100 characters or fewer` };
+    }
+    names.push(product.trim());
+  }
+  const jewelleryType = names.join(', ');
+  if (jewelleryType.length > 100) {
+    return { error: 'Combined pledged product names must be 100 characters or fewer' };
+  }
+  return { names, jewelleryType };
+}
+
 function normalizeLoan(body) {
   const loanAmountMode = body.loan_amount_mode == null ? 'manual' : body.loan_amount_mode;
   if (!['auto', 'manual'].includes(loanAmountMode)) return { error: 'Select a valid loan amount mode' };
   if (!validId(body.customer_id)) return { error: 'Select a valid customer' };
+  const pledgedProducts = normalizePledgedProducts(body);
+  if (pledgedProducts.error) return pledgedProducts;
   const manualBillNo = parseOptionalText(body.manual_bill_no, 'Manual Bill No', 100);
   if (manualBillNo.error) return manualBillNo;
   const investShop = parseOptionalText(body.invest_shop, 'Invest Shop', 150);
@@ -122,6 +182,11 @@ function normalizeLoan(body) {
   if (!validDate(startDate) || startDate < body.loan_date || startDate >= body.maturity_date) {
     return { error: 'Interest start date must be on or after the loan date and before maturity' };
   }
+  const firstMonthInterestCollected = parseBooleanFlag(
+    body.first_month_interest_collected,
+    'First-month interest collected'
+  );
+  if (firstMonthInterestCollected.error) return firstMonthInterestCollected;
   const principal = parseAmount(body.principal_amount, 'Loan amount', { min: 0.01 });
   if (principal.error) return principal;
   const rate = body.interest_type === 'fixed' && (body.interest_rate === '' || body.interest_rate == null)
@@ -138,7 +203,29 @@ function normalizeLoan(body) {
     ? { value: null }
     : parseAmount(body.gold_rate_per_gram, 'Gold rate per gram', { min: 0.01 });
   if (goldRate.error) return goldRate;
-  const normalizedGoldRate = goldRate.value == null ? null : Number(goldRate.value).toFixed(2);
+  const totalValue = body.gold_total_value == null || body.gold_total_value === ''
+    ? { value: null }
+    : parseAmount(body.gold_total_value, 'Total value', { min: 0.01 });
+  if (totalValue.error) return totalValue;
+  const normalizedGoldRate = totalValue.value != null
+    ? (Number(totalValue.value) / netWeight).toFixed(2)
+    : goldRate.value == null ? null : Number(goldRate.value).toFixed(2);
+  if (normalizedGoldRate != null && Number(normalizedGoldRate) > MAXIMUM) {
+    return { error: 'Gold rate per gram exceeds the supported maximum' };
+  }
+  const normalizedTotalValue = totalValue.value == null
+    ? normalizedGoldRate == null ? null : calculateMetalValuation(netWeight, normalizedGoldRate)
+    : Number(totalValue.value).toFixed(2);
+  const rawValuationOverride = body.gold_valuation_override == null
+    ? body.gold_valuation
+    : body.gold_valuation_override;
+  const valuationOverride = rawValuationOverride == null || rawValuationOverride === ''
+    ? { value: null }
+    : parseAmount(rawValuationOverride, 'Gold valuation', { min: 0.01 });
+  if (valuationOverride.error) return valuationOverride;
+  const normalizedValuationOverride = valuationOverride.value == null
+    ? null
+    : Number(valuationOverride.value).toFixed(2);
   const fee = parseAmount(body.processing_fee || 0, 'Processing fee');
   if (fee.error) return fee;
   const charges = parseAmount(body.other_charges || 0, 'Other charges');
@@ -186,7 +273,8 @@ function normalizeLoan(body) {
     loanAmountMode,
     loan: {
       customer_id: String(body.customer_id),
-      jewellery_type: body.jewellery_type.trim(),
+      jewellery_type: pledgedProducts.jewelleryType,
+      pledged_products: JSON.stringify(pledgedProducts.names),
       metal_type: metalType,
       gold_purity: body.gold_purity.trim(),
       manual_bill_no: manualBillNo.value,
@@ -194,13 +282,17 @@ function normalizeLoan(body) {
       gross_weight: gross.value,
       stone_weight: stone.value,
       net_gold_weight: netWeight.toFixed(3),
+      gold_total_value: normalizedTotalValue,
       gold_rate_per_gram: normalizedGoldRate,
-      gold_valuation: '0.00',
+      gold_valuation_override: normalizedValuationOverride,
+      gold_valuation: normalizedValuationOverride ?? normalizedTotalValue ?? '0.00',
       rate_unit: body.rate_unit === 'carat' ? 'carat' : 'gram',
       principal_amount: principal.value,
       interest_type: body.interest_type,
       interest_rate: rate.value,
       fixed_interest_amount: fixed.value,
+      first_month_interest_collected: firstMonthInterestCollected.value ? 1 : 0,
+      first_month_interest_collected_until: firstMonthInterestCollected.value ? addCalendarMonth(startDate) : null,
       interest_frequency: body.interest_frequency,
       custom_period_days: customPeriodDays,
       interest_calculation_start_date: startDate,
@@ -299,6 +391,20 @@ async function getLoan(req, res, next) {
     if (!loan) return res.status(404).json({ message: 'Loan not found' });
     return res.json(loan);
   } catch (error) {
+    return next(error);
+  }
+}
+
+async function getLoanMonthlyBreakdownDetails(req, res, next) {
+  if (!validId(req.params.id)) return res.status(400).json({ message: 'Loan ID is invalid' });
+  try {
+    const breakdown = await getLoanMonthlyBreakdown(req.params.id);
+    if (!breakdown) return res.status(404).json({ message: 'Loan not found' });
+    return res.json(breakdown);
+  } catch (error) {
+    if (error.code === 'INVALID_LOAN_BREAKDOWN') {
+      return res.status(409).json({ message: error.message });
+    }
     return next(error);
   }
 }
@@ -564,7 +670,6 @@ async function rejectUploadedImage(req, next, status) {
 }
 
 async function postLoan(req, res, next) {
-  if (!req.file) return res.status(400).json({ message: 'A gold image is required to create a loan' });
   if (req.file && !isValidLoanGoldImage(req.file.path, req.file.mimetype)) {
     const cleanupStatus = await rejectUploadedImage(req, next, 400);
     if (cleanupStatus) return res.status(cleanupStatus).json({ message: 'The uploaded file is not a valid PNG or JPG image' });
@@ -589,23 +694,35 @@ async function postLoan(req, res, next) {
     return;
   }
   try {
+    if (await isManualBillNoTaken(loan.manual_bill_no)) {
+      const cleanupStatus = await rejectUploadedImage(req, next, 409);
+      if (cleanupStatus) return res.status(cleanupStatus).json({
+        message: MANUAL_BILL_NO_CONFLICT_MESSAGE,
+        code: 'MANUAL_BILL_NO_TAKEN'
+      });
+      return;
+    }
     const activeRateSet = await getCurrentGoldRates();
     const activeRate = findGoldRateForPurity(activeRateSet, loan.gold_purity, loan.metal_type);
-    if (!activeRate) {
+    if (!activeRate && loan.gold_rate_per_gram == null) {
       const cleanupStatus = await rejectUploadedImage(req, next, 409);
       if (cleanupStatus) return res.status(cleanupStatus).json({ message: `No active ${loan.metal_type.toLowerCase()} rate matches this purity. Configure and activate the daily metal rates first.` });
       return;
     }
     const netGoldWeight = Number(loan.net_gold_weight);
     const appliedRate = loan.gold_rate_per_gram ?? activeRate.rate_per_gram;
-    const metalValuation = Number(calculateMetalValuation(netGoldWeight, appliedRate));
+    const totalValue = loan.gold_total_value ?? calculateMetalValuation(netGoldWeight, appliedRate);
+    const valuation = loan.gold_valuation_override ?? totalValue;
     const createdLoan = await createLoan({
       ...loan,
-      gold_valuation: metalValuation.toFixed(2),
-      principal_amount: loanAmountMode === 'auto' ? calculateLoanAmount(metalValuation) : loan.principal_amount,
+      gold_total_value: totalValue,
+      gold_valuation: valuation,
+      principal_amount: loanAmountMode === 'auto' ? calculateLoanAmount(totalValue) : loan.principal_amount,
       gold_rate_per_gram: appliedRate,
-      rate_unit: activeRate.rate_unit,
-      gold_rate_date: activeRateSet.rate_date,
+      rate_unit: activeRate?.rate_unit || loan.rate_unit,
+      gold_rate_date: req.body?.gold_total_value == null || req.body.gold_total_value === ''
+        ? activeRate ? activeRateSet.rate_date : null
+        : null,
       gold_image_url: req.file ? `/api/loans/gold-images/${req.file.filename}` : null,
       created_by: req.adminUser.user_id
     }, {
@@ -625,13 +742,20 @@ async function postLoan(req, res, next) {
       'CUSTOMER_HAS_MULTIPLE_INCOMPLETE_LOANS',
       'REFINANCE_AMOUNT_TOO_LOW'
     ].includes(createError.code)) {
-      return res.status(409).json({ message: createError.message });
+      return res.status(409).json({ message: createError.message, code: createError.code });
     }
     if (createError.code === 'INTEREST_TYPE_UNAVAILABLE') return res.status(400).json({ message: createError.message });
     if (createError.code === 'INVALID_LOAN_AMOUNT') return res.status(400).json({ message: createError.message });
+    if (isManualBillNoUniqueIndexError(createError)) {
+      return res.status(409).json({
+        message: MANUAL_BILL_NO_CONFLICT_MESSAGE,
+        code: 'MANUAL_BILL_NO_TAKEN'
+      });
+    }
     if (createError.code === 'INSUFFICIENT_FUNDS') {
       return res.status(409).json({
         message: createError.message,
+        code: createError.code,
         available_balance: createError.available_balance
       });
     }
@@ -656,6 +780,7 @@ async function putLoan(req, res, next) {
     if (cleanupStatus) return res.status(cleanupStatus).json({ message: error });
     return;
   }
+  const hasSubmittedTotalValue = req.body?.gold_total_value != null && req.body.gold_total_value !== '';
   let uploadedImageSaved = false;
   try {
     const existingLoan = await getLoanById(req.params.id);
@@ -674,10 +799,23 @@ async function putLoan(req, res, next) {
       if (cleanupStatus) return res.status(cleanupStatus).json({ message: 'Paid, released, or completed loans cannot be edited. Use the gold release workflow to complete a fully paid loan.' });
       return;
     }
+    if (await isManualBillNoTaken(loan.manual_bill_no, req.params.id)) {
+      const cleanupStatus = await rejectUploadedImage(req, next, 409);
+      if (cleanupStatus) return res.status(cleanupStatus).json({
+        message: MANUAL_BILL_NO_CONFLICT_MESSAGE,
+        code: 'MANUAL_BILL_NO_TAKEN'
+      });
+      return;
+    }
     if (loan.loan_status === 'Completed') {
       const cleanupStatus = await rejectUploadedImage(req, next, 409);
       if (cleanupStatus) return res.status(cleanupStatus).json({ message: 'A loan can only be marked completed after its gold has been released.' });
       return;
+    }
+    if (Number(existingLoan.first_month_interest_collected) === 1) {
+      loan.first_month_interest_collected = 1;
+      loan.first_month_interest_collected_until = existingLoan.first_month_interest_collected_until
+        || addCalendarMonth(existingLoan.interest_calculation_start_date || existingLoan.loan_date);
     }
     const existingMetalType = existingLoan.metal_type || 'Gold';
     if (
@@ -688,26 +826,30 @@ async function putLoan(req, res, next) {
       const appliedRate = loan.gold_rate_per_gram ?? existingLoan.gold_rate_per_gram;
       loan.gold_rate_per_gram = appliedRate;
       loan.rate_unit = existingLoan.rate_unit || 'gram';
-      if (Number(appliedRate) !== Number(existingLoan.gold_rate_per_gram)) {
+      if (hasSubmittedTotalValue) {
+        loan.gold_rate_date = null;
+      } else if (Number(appliedRate) !== Number(existingLoan.gold_rate_per_gram)) {
         const activeRateSet = await getCurrentGoldRates();
         loan.gold_rate_date = activeRateSet?.rate_date || existingLoan.gold_rate_date;
       } else {
         loan.gold_rate_date = existingLoan.gold_rate_date;
       }
-      loan.gold_valuation = calculateMetalValuation(loan.net_gold_weight, appliedRate);
+      loan.gold_total_value = loan.gold_total_value ?? calculateMetalValuation(loan.net_gold_weight, appliedRate);
+      loan.gold_valuation = loan.gold_valuation_override ?? loan.gold_total_value;
     } else if (existingLoan.gold_rate_per_gram != null) {
       const activeRateSet = await getCurrentGoldRates();
       const activeRate = findGoldRateForPurity(activeRateSet, loan.gold_purity, loan.metal_type);
-      if (!activeRate) {
+      if (!activeRate && loan.gold_rate_per_gram == null) {
         const cleanupStatus = await rejectUploadedImage(req, next, 409);
         if (cleanupStatus) return res.status(cleanupStatus).json({ message: `No active ${loan.metal_type.toLowerCase()} rate matches the updated purity.` });
         return;
       }
       const appliedRate = loan.gold_rate_per_gram ?? activeRate.rate_per_gram;
       loan.gold_rate_per_gram = appliedRate;
-      loan.rate_unit = activeRate.rate_unit;
-      loan.gold_rate_date = activeRateSet.rate_date;
-      loan.gold_valuation = calculateMetalValuation(loan.net_gold_weight, appliedRate);
+      loan.rate_unit = activeRate?.rate_unit || loan.rate_unit;
+      loan.gold_rate_date = !hasSubmittedTotalValue && activeRate ? activeRateSet.rate_date : null;
+      loan.gold_total_value = loan.gold_total_value ?? calculateMetalValuation(loan.net_gold_weight, appliedRate);
+      loan.gold_valuation = loan.gold_valuation_override ?? loan.gold_total_value;
     } else {
       if (existingMetalType !== loan.metal_type || existingLoan.gold_purity !== loan.gold_purity) {
         const cleanupStatus = await rejectUploadedImage(req, next, 409);
@@ -717,16 +859,18 @@ async function putLoan(req, res, next) {
       loan.rate_unit = existingLoan.rate_unit || 'gram';
       if (loan.gold_rate_per_gram != null) {
         const activeRateSet = await getCurrentGoldRates();
-        loan.gold_rate_date = activeRateSet?.rate_date || null;
-        loan.gold_valuation = calculateMetalValuation(loan.net_gold_weight, loan.gold_rate_per_gram);
+        loan.gold_rate_date = hasSubmittedTotalValue ? null : activeRateSet?.rate_date || null;
+        loan.gold_total_value = loan.gold_total_value ?? calculateMetalValuation(loan.net_gold_weight, loan.gold_rate_per_gram);
+        loan.gold_valuation = loan.gold_valuation_override ?? loan.gold_total_value;
       } else {
         loan.gold_rate_per_gram = null;
         loan.gold_rate_date = null;
-        loan.gold_valuation = existingLoan.gold_valuation;
+        loan.gold_total_value = loan.gold_total_value ?? existingLoan.gold_total_value ?? existingLoan.gold_valuation;
+        loan.gold_valuation = loan.gold_valuation_override ?? existingLoan.gold_valuation;
       }
     }
     if (loanAmountMode === 'auto') {
-      loan.principal_amount = calculateLoanAmount(loan.gold_valuation);
+      loan.principal_amount = calculateLoanAmount(loan.gold_total_value);
     }
     if (req.file) loan.gold_image_url = `/api/loans/gold-images/${req.file.filename}`;
     const updatedLoan = await updateLoan(req.params.id, loan);
@@ -746,6 +890,12 @@ async function putLoan(req, res, next) {
     }
     if (updateError.code === 'ER_NO_REFERENCED_ROW_2') {
       return res.status(404).json({ message: 'Selected customer does not exist' });
+    }
+    if (isManualBillNoUniqueIndexError(updateError)) {
+      return res.status(409).json({
+        message: MANUAL_BILL_NO_CONFLICT_MESSAGE,
+        code: 'MANUAL_BILL_NO_TAKEN'
+      });
     }
     return next(updateError);
   }
@@ -775,6 +925,7 @@ module.exports = {
   getGoldReleaseRecord,
   getInterestTypes,
   getLoan,
+  getLoanMonthlyBreakdownDetails,
   getLoanRenewalDetails,
   getLoanRenewalHistoryList,
   getLoanGoldImage,

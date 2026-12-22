@@ -197,6 +197,22 @@ test('generates an exchange item name when none is provided', () => {
   assert.equal(result.billing.exchanges[0].product_name, 'Gold 22K exchange item');
 });
 
+test('accepts a custom exchange product name without a category and preserves its Tamil name', () => {
+  const result = normalizeBilling(billingInput({
+    payment_type: 'EXCHANGE_GOLD',
+    exchanges: [exchangeItem({
+      product_name: 'Temple necklace',
+      product_name_ta: 'கோவில் நெக்லஸ்',
+      category: ''
+    })]
+  }), currentRates);
+
+  assert.equal(result.error, undefined);
+  assert.equal(result.billing.exchanges[0].product_name, 'Temple necklace');
+  assert.equal(result.billing.exchanges[0].product_name_ta, 'கோவில் நெக்லஸ்');
+  assert.equal(result.billing.exchanges[0].category, '');
+});
+
 test('uses the selected metal purity daily rate for exchange credit', () => {
   const result = normalizeBilling(billingInput({
     payment_type: 'EXCHANGE_GOLD',
@@ -404,7 +420,9 @@ test('calculates and saves manually entered product prices from weights and perc
     gross_weight: 10,
     stone_weight: 2,
     net_gold_weight: 8,
+    making_charge_type: 'Percentage',
     making_charge: 10,
+    wastage_type: 'Percentage',
     wastage: 2,
     rate_per_gram: 1000,
     price: 1
@@ -445,6 +463,63 @@ test('allows an optional category and fixed-amount making charge and wastage', (
   assert.equal(selected.products[0].making_charge_type, 'Fixed Amount');
   assert.equal(selected.products[0].wastage_type, 'Fixed Amount');
   assert.equal(selected.products[0].price, 8750);
+});
+
+test('allows a custom manual product name and includes coolie in fixed-amount pricing', () => {
+  const selected = mapSelectedProducts([{
+    manual_entry: true,
+    product_name: 'Custom pendant',
+    metal_type: 'Gold',
+    purity: '22K',
+    gross_weight: 10,
+    stone_weight: 2,
+    net_gold_weight: 8,
+    coolie_charge: 300,
+    making_charge: 500,
+    wastage: 250,
+    rate_per_gram: 1000
+  }], [], new Map(), { requireActiveProductNames: true });
+
+  assert.equal(selected.error, undefined);
+  assert.equal(selected.products[0].product_name_id, null);
+  assert.equal(selected.products[0].product_name, 'Custom pendant');
+  assert.equal(selected.products[0].coolie_charge, 300);
+  assert.equal(selected.products[0].making_charge_type, 'Fixed Amount');
+  assert.equal(selected.products[0].wastage_type, 'Fixed Amount');
+  assert.equal(selected.products[0].price, 9050);
+});
+
+test('uses a validated estimated item total override in the bill subtotal', () => {
+  const selected = mapSelectedProducts([{
+    manual_entry: true,
+    product_name: 'Custom pendant',
+    metal_type: 'Gold',
+    purity: '22K',
+    gross_weight: 10,
+    stone_weight: 2,
+    net_gold_weight: 8,
+    coolie_charge: 300,
+    making_charge_type: 'Fixed Amount',
+    making_charge: 500,
+    wastage_type: 'Fixed Amount',
+    wastage: 250,
+    rate_per_gram: 1000,
+    price_override: 8800
+  }], []);
+
+  assert.equal(selected.error, undefined);
+  assert.equal(selected.products[0].price_override, 8800);
+  assert.equal(selected.products[0].price, 8800);
+
+  const result = normalizeBilling(billingInput({ products: selected.products }));
+  assert.equal(result.error, undefined);
+  assert.equal(result.billing.sub_total, 8800);
+
+  const invalidOverride = mapSelectedProducts([{
+    ...selected.products[0],
+    price_override: -1
+  }], []);
+  assert.match(invalidOverride.error, /price override must be a valid non-negative amount/i);
 });
 
 test('rejects manual products when net weight does not match gross weight less stone weight', () => {

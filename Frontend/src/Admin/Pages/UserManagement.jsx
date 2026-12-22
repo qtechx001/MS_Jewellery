@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -488,7 +489,7 @@ export default function UserManagement() {
         <div className="grid gap-2 sm:grid-cols-2 xl:flex xl:flex-nowrap">
           <label>
             <span className="sr-only">Filter by source</span>
-            <select
+            <CustomSelect
               value={activeCategory}
               onChange={(event) => {
                 setActiveCategory(event.target.value);
@@ -499,11 +500,11 @@ export default function UserManagement() {
             >
               <option value="all">All Sources</option>
               {CATEGORIES.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
-            </select>
+            </CustomSelect>
           </label>
           <label>
             <span className="sr-only">Filter by status</span>
-            <select
+            <CustomSelect
               value={statusFilter}
               onChange={(event) => {
                 setStatusFilter(event.target.value);
@@ -514,7 +515,7 @@ export default function UserManagement() {
             >
               <option value="all">All Statuses</option>
               {statusOptions.map((status) => <option key={status} value={status}>{status}</option>)}
-            </select>
+            </CustomSelect>
           </label>
           <DateRangeFilter
             initialValue={dateRange}

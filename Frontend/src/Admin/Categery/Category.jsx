@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import React, { useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import api from "../../api";
@@ -415,7 +416,7 @@ const Category = () => {
                         className="w-full sm:w-auto"
                     />
                     <div className="relative min-w-0 flex-1 sm:flex-none">
-                        <select
+                        <CustomSelect
                             value={statusFilter}
                             onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
                             className="w-full appearance-none bg-white border border-gray-200 text-sm font-bold text-gray-600 pl-4 pr-10 py-2.5 rounded-xl outline-none focus:border-amber-400 cursor-pointer sm:w-auto"
@@ -423,7 +424,7 @@ const Category = () => {
                             <option value="All">Select Status</option>
                             <option value="Active">Active</option>
                             <option value="Inactive">Inactive</option>
-                        </select>
+                        </CustomSelect>
                     </div>
                    
                     <div className="flex shrink-0 bg-white p-1 rounded-xl border border-gray-200 shadow-sm">

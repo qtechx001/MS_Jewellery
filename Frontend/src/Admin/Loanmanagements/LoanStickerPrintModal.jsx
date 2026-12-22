@@ -1,13 +1,15 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { FiChevronLeft, FiChevronRight, FiDownload, FiPrinter, FiUsers, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import { getReceiptSettings } from "../Pages/receiptSettings";
 import {
+  formatStickerWeight,
   formatStickerAmount,
   formatStickerDate,
+  getActiveStickerLoans,
   getStickerLayout,
-  getUniqueStickerLoans,
   paginateStickerLoans
 } from "./loanStickerUtils";
 import { createLoanStickerPdf } from "./loanStickerPdf";
@@ -35,6 +37,7 @@ function renderStickerHtml(loan, shopName) {
     <div class="loan-number">Loan ${escapeHtml(loanLabel(loan))}</div>
     <div class="details">
       <div>Mobile: ${escapeHtml(loan.customer_mobile || "—")}</div>
+      <div>Net Gold Weight: ${escapeHtml(formatStickerWeight(loan.net_gold_weight))}</div>
       <div class="dates">
         <span>Date: ${escapeHtml(formatStickerDate(loan.loan_date))}</span>
         <span>Due: ${escapeHtml(formatStickerDate(loan.maturity_date))}</span>
@@ -46,6 +49,7 @@ function renderStickerHtml(loan, shopName) {
 function createPrintDocument({ loans, shopName, width, height, mode, layout, autoPrint }) {
   const stickers = loans.map((loan) => renderStickerHtml(loan, shopName));
   const pages = paginateStickerLoans(stickers, layout.capacity);
+  const compact = Number(height) <= 20;
   const sheets = mode === "a4"
     ? pages.map((page) => `<section class="sheet">${page.join("")}</section>`).join("")
     : pages.map((page) => `<section class="thermal-page">${page.join("")}</section>`).join("");
@@ -57,10 +61,10 @@ function createPrintDocument({ loans, shopName, width, height, mode, layout, aut
     *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,sans-serif}
     ${pageRules}
     .sticker{position:relative;overflow:hidden;width:${width}mm;height:${height}mm;padding:1.5mm;border:.25mm solid #062f4a;border-radius:1mm;background:#fff;color:#111;break-inside:avoid}
-    .brand{max-width:100%;overflow:hidden;color:#062f4a;font-size:7pt;font-weight:800;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
-    .customer{max-width:100%;overflow:hidden;margin-top:.6mm;font-size:8pt;font-weight:800;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
-    .loan-number{margin-top:.4mm;color:#062f4a;font-size:7pt;font-weight:800;line-height:1.1}
-    .details{max-width:100%;margin-top:.6mm;font-size:5.7pt;line-height:1.3}
+    .brand{max-width:100%;overflow:hidden;color:#062f4a;font-size:${compact ? 6.5 : 7}pt;font-weight:800;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
+    .customer{max-width:100%;overflow:hidden;margin-top:.5mm;font-size:${compact ? 7 : 8}pt;font-weight:800;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
+    .loan-number{margin-top:.3mm;color:#062f4a;font-size:${compact ? 6.5 : 7}pt;font-weight:800;line-height:1.1}
+    .details{max-width:100%;margin-top:.4mm;font-size:${compact ? 5.2 : 5.7}pt;line-height:${compact ? 1.15 : 1.25}}
     .details>div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .details .dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1mm}
     .details .dates span{overflow:hidden;text-overflow:ellipsis}
@@ -70,16 +74,18 @@ function createPrintDocument({ loans, shopName, width, height, mode, layout, aut
 }
 
 function StickerPreview({ loan, shopName, width, height }) {
+  const compact = height <= 20;
   return (
     <article
       className="relative shrink-0 overflow-hidden rounded border border-[#0A416E] bg-white p-[1.5mm] text-slate-900 shadow-sm"
       style={{ width: `${width}mm`, height: `${height}mm` }}
     >
-      <div className="truncate text-[7pt] font-extrabold leading-tight text-[#0A416E]">{shopName}</div>
-      <div className="mt-[0.6mm] truncate text-[8pt] font-extrabold leading-tight">{loan.customer_name || "Customer name unavailable"}</div>
-      <div className="mt-[0.4mm] truncate text-[7pt] font-extrabold leading-tight text-[#0A416E]">Loan {loanLabel(loan)}</div>
-      <div className="mt-[0.6mm] space-y-[0.5mm] text-[5.7pt] leading-tight">
+      <div className="truncate font-extrabold leading-tight text-[#0A416E]" style={{ fontSize: compact ? "6.5pt" : "7pt" }}>{shopName}</div>
+      <div className="mt-[0.5mm] truncate font-extrabold leading-tight" style={{ fontSize: compact ? "7pt" : "8pt" }}>{loan.customer_name || "Customer name unavailable"}</div>
+      <div className="mt-[0.3mm] truncate font-extrabold leading-tight text-[#0A416E]" style={{ fontSize: compact ? "6.5pt" : "7pt" }}>Loan {loanLabel(loan)}</div>
+      <div className="mt-[0.4mm] space-y-[0.3mm] leading-tight" style={{ fontSize: compact ? "5.2pt" : "5.7pt" }}>
         <div className="truncate">Mobile: {loan.customer_mobile || "—"}</div>
+        <div className="truncate">Net Gold Weight: {formatStickerWeight(loan.net_gold_weight)}</div>
         <div className="grid grid-cols-2 gap-x-1">
           <div className="truncate">Date: {formatStickerDate(loan.loan_date)}</div>
           <div className="truncate">Due: {formatStickerDate(loan.maturity_date)}</div>
@@ -109,7 +115,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
       .then(([loanResponse, settings]) => {
         if (!Array.isArray(loanResponse.data)) throw new Error("The server returned an invalid loan list.");
         if (!active) return;
-        setLoans(getUniqueStickerLoans(loanResponse.data));
+        setLoans(getActiveStickerLoans(loanResponse.data));
         setReceiptSettings(settings);
       })
       .catch((error) => {
@@ -267,7 +273,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
 
   return (
     <div
-      className={inline ? "w-full" : "fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-5"}
+      className={inline ? "w-full pt-4" : "fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-5"}
       role={inline ? undefined : "presentation"}
       onMouseDown={inline ? undefined : (event) => { if (event.target === event.currentTarget) onClose(); }}
     >
@@ -281,7 +287,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-100">Loan Management</p>
             <h2 id="loan-sticker-title" className="mt-1 text-xl font-extrabold">Loan Identification Sticker Print</h2>
-            <p className="mt-1 text-sm text-white/75">Choose loans, review each sticker, then print or download a PDF.</p>
+            <p className="mt-1 text-sm text-white/75">Only active loans are listed. Review each sticker, then print or download a PDF.</p>
           </div>
           {!inline && (
             <button type="button" onClick={onClose} aria-label="Close sticker printing" className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white">
@@ -303,14 +309,14 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
                 <button type="button" aria-pressed={mode === "all"} onClick={() => chooseMode("all")} disabled={loading || Boolean(loadError)}
                   className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${mode === "all" ? "border-[#084a75] bg-emerald-50 ring-2 ring-emerald-700/10" : "border-slate-200 hover:border-slate-300"}`}>
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-[#0A416E]"><FiPrinter size={19} /></span>
-                  <span><span className="block text-sm font-bold text-slate-800">All Customers</span><span className="mt-0.5 block text-xs text-slate-500">Print stickers for every loan</span></span>
+                  <span><span className="block text-sm font-bold text-slate-800">All Customers</span><span className="mt-0.5 block text-xs text-slate-500">Print stickers for active loans</span></span>
                 </button>
               </div>
 
               {mode === "customer" && (
                 <label className="mt-4 block text-sm font-semibold text-slate-700">
                   Customer
-                  <select value={customerId} onChange={(event) => chooseCustomer(event.target.value)} disabled={loading || Boolean(loadError)}
+                  <CustomSelect value={customerId} onChange={(event) => chooseCustomer(event.target.value)} disabled={loading || Boolean(loadError)}
                     className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#084a75] focus:ring-4 focus:ring-emerald-700/10">
                     <option value="">Select a customer with loans</option>
                     {customers.map((customer) => (
@@ -318,7 +324,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
                         {customer.name}{customer.code ? ` · ${customer.code}` : ""}{customer.mobile ? ` · ${customer.mobile}` : ""}
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </label>
               )}
             </section>
@@ -335,12 +341,12 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
                 </button>
               </div>
               {loading ? (
-                <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-500">Loading all loans and shop settings...</p>
+                <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-500">Loading active loans and shop settings...</p>
               ) : loadError ? (
                 <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-4 text-sm text-rose-700">{loadError}</p>
               ) : visibleLoans.length === 0 ? (
                 <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
-                  {mode === "customer" && !customerId ? "Select a customer to view their loan records." : "No loan records are available for this option."}
+                  {mode === "customer" && !customerId ? "Select a customer to view their active loans." : "No active loan records are available for this option."}
                 </p>
               ) : (
                 <div className="mt-3 max-h-64 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-100">
@@ -423,7 +429,7 @@ export default function LoanStickerPrintModal({ onClose, inline = false }) {
                 <div>
                   <FiPrinter className="mx-auto text-slate-300" size={32} />
                   <p className="mt-2 text-sm font-semibold text-slate-500">Your sticker preview will appear here.</p>
-                  <p className="mt-1 text-xs text-slate-400">Choose a customer or All Customers, then select loans.</p>
+                  <p className="mt-1 text-xs text-slate-400">Choose a customer or All Customers, then select active loans.</p>
                 </div>
               </div>
             )}

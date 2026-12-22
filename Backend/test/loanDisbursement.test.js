@@ -22,6 +22,7 @@ function fakeConnection({
     statements: [],
     loanInsertSql: null,
     loanInsertParams: null,
+    loanNumberUpdateParams: null,
     refinanceInsertParams: null,
     previousLoanUpdateParams: null,
     disbursementAmounts: []
@@ -66,7 +67,10 @@ function fakeConnection({
         state.loanInsertParams = params;
         return [{ insertId: loan.id }];
       }
-      if (sql.startsWith('UPDATE loans SET loan_number')) return [{ affectedRows: 1 }];
+      if (sql.startsWith('UPDATE loans SET loan_number')) {
+        state.loanNumberUpdateParams = params;
+        return [{ affectedRows: 1 }];
+      }
       if (sql.startsWith('INSERT INTO loan_renewals')) {
         state.refinanceInsertParams = params;
         return [{ insertId: 51 }];
@@ -185,6 +189,23 @@ test('rejects zero, negative, empty, and invalid loan amounts', () => {
       code: 'INVALID_LOAN_AMOUNT'
     });
   }
+});
+
+test('generates loan numbers in the MS-LOAN sequence format', async (context) => {
+  const originalGetConnection = pool.getConnection;
+  const { connection, state } = fakeConnection();
+  pool.getConnection = async () => connection;
+  context.after(() => { pool.getConnection = originalGetConnection; });
+
+  await createLoan({
+    customer_id: '1',
+    interest_type: 'simple',
+    loan_date: '2026-10-20',
+    principal_amount: '50.0000',
+    created_by: 7
+  }, { idempotencyKey: 'test-loan-number-format' });
+
+  assert.equal(state.loanNumberUpdateParams[0], 'MS-LOAN-025');
 });
 
 test('rolls back loan creation when recording a split fund debit fails', async (context) => {

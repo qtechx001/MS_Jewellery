@@ -9,6 +9,7 @@ function createLoans(count) {
     loan_number: `LN-${index + 1}`,
     customer_name: `Customer ${index + 1}`,
     customer_mobile: "1234567890",
+    net_gold_weight: "12.345",
     loan_date: "2026-12-03",
     maturity_date: "2027-12-03"
   }));
@@ -27,6 +28,7 @@ test("generates A4 sticker PDFs across multiple pages", () => {
   });
 
   assert.equal(pdf.getNumberOfPages(), 2);
+  assert.ok(pdf.output().includes("Net Gold Weight: 12.345 g"));
   assert.ok(pdf.output("arraybuffer").byteLength > 1000);
 });
 

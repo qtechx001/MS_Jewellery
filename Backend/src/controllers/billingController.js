@@ -75,7 +75,7 @@ function normalizeManualProduct(item, index, productNamesById = new Map(), optio
   if (productNameId !== null && !savedProductName) {
     return { error: `${field} name is no longer available` };
   }
-  if (options.requireActiveProductNames && savedProductName?.status !== 'Active') {
+  if (options.requireActiveProductNames && savedProductName && savedProductName.status !== 'Active') {
     return { error: `${field} name is inactive` };
   }
   const productName = normalizeText(
@@ -93,10 +93,10 @@ function normalizeManualProduct(item, index, productNamesById = new Map(), optio
   const metalType = normalizeText(item.metal_type, `${field} metal type`, 100, true);
   const purity = normalizeText(item.purity, `${field} purity`, 50, true);
   const makingChargeType = item.making_charge_type == null || item.making_charge_type === ''
-    ? 'Percentage'
+    ? 'Fixed Amount'
     : item.making_charge_type;
   const wastageType = item.wastage_type == null || item.wastage_type === ''
-    ? 'Percentage'
+    ? 'Fixed Amount'
     : item.wastage_type;
   if (productName.error || productNameTamil.error || category.error || metalType.error || purity.error) {
     return { error: productName.error || productNameTamil.error || category.error || metalType.error || purity.error };
@@ -110,12 +110,16 @@ function normalizeManualProduct(item, index, productNamesById = new Map(), optio
 
   const grossWeight = normalizeWeight(item.gross_weight, `${field} gross weight`);
   const stoneWeight = normalizeWeight(item.stone_weight, `${field} stone weight`, false);
+  const coolieCharge = normalizeMoney(item.coolie_charge == null || item.coolie_charge === '' ? 0 : item.coolie_charge, `${field} coolie charge`);
+  const priceOverride = item.price_override == null || item.price_override === ''
+    ? { value: null }
+    : normalizeMoney(item.price_override, `${field} price override`);
   const makingCharge = normalizeMoney(item.making_charge, `${field} making charge`);
   const wastage = normalizeMoney(item.wastage, `${field} wastage`);
   const rate = normalizeMoney(item.rate_per_gram, `${field} rate per gram`);
-  if (grossWeight.error || stoneWeight.error || makingCharge.error || wastage.error || rate.error) {
+  if (grossWeight.error || stoneWeight.error || coolieCharge.error || priceOverride.error || makingCharge.error || wastage.error || rate.error) {
     return {
-      error: grossWeight.error || stoneWeight.error || makingCharge.error || wastage.error || rate.error
+      error: grossWeight.error || stoneWeight.error || coolieCharge.error || priceOverride.error || makingCharge.error || wastage.error || rate.error
     };
   }
   if (grossWeight.value <= 0) return { error: `${field} gross weight must be greater than zero` };
@@ -141,7 +145,8 @@ function normalizeManualProduct(item, index, productNamesById = new Map(), optio
   const wastageValue = wastageType === 'Percentage'
     ? Math.round((netWeight * wastage.value / 100 * rate.value + Number.EPSILON) * 100) / 100
     : wastage.value;
-  const price = Math.round((goldValue + makingValue + wastageValue + Number.EPSILON) * 100) / 100;
+  const calculatedPrice = Math.round((goldValue + coolieCharge.value + makingValue + wastageValue + Number.EPSILON) * 100) / 100;
+  const price = priceOverride.value == null ? calculatedPrice : priceOverride.value;
   if (price > 9999999999.99) return { error: `${field} price exceeds the supported limit` };
 
   return {
@@ -156,6 +161,8 @@ function normalizeManualProduct(item, index, productNamesById = new Map(), optio
     gross_weight: grossWeight.value,
     stone_weight: stoneWeight.value,
     net_gold_weight: netWeight,
+    coolie_charge: coolieCharge.value,
+    price_override: priceOverride.value,
     making_charge_type: makingChargeType,
     making_charge: makingCharge.value,
     wastage_type: wastageType,
@@ -213,7 +220,7 @@ function normalizeItems(value, field, withCredit = false, productNamesById = new
       ? defaultProductName
       : item.product_name;
     const productName = normalizeText(rawProductName, `${field} ${index + 1} product name`, 150, true);
-    const category = normalizeText(item.category, `${field} ${index + 1} category`, 100, true);
+    const category = normalizeText(item.category, `${field} ${index + 1} category`, 100, !withCredit);
     const purity = normalizeText(item.purity, `${field} ${index + 1} purity`, 30, withCredit);
     const metalType = withCredit
       ? normalizeText(item.metal_type == null ? 'Gold' : item.metal_type, `${field} ${index + 1} metal type`, 30, true)
@@ -264,7 +271,9 @@ function normalizeExchangeItems(value, currentRateSet) {
       return { error: `Exchange item ${index + 1} wastage weight cannot exceed its weight` };
     }
 
-    const exchange = details.value[0];
+    const tamilName = normalizeText(item.product_name_ta, `exchange item ${index + 1} Tamil name`, 150);
+    if (tamilName.error) return tamilName;
+    const exchange = { ...details.value[0], product_name_ta: tamilName.value };
     const rate = findGoldRateForPurity(currentRateSet, exchange.purity, exchange.metal_type);
     const enteredRate = item.rate_per_unit == null || item.rate_per_unit === ''
       ? null
@@ -514,7 +523,6 @@ async function getBillingCustomer(req, res, next) {
 async function postBilling(req, res, next) {
   try {
     const { products, productNamesById, error: productsError } = await resolveSelectedProducts(req.body?.products, {
-      requireProductNameId: true,
       requireActiveProductNames: true
     });
     if (productsError) return res.status(400).json({ message: productsError });

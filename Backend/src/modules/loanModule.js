@@ -29,12 +29,15 @@ async function initializeLoanModule() {
       customer_id BIGINT UNSIGNED NOT NULL,
       gold_pledge_number VARCHAR(60) NOT NULL,
       jewellery_type VARCHAR(100) NOT NULL,
+      pledged_products JSON NULL,
       metal_type VARCHAR(100) NOT NULL DEFAULT 'Gold',
       gold_purity VARCHAR(50) NOT NULL,
       gross_weight DECIMAL(12,3) NOT NULL,
       stone_weight DECIMAL(12,3) NOT NULL DEFAULT 0,
       net_gold_weight DECIMAL(12,3) NOT NULL,
+      gold_total_value DECIMAL(14,2) NULL,
       gold_valuation DECIMAL(14,2) NOT NULL,
+      gold_valuation_override DECIMAL(14,2) NULL,
       gold_rate_per_gram DECIMAL(14,2) NULL,
       rate_unit ENUM('gram', 'carat') NOT NULL DEFAULT 'gram',
       gold_rate_date DATE NULL,
@@ -43,6 +46,8 @@ async function initializeLoanModule() {
       interest_type VARCHAR(30) NOT NULL,
       interest_rate DECIMAL(9,4) NOT NULL DEFAULT 0,
       fixed_interest_amount DECIMAL(14,2) NULL,
+      first_month_interest_collected TINYINT(1) NOT NULL DEFAULT 0,
+      first_month_interest_collected_until DATE NULL,
       interest_frequency VARCHAR(20) NOT NULL,
       custom_period_days SMALLINT UNSIGNED NULL,
       interest_calculation_start_date DATE NOT NULL,
@@ -71,7 +76,8 @@ async function initializeLoanModule() {
         REFERENCES loan_customers(id) ON DELETE RESTRICT,
       INDEX idx_loans_customer_status (customer_id, loan_status),
       INDEX idx_loans_maturity_status (maturity_date, loan_status),
-      UNIQUE KEY uq_loans_gold_pledge_number (gold_pledge_number)
+      UNIQUE KEY uq_loans_gold_pledge_number (gold_pledge_number),
+      UNIQUE KEY uq_loans_manual_bill_no (manual_bill_no)
     )
   `);
   const [loanColumns] = await pool.query('SHOW COLUMNS FROM loans');
@@ -82,8 +88,13 @@ async function initializeLoanModule() {
     gold_released_at: 'DATETIME NULL AFTER release_status',
     gold_released_to: 'VARCHAR(150) NULL AFTER gold_released_at',
     fixed_interest_amount: 'DECIMAL(14,2) NULL AFTER interest_rate',
+    first_month_interest_collected: 'TINYINT(1) NOT NULL DEFAULT 0 AFTER fixed_interest_amount',
+    first_month_interest_collected_until: 'DATE NULL AFTER first_month_interest_collected',
     custom_period_days: 'SMALLINT UNSIGNED NULL AFTER interest_frequency',
     gold_rate_per_gram: 'DECIMAL(14,2) NULL AFTER gold_valuation',
+    gold_total_value: 'DECIMAL(14,2) NULL AFTER net_gold_weight',
+    gold_valuation_override: 'DECIMAL(14,2) NULL AFTER gold_valuation',
+    pledged_products: 'JSON NULL AFTER jewellery_type',
     metal_type: "VARCHAR(100) NOT NULL DEFAULT 'Gold' AFTER jewellery_type",
     gold_purity: 'VARCHAR(50) NOT NULL AFTER metal_type',
     rate_unit: "ENUM('gram', 'carat') NOT NULL DEFAULT 'gram' AFTER gold_rate_per_gram",
@@ -97,6 +108,7 @@ async function initializeLoanModule() {
       await pool.query(`ALTER TABLE loans ADD COLUMN \`${column}\` ${definition}`);
     }
   }
+  await pool.query('UPDATE loans SET gold_total_value = gold_valuation WHERE gold_total_value IS NULL');
   const metalTypeColumn = loanColumns.find((column) => column.Field === 'metal_type');
   if (metalTypeColumn && !/^varchar\(100\)/i.test(metalTypeColumn.Type)) {
     await pool.query("ALTER TABLE loans MODIFY metal_type VARCHAR(100) NOT NULL DEFAULT 'Gold'");
@@ -230,6 +242,21 @@ async function initializeLoanModule() {
       await pool.query('ALTER TABLE loans ADD UNIQUE KEY uq_loans_gold_pledge_number (gold_pledge_number)');
     } else {
       console.warn('Skipped unique gold pledge number index migration because duplicate existing values need manual review.');
+    }
+  }
+  const [manualBillIndex] = await pool.query("SHOW INDEX FROM loans WHERE Key_name = 'uq_loans_manual_bill_no'");
+  if (manualBillIndex.length === 0) {
+    const [[{ duplicateCount }]] = await pool.query(`
+      SELECT COUNT(*) AS duplicateCount FROM (
+        SELECT LOWER(TRIM(manual_bill_no)) AS normalized_bill_no FROM loans
+        WHERE manual_bill_no IS NOT NULL AND TRIM(manual_bill_no) <> ''
+        GROUP BY LOWER(TRIM(manual_bill_no)) HAVING COUNT(*) > 1
+      ) duplicates
+    `);
+    if (duplicateCount === 0) {
+      await pool.query('ALTER TABLE loans ADD UNIQUE KEY uq_loans_manual_bill_no (manual_bill_no)');
+    } else {
+      console.warn('Skipped unique manual bill number index migration because duplicate existing values need manual review.');
     }
   }
   await pool.query(`
@@ -482,15 +509,18 @@ function daysBetween(start, end) {
   return Math.max(0, Math.round((dateAtUtc(end) - dateAtUtc(start)) / 86400000));
 }
 
-function estimatePeriodCount(days, frequency, convention, customDays) {
+function estimatePeriodCount(start, end, days, frequency, convention, customDays) {
+  if (!start || !end || end <= start) return 0;
+  const monthPeriods = monthPeriodsBetween(start, end);
+  if (frequency === 'monthly') return monthPeriods;
+  if (frequency === 'quarterly') return monthPeriods / 3;
+  if (frequency === 'half_yearly') return monthPeriods / 6;
+  if (frequency === 'yearly' || frequency === 'annual') return monthPeriods / 12;
+
   const yearDays = convention === 'actual_365' ? 365 : 360;
   const divisor = {
     daily: 1,
     weekly: 7,
-    monthly: yearDays / 12,
-    quarterly: yearDays / 4,
-    half_yearly: yearDays / 2,
-    yearly: yearDays,
     custom_period: Math.max(1, Number(customDays) || 30)
   }[frequency] || yearDays / 12;
   return days / divisor;
@@ -505,23 +535,29 @@ function calculateEstimatedInterest(loan) {
   if (!(principal >= 0) || !(rate >= 0) || !start || !end) return null;
   if (principal === 0) return '0.00';
 
-  let days;
+  const graceAndFreeDays = Number(loan.interest_free_days || 0) + Number(loan.grace_period_days || 0);
+  const eligibleStart = addDays(start, graceAndFreeDays);
+  const firstMonthCollectedUntil = Number(loan.first_month_interest_collected) === 1
+    ? asDateString(loan.first_month_interest_collected_until)
+    : '';
+  const calculationStart = firstMonthCollectedUntil > eligibleStart
+    ? firstMonthCollectedUntil
+    : eligibleStart;
+  let eligibleDays;
   if (convention === '30_360') {
-    const [fromYear, fromMonth, fromDay] = start.split('-').map(Number);
+    const [fromYear, fromMonth, fromDay] = calculationStart.split('-').map(Number);
     const [toYear, toMonth, toDay] = end.split('-').map(Number);
-    days = Math.max(
+    eligibleDays = Math.max(
       0,
       (toYear - fromYear) * 360 + (toMonth - fromMonth) * 30
         + Math.min(toDay, 30) - Math.min(fromDay, 30)
     );
   } else {
-    days = daysBetween(start, end);
+    eligibleDays = daysBetween(calculationStart, end);
   }
-  const eligibleDays = Math.max(
-    0,
-    days - Number(loan.interest_free_days || 0) - Number(loan.grace_period_days || 0)
-  );
   const periods = estimatePeriodCount(
+    calculationStart,
+    end,
     eligibleDays,
     loan.interest_frequency,
     convention,
@@ -532,6 +568,8 @@ function calculateEstimatedInterest(loan) {
     interest = Number(loan.fixed_interest_amount || 0) * periods;
   } else if (loan.interest_type === 'compound') {
     const compoundPeriods = estimatePeriodCount(
+      calculationStart,
+      end,
       eligibleDays,
       loan.compounding_frequency || 'monthly',
       convention,
@@ -543,6 +581,8 @@ function calculateEstimatedInterest(loan) {
     const paymentPeriods = loan.payment_frequency === 'bullet'
       ? 1
       : Math.max(1, estimatePeriodCount(
+        calculationStart,
+        end,
         eligibleDays,
         loan.payment_frequency,
         convention,
@@ -557,10 +597,10 @@ function calculateEstimatedInterest(loan) {
   } else {
     interest = principal * rate / 100 * periods;
   }
-  if (Number(loan.minimum_interest_amount) > 0) {
+  if (periods > 0 && Number(loan.minimum_interest_amount) > 0) {
     interest = Math.max(interest, Number(loan.minimum_interest_amount));
   }
-  if (Number(loan.maximum_interest_amount) > 0) {
+  if (periods > 0 && Number(loan.maximum_interest_amount) > 0) {
     interest = Math.min(interest, Number(loan.maximum_interest_amount));
   }
   return (Math.round(interest * 100) / 100).toFixed(2);
@@ -595,6 +635,7 @@ function isLoanReviewDue(loan, today) {
 }
 
 function monthPeriodsBetween(start, end) {
+  if (!start || !end || end <= start) return 0;
   const startDate = dateAtUtc(start);
   const endDate = dateAtUtc(end);
   let fullMonths = (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 12
@@ -623,10 +664,16 @@ function periodsBetween(start, end, frequency, customDays) {
 
 function calculateRenewalInterest(loan, periodStart, renewalDate, principal) {
   const eligibleStart = addDays(
-    periodStart,
+    asDateString(periodStart),
     Number(loan.interest_free_days || 0) + Number(loan.grace_period_days || 0)
   );
-  const start = eligibleStart > renewalDate ? renewalDate : eligibleStart;
+  const firstMonthCollectedUntil = Number(loan.first_month_interest_collected) === 1
+    ? asDateString(loan.first_month_interest_collected_until)
+    : '';
+  const accruedStart = firstMonthCollectedUntil > eligibleStart
+    ? firstMonthCollectedUntil
+    : eligibleStart;
+  const start = accruedStart > renewalDate ? renewalDate : accruedStart;
   const periods = periodsBetween(start, renewalDate, loan.interest_frequency, loan.custom_period_days);
   const rate = Number(loan.interest_rate || 0) / 100;
   let interest;
@@ -684,6 +731,115 @@ function makeRenewalPreview(loan, renewalDate) {
   };
 }
 
+function makeMonthlyLoanBreakdown(loan, renewals = [], today = new Date().toISOString().slice(0, 10)) {
+  const loanStart = asDateString(loan.loan_date);
+  const loanEnd = asDateString(loan.maturity_date);
+  const duration = loanStart && loanEnd > loanStart
+    ? Math.ceil(monthPeriodsBetween(loanStart, loanEnd))
+    : 0;
+  if (!duration) {
+    const error = new Error('Loan start and maturity dates are required for a monthly breakdown');
+    error.code = 'INVALID_LOAN_BREAKDOWN';
+    throw error;
+  }
+
+  const orderedRenewals = [...renewals].sort((a, b) => (
+    asDateString(a.renewal_date).localeCompare(asDateString(b.renewal_date))
+    || Number(a.id) - Number(b.id)
+  ));
+  const months = [];
+  let principal = Number(loan.principal_amount);
+  let interestCarry = 0;
+  let totalInterest = 0;
+  let totalPaid = 0;
+
+  for (let index = 0; index < duration; index += 1) {
+    const startDate = addMonths(loanStart, index);
+    if (startDate >= loanEnd) break;
+    const calculationStart = asDateString(loan.interest_calculation_start_date);
+    const interestPeriodStart = index === 0 && calculationStart > startDate
+      ? calculationStart
+      : startDate;
+    const nextStartDate = addMonths(loanStart, index + 1);
+    const accrualEnd = nextStartDate < loanEnd ? nextStartDate : loanEnd;
+    const endDate = addDays(accrualEnd, -1);
+    const events = orderedRenewals.filter((renewal) => {
+      const date = asDateString(renewal.renewal_date);
+      return date >= startDate
+        && (date < nextStartDate || (accrualEnd === loanEnd && date === loanEnd));
+    });
+    const openingBalance = roundMoney(principal);
+    const carriedInterest = interestCarry;
+    let interest = 0;
+    let paid = 0;
+
+    if (events.length) {
+      let interestPaid = 0;
+      let interestDiscount = 0;
+      for (const event of events) {
+        const eventInterest = Number(event.accrued_interest);
+        interest += Number.isFinite(eventInterest)
+          ? eventInterest
+          : calculateRenewalInterest(loan, event.period_start_date || startDate, asDateString(event.renewal_date), principal);
+        paid += Number(event.payment_amount || 0);
+        interestPaid += Number(event.interest_paid || 0);
+        interestDiscount += Number(event.interest_discount || 0);
+        const principalAfter = Number(event.principal_after);
+        principal = Number.isFinite(principalAfter)
+          ? principalAfter
+          : Math.max(0, principal - Number(event.principal_paid || 0));
+      }
+      interestCarry = roundMoney(Math.max(0, carriedInterest + interest - interestPaid - interestDiscount));
+    } else {
+      interest = principal > 0 && interestPeriodStart < accrualEnd
+        ? calculateRenewalInterest(loan, interestPeriodStart, accrualEnd, principal)
+        : 0;
+      interestCarry = roundMoney(carriedInterest + interest);
+    }
+
+    totalInterest = roundMoney(totalInterest + interest);
+    totalPaid = roundMoney(totalPaid + paid);
+    const balanceAfter = roundMoney(principal + interestCarry);
+    const rowStatus = balanceAfter === 0
+      ? 'Paid'
+      : events.length
+        ? 'Partial'
+        : endDate < today ? 'Unpaid' : 'Projected';
+    months.push({
+      month: index + 1,
+      start_date: startDate,
+      end_date: endDate,
+      opening_balance: openingBalance,
+      interest: roundMoney(interest),
+      total_payable: roundMoney(openingBalance + carriedInterest + interest),
+      paid: roundMoney(paid),
+      balance_after: balanceAfter,
+      payment_status: rowStatus
+    });
+  }
+
+  const currentPrincipal = Number(loan.outstanding_principal ?? loan.principal_amount);
+  const paymentStatus = currentPrincipal <= 0
+    || loan.release_status === 'Released'
+    || loan.loan_status === 'Completed'
+    ? 'Paid'
+    : totalPaid > 0 ? 'Partially Paid' : 'Unpaid';
+
+  return {
+    loan_start_date: loanStart,
+    loan_end_date: loanEnd,
+    duration_months: months.length,
+    principal_amount: roundMoney(Number(loan.principal_amount)),
+    interest_rate: Number(loan.interest_rate || 0),
+    interest_frequency: loan.interest_frequency,
+    total_interest: totalInterest,
+    total_payable: roundMoney(Number(loan.principal_amount) + totalInterest),
+    total_paid: totalPaid,
+    payment_status: paymentStatus,
+    months
+  };
+}
+
 function allocateRenewalPayment(preview, paymentAmount, interestDiscount = 0) {
   const amount = roundMoney(paymentAmount);
   interestDiscount = roundMoney(interestDiscount);
@@ -721,7 +877,9 @@ function replayRenewals(loan, existingRenewals, renewalsToReplay) {
   const state = {
     ...loan,
     outstanding_principal: loan.principal_amount,
-    interest_calculation_start_date: earliest?.period_start_date || loan.loan_date,
+    interest_calculation_start_date: earliest?.period_start_date
+      || loan.interest_calculation_start_date
+      || loan.loan_date,
     maturity_date: earliest?.previous_maturity_date || loan.maturity_date,
     loan_status: 'Active',
     release_status: 'Not Ready'
@@ -1432,8 +1590,48 @@ async function getLoanRenewalHistory(id) {
   return rows;
 }
 
+async function getLoanMonthlyBreakdown(id) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const loan = await getLoanByIdFrom(connection, id);
+    if (!loan) {
+      await connection.commit();
+      return null;
+    }
+    const [renewals] = await connection.execute(
+      `SELECT id, renewal_date, period_start_date, payment_amount, interest_paid, interest_discount,
+        principal_paid, principal_after, accrued_interest
+       FROM loan_renewals WHERE loan_id = ? ORDER BY renewal_date, id`,
+      [id]
+    );
+    const breakdown = makeMonthlyLoanBreakdown(loan, renewals);
+    await connection.commit();
+    return breakdown;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
 async function getLoanById(id) {
   return getLoanByIdFrom(pool, id);
+}
+
+async function isManualBillNoTaken(value, excludeId = null) {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  const exclusion = excludeId == null ? '' : ' AND id <> ?';
+  const params = excludeId == null ? [value.trim()] : [value.trim(), excludeId];
+  const [rows] = await pool.execute(
+    `SELECT id FROM loans
+     WHERE manual_bill_no IS NOT NULL
+       AND LOWER(TRIM(manual_bill_no)) = LOWER(TRIM(?))${exclusion}
+     LIMIT 1`,
+    params
+  );
+  return rows.length > 0;
 }
 
 async function getLoanByIdFrom(connection, id) {
@@ -1685,7 +1883,7 @@ async function createLoan(loan, { idempotencyKey = crypto.randomUUID(), allowAct
       [temporaryNumber, temporaryPledgeNumber, loan.customer_id, ...fields.map((field) => loanToInsert[field])]
     );
     loanId = result.insertId;
-    const loanNumber = `GL-${loan.loan_date.replaceAll('-', '')}-${String(loanId).padStart(6, '0')}`;
+    const loanNumber = `MS-LOAN-${String(loanId).padStart(3, '0')}`;
     const pledgeNumber = `GP-${loan.loan_date.replaceAll('-', '')}-${String(loanId).padStart(6, '0')}`;
     await connection.execute(
       'UPDATE loans SET loan_number = ?, gold_pledge_number = ? WHERE id = ?',
@@ -1776,20 +1974,24 @@ module.exports = {
   allocateLoanDisbursement,
   allocateRenewalPayment,
   assertRenewalDate,
+  calculateEstimatedInterest,
   calculateRenewalInterest,
   deleteLoan,
   getGoldReleaseDetails,
   getLoanById,
+  getLoanMonthlyBreakdown,
   getLoanRenewal,
   getLoanRenewalHistory,
   isLoanReviewDue,
   initializeLoanModule,
+  isManualBillNoTaken,
   listInterestTypes,
   listLoans,
   listGoldReleaseEligible,
   listLoansForCustomer,
   listLoansForUser,
   makeRenewalPreview,
+  makeMonthlyLoanBreakdown,
   recordLoanReviewAction,
   replayRenewals,
   releaseGold,

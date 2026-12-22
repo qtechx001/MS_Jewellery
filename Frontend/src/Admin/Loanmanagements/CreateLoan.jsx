@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiCalendar, FiCamera, FiCheck, FiChevronDown, FiPrinter, FiSearch, FiUploadCloud, FiUserPlus } from "react-icons/fi";
@@ -23,16 +24,6 @@ const COMPOUND_FREQUENCIES = [
   ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"],
   ["quarterly", "Quarterly"], ["half_yearly", "Half-Yearly"], ["yearly", "Yearly"]
 ];
-const JEWELLERY_TYPE_OPTIONS = [
-  ["Bangles", "Bangles"],
-  ["Chains", "Chains"],
-  ["Necklaces", "Necklaces"],
-  ["Earrings", "Earrings"],
-  ["Rings", "Rings"],
-  ["Bracelets", "Bracelets"],
-  ["Coins & Bars", "Coins & Bars"],
-  ["Other", "Other"]
-];
 const LOAN_TABS = [
   { id: "customer", label: "Customer" },
   { id: "jewellery", label: "Jewellery" },
@@ -57,6 +48,21 @@ function formDate(value) {
   return Number.isNaN(parsed.valueOf()) ? "" : formDate(parsed);
 }
 
+function pledgedProductNames(value, fallback = "") {
+  let names = value;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      names = Array.isArray(parsed) ? parsed : [value];
+    } catch {
+      names = [value];
+    }
+  }
+  if (!Array.isArray(names)) names = [];
+  const validNames = names.filter((name) => typeof name === "string").map((name) => name.trim()).filter(Boolean);
+  return validNames.length ? validNames : [fallback];
+}
+
 function addMonthsToDate(value, months) {
   const [year, month, day] = String(value || "").split("-").map(Number);
   if (!year || !month || !day) return "";
@@ -78,11 +84,15 @@ function initialLoan(metalType = "") {
     gross_weight: "",
     stone_weight: "0",
     gold_rate_per_gram: "",
+    gold_total_value: "",
     gold_valuation: "",
+    gold_valuation_override: "",
     principal_amount: "",
     interest_type: "",
     interest_rate: "",
     fixed_interest_amount: "",
+    first_month_interest_collected: "0",
+    first_month_interest_collected_until: "",
     interest_frequency: "monthly",
     custom_period_days: "30",
     interest_calculation_start_date: today,
@@ -113,11 +123,34 @@ function elapsedDays(from, to, convention) {
   return Math.max(0, (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
 }
 
-function periodCount(days, frequency, convention = "actual_365", customDays = 30) {
+function addDaysToDate(value, days) {
+  const date = new Date(`${value}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function monthPeriodsBetween(start, end) {
+  if (!start || !end || end <= start) return 0;
+  let fullMonths = (Number(end.slice(0, 4)) - Number(start.slice(0, 4))) * 12
+    + Number(end.slice(5, 7)) - Number(start.slice(5, 7));
+  while (fullMonths > 0 && addMonthsToDate(start, fullMonths) > end) fullMonths -= 1;
+  const periodStart = addMonthsToDate(start, fullMonths);
+  const nextPeriod = addMonthsToDate(periodStart, 1);
+  const partial = elapsedDays(periodStart, end, "actual_365")
+    / Math.max(1, elapsedDays(periodStart, nextPeriod, "actual_365"));
+  return fullMonths + partial;
+}
+
+function periodCount(start, end, frequency, convention = "actual_365", customDays = 30) {
+  const days = elapsedDays(start, end, convention);
+  const months = monthPeriodsBetween(start, end);
+  if (frequency === "monthly") return months;
+  if (frequency === "quarterly") return months / 3;
+  if (frequency === "half_yearly") return months / 6;
+  if (frequency === "yearly" || frequency === "annual") return months / 12;
   const yearDays = convention === "actual_365" ? 365 : 360;
   const divisor = {
-    daily: 1, weekly: 7, monthly: yearDays / 12, quarterly: yearDays / 4,
-    half_yearly: yearDays / 2, yearly: yearDays, custom_period: Math.max(1, Number(customDays) || 30)
+    daily: 1, weekly: 7, custom_period: Math.max(1, Number(customDays) || 30)
   }[frequency] || yearDays / 12;
   return days / divisor;
 }
@@ -127,12 +160,18 @@ function calculateEstimate(form, interestType) {
   const rate = Number(form.interest_rate);
   if (!interestType || !(principal > 0) || !(rate >= 0) || !form.interest_calculation_start_date || !form.maturity_date) return null;
   const days = elapsedDays(form.interest_calculation_start_date, form.maturity_date, form.day_count_convention);
-  const eligibleDays = Math.max(0, days - Number(form.interest_free_days || 0) - Number(form.grace_period_days || 0));
-  const periods = periodCount(eligibleDays, form.interest_frequency, form.day_count_convention, form.custom_period_days);
+  const graceAndFreeDays = Number(form.interest_free_days || 0) + Number(form.grace_period_days || 0);
+  const eligibleStart = addDaysToDate(form.interest_calculation_start_date, graceAndFreeDays);
+  const collectedUntil = form.first_month_interest_collected === "1"
+    ? form.first_month_interest_collected_until || addMonthsToDate(form.interest_calculation_start_date, 1)
+    : "";
+  const accrualStart = collectedUntil > eligibleStart ? collectedUntil : eligibleStart;
+  const eligibleDays = elapsedDays(accrualStart, form.maturity_date, form.day_count_convention);
+  const periods = periodCount(accrualStart, form.maturity_date, form.interest_frequency, form.day_count_convention, form.custom_period_days);
   let interest = 0;
   let basis = "Original principal";
   if (interestType === "compound") {
-    const compoundPeriods = periodCount(eligibleDays, form.compounding_frequency || "monthly", form.day_count_convention, form.custom_period_days);
+    const compoundPeriods = periodCount(accrualStart, form.maturity_date, form.compounding_frequency || "monthly", form.day_count_convention, form.custom_period_days);
     const ratePerCompoundPeriod = rate / 100 * periods / Math.max(compoundPeriods, Number.EPSILON);
     interest = principal * ((1 + ratePerCompoundPeriod) ** compoundPeriods - 1);
     basis = `Original principal, compounded ${compoundPeriods.toFixed(2)} periods`;
@@ -140,7 +179,7 @@ function calculateEstimate(form, interestType) {
     interest = Number(form.fixed_interest_amount || 0) * periods;
     basis = "Configured fixed amount per interest period";
   } else if (interestType === "reducing_balance") {
-    const paymentPeriods = form.payment_frequency === "bullet" ? 1 : Math.max(1, periodCount(eligibleDays, form.payment_frequency, form.day_count_convention, form.custom_period_days));
+    const paymentPeriods = form.payment_frequency === "bullet" ? 1 : Math.max(1, periodCount(accrualStart, form.maturity_date, form.payment_frequency, form.day_count_convention, form.custom_period_days));
     const principalPerPeriod = principal / paymentPeriods;
     for (let i = 0; i < paymentPeriods; i += 1) {
       const outstanding = Math.max(0, principal - principalPerPeriod * i);
@@ -154,8 +193,8 @@ function calculateEstimate(form, interestType) {
     else if (interestType === "custom") basis = "Administrator-entered rate and selected period";
     else basis = `Original principal, ${form.interest_frequency.replaceAll("_", " ")} rate period`;
   }
-  if (Number(form.minimum_interest_amount) > 0) interest = Math.max(interest, Number(form.minimum_interest_amount));
-  if (Number(form.maximum_interest_amount) > 0) interest = Math.min(interest, Number(form.maximum_interest_amount));
+  if (periods > 0 && Number(form.minimum_interest_amount) > 0) interest = Math.max(interest, Number(form.minimum_interest_amount));
+  if (periods > 0 && Number(form.maximum_interest_amount) > 0) interest = Math.min(interest, Number(form.maximum_interest_amount));
   interest = roundCurrency(interest);
   const fee = roundCurrency(Number(form.processing_fee || 0));
   const charges = roundCurrency(Number(form.other_charges || 0));
@@ -166,7 +205,7 @@ function calculateEstimate(form, interestType) {
   };
 }
 
-function FormField({ label, name, form, onChange, type = "text", required = false, min, step, help, readOnly = false, placeholder, maxLength }) {
+function FormField({ label, name, form, onChange, type = "text", required = false, min, step, help, error, readOnly = false, placeholder, maxLength }) {
   const fieldPlaceholder = placeholder || (type === "date"
     ? `Select ${label.toLowerCase()}`
     : type === "number"
@@ -176,7 +215,7 @@ function FormField({ label, name, form, onChange, type = "text", required = fals
     <label className={labelClass}>
       {label}{required && <span className="ml-1 text-rose-500">*</span>}
       <input
-        className={fieldClass}
+        className={`${fieldClass} ${error ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/10" : ""}`}
         name={name}
         type={type}
         value={form[name] ?? ""}
@@ -186,9 +225,12 @@ function FormField({ label, name, form, onChange, type = "text", required = fals
         step={step}
         maxLength={maxLength}
         readOnly={readOnly}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
         placeholder={fieldPlaceholder}
         title={type === "date" ? fieldPlaceholder : undefined}
       />
+      {error && <span id={`${name}-error`} role="alert" className="mt-1 block text-xs font-medium text-rose-600">{error}</span>}
       {help && <span className="mt-1 block text-[11px] font-normal text-slate-400">{help}</span>}
     </label>
   );
@@ -201,9 +243,9 @@ function FormSelect({ label, name, form, onChange, options, required = false, di
   return (
     <label className={labelClass}>
       {label}{required && <span className="ml-1 text-rose-500">*</span>}
-      <select className={fieldClass} name={name} value={form[name] ?? ""} onChange={onChange} required={required} disabled={disabled}>
+      <CustomSelect className={fieldClass} name={name} value={form[name] ?? ""} onChange={onChange} required={required} disabled={disabled}>
         {selectOptions.map(([value, text, disabled]) => <option key={value} value={value} disabled={disabled}>{text}</option>)}
-      </select>
+      </CustomSelect>
       {help && <span className="mt-1 block text-[11px] font-normal text-slate-400">{help}</span>}
     </label>
   );
@@ -214,6 +256,7 @@ export default function CreateLoan() {
   const location = useLocation();
   const navigate = useNavigate();
   const [metals, setMetals] = useState([]);
+  const [productNames, setProductNames] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [interestTypes, setInterestTypes] = useState([]);
   const [customerQuery, setCustomerQuery] = useState("");
@@ -223,12 +266,12 @@ export default function CreateLoan() {
   const [fundBalanceLoading, setFundBalanceLoading] = useState(true);
   const [fundBalanceError, setFundBalanceError] = useState("");
   const [loanAmountError, setLoanAmountError] = useState("");
+  const [manualBillNoError, setManualBillNoError] = useState("");
   const [form, setForm] = useState(initialLoan);
-  const [goldRateManuallyEdited, setGoldRateManuallyEdited] = useState(false);
   const [activeLoanTab, setActiveLoanTab] = useState("customer");
+  const [pledgedProducts, setPledgedProducts] = useState([""]);
   const loanFormRef = useRef(null);
-  const [otherJewelleryType, setOtherJewelleryType] = useState("");
-  const [loanAmountMode, setLoanAmountMode] = useState("auto");
+  const [loanAmountMode, setLoanAmountMode] = useState("manual");
   const [loadingCustomers, setLoadingCustomers] = useState(true);
   const [customerLoadError, setCustomerLoadError] = useState("");
   const [loadingCustomer, setLoadingCustomer] = useState(false);
@@ -246,6 +289,7 @@ export default function CreateLoan() {
   const handledInitialCustomerId = useRef(null);
   const selectedGoldImagePreview = useRef("");
   const loanRequestKey = useRef(null);
+  const lastSuggestedLoanAmount = useRef("");
   const { current: activeRateSet, loading: ratesLoading, error: ratesError } = useGoldRates();
   const defaultMetalType = metals.find((metal) => metal.name.toLowerCase() === "gold")?.name
     || metals[0]?.name
@@ -290,6 +334,20 @@ export default function CreateLoan() {
 
   useEffect(() => {
     let active = true;
+    api.get("/product-names", { params: { activeOnly: true } })
+      .then(({ data }) => {
+        if (!Array.isArray(data)) throw new Error("The server returned an invalid product name list.");
+        if (active) setProductNames(data.filter((item) => item.status === "Active"));
+      })
+      .catch((error) => {
+        console.error("Failed to load pledged product names:", error);
+        toast.error(error.response?.data?.message || error.message || "Could not load product names.");
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     Promise.all([
       api.get("/customers"),
       api.get("/loans/interest-types"),
@@ -311,13 +369,12 @@ export default function CreateLoan() {
           type.enabled || (loanResponse && type.type_key === loanResponse.data.interest_type)
         )));
         if (!loanResponse) {
-          setGoldRateManuallyEdited(false);
           setLoanRecord(null);
           setCustomer(null);
           setCustomerQuery("");
           setCustomerLoans([]);
-          setLoanAmountMode("auto");
-          setOtherJewelleryType("");
+          setLoanAmountMode("manual");
+          setPledgedProducts([""]);
           setForm({
             ...initialLoan(initialMetalType),
             interest_type: interestResponse.data.find((type) => type.type_key === "simple" && type.enabled)?.type_key || ""
@@ -331,12 +388,10 @@ export default function CreateLoan() {
           api.get(`/customers/${loan.customer_id}/loans`)
         ]);
         if (!active) return;
-        setGoldRateManuallyEdited(false);
         setLoanRecord(loan);
         setLoanAmountMode("manual");
         const savedJewelleryType = String(loan.jewellery_type || "");
-        const isKnownJewelleryType = JEWELLERY_TYPE_OPTIONS.some(([value]) => value === savedJewelleryType && value !== "Other");
-        setOtherJewelleryType(isKnownJewelleryType ? "" : savedJewelleryType);
+        setPledgedProducts(pledgedProductNames(loan.pledged_products, savedJewelleryType));
         setCustomer(customerDetails.data);
         setCustomerQuery(`${customerDetails.data.customer_code || customerDetails.data.id} · ${customerDetails.data.full_name}`);
         setCustomerLoans(customerLoanResponse.data);
@@ -345,11 +400,11 @@ export default function CreateLoan() {
           ...Object.fromEntries(Object.keys(initialLoan()).map((field) => {
             const value = loan[field];
             if (field === "metal_type") return [field, loan.metal_type || initialMetalType];
-            if (field === "jewellery_type") {
-              return [field, !savedJewelleryType ? "" : isKnownJewelleryType ? savedJewelleryType : "Other"];
+            if (field === "gold_total_value" && value == null) {
+              return [field, loan.gold_valuation == null ? "" : String(loan.gold_valuation)];
             }
             if (value == null) return [field, ""];
-            if (["loan_date", "maturity_date", "interest_calculation_start_date"].includes(field)) {
+            if (["loan_date", "maturity_date", "interest_calculation_start_date", "first_month_interest_collected_until"].includes(field)) {
               return [field, formDate(value)];
             }
             return [field, String(value)];
@@ -488,28 +543,36 @@ export default function CreateLoan() {
   const activeGoldRate = getRateForPurity(activeRateSet, form.gold_purity, form.metal_type);
   const savedPurityUnchanged = (loanRecord?.metal_type || "Gold") === form.metal_type
     && loanRecord?.gold_purity === form.gold_purity;
-  const enteredGoldRate = String(form.gold_rate_per_gram ?? "").trim();
-  const hasEnteredGoldRate = enteredGoldRate !== "";
-  const parsedGoldRate = Number(enteredGoldRate);
-  const hasValidEnteredGoldRate = hasEnteredGoldRate && Number.isFinite(parsedGoldRate) && parsedGoldRate > 0;
-  const defaultGoldRate = loanRecord && savedPurityUnchanged
-    ? (loanRecord.gold_rate_per_gram == null ? null : Number(loanRecord.gold_rate_per_gram))
-    : Number(activeGoldRate?.rate_per_unit ?? activeGoldRate?.rate_per_gram) || null;
-  const appliedGoldRate = hasEnteredGoldRate
-    ? hasValidEnteredGoldRate ? parsedGoldRate : null
-    : goldRateManuallyEdited ? null : defaultGoldRate;
+  const netWeight = Math.max(0, Number(form.gross_weight || 0) - Number(form.stone_weight || 0));
+  const enteredTotalValue = String(form.gold_total_value ?? "").trim();
+  const parsedTotalValue = Number(enteredTotalValue);
+  const hasValidTotalValue = enteredTotalValue !== "" && Number.isFinite(parsedTotalValue) && parsedTotalValue > 0;
+  const appliedGoldRate = netWeight > 0 && hasValidTotalValue
+    ? roundCurrency(parsedTotalValue / netWeight)
+    : null;
+  const enteredValuationOverride = String(form.gold_valuation_override ?? "").trim();
+  const parsedValuationOverride = Number(enteredValuationOverride);
+  const hasValidValuationOverride = enteredValuationOverride !== ""
+    && Number.isFinite(parsedValuationOverride) && parsedValuationOverride > 0;
   const appliedRateUnit = loanRecord && savedPurityUnchanged
     ? loanRecord.rate_unit || "gram"
     : activeGoldRate?.rate_unit || (form.metal_type === "Diamond" ? "carat" : "gram");
   const weightUnit = appliedRateUnit === "carat" ? "ct" : "g";
-  const preserveLegacyValuation = loanRecord && savedPurityUnchanged
-    && loanRecord.gold_rate_per_gram == null && !goldRateManuallyEdited;
-  const estimatedGoldValuation = roundCurrency(preserveLegacyValuation
-    ? Number(form.gold_valuation) || 0
-    : Math.max(0, Number(form.gross_weight || 0) - Number(form.stone_weight || 0)) * Number(appliedGoldRate || 0));
-  const calculatedLoanAmount = Number.isFinite(estimatedGoldValuation) && estimatedGoldValuation > 0
-    ? String(roundCurrency(estimatedGoldValuation * 0.5))
+  const estimatedGoldValuation = hasValidValuationOverride
+    ? roundCurrency(parsedValuationOverride)
+    : hasValidTotalValue ? roundCurrency(parsedTotalValue) : 0;
+  const calculatedLoanAmount = hasValidTotalValue
+    ? String(roundCurrency(parsedTotalValue))
     : "";
+  useEffect(() => {
+    setForm((current) => {
+      const previousSuggestion = lastSuggestedLoanAmount.current;
+      lastSuggestedLoanAmount.current = calculatedLoanAmount;
+      if (current.principal_amount && current.principal_amount !== previousSuggestion) return current;
+      if (current.principal_amount === calculatedLoanAmount) return current;
+      return { ...current, principal_amount: calculatedLoanAmount };
+    });
+  }, [calculatedLoanAmount]);
   const loanAmountInput = loanAmountMode === "auto" ? calculatedLoanAmount : form.principal_amount;
   const estimate = useMemo(
     () => calculateEstimate({
@@ -566,8 +629,7 @@ export default function CreateLoan() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    if (name === "gold_rate_per_gram") setGoldRateManuallyEdited(true);
-    if (name === "metal_type" || name === "gold_purity") setGoldRateManuallyEdited(false);
+    if (name === "manual_bill_no") setManualBillNoError("");
     setForm((current) => {
       if (name === "loan_date") {
         return {
@@ -601,13 +663,13 @@ export default function CreateLoan() {
   };
 
   const handleReset = () => {
-    setGoldRateManuallyEdited(false);
     setForm(initialLoan(defaultMetalType));
+    setManualBillNoError("");
     setActiveLoanTab("customer");
     setLoanAmountError("");
     loanRequestKey.current = null;
-    setOtherJewelleryType("");
-    setLoanAmountMode("auto");
+    setPledgedProducts([""]);
+    setLoanAmountMode("manual");
     setCustomer(null);
     setCustomerQuery("");
     setCustomerLoans([]);
@@ -625,14 +687,17 @@ export default function CreateLoan() {
       const grossWeight = Number(form.gross_weight);
       const stoneWeight = Number(form.stone_weight || 0);
       const requestedAmount = Number(loanAmountInput);
+      const productNames = pledgedProducts.map((name) => name.trim());
       return Boolean(
-        form.jewellery_type
+        productNames.length > 0
+        && productNames.every(Boolean)
+        && productNames.join(", ").length <= 100
         && form.gold_purity
         && grossWeight > 0
         && stoneWeight >= 0
         && stoneWeight < grossWeight
-        && (form.jewellery_type !== "Other" || otherJewelleryType.trim())
-        && (appliedGoldRate > 0 || preserveLegacyValuation)
+        && hasValidTotalValue
+        && appliedGoldRate > 0
         && Number.isFinite(requestedAmount)
         && requestedAmount > 0
       );
@@ -706,10 +771,6 @@ export default function CreateLoan() {
       toast.error(`Complete the required fields in ${firstIncompleteTab.label} before saving.`);
       return;
     }
-    if (!loanRecord && !goldImageFile) {
-      toast.error("Upload or take a gold image before creating the loan.");
-      return;
-    }
     const gross = Number(form.gross_weight);
     const stone = Number(form.stone_weight || 0);
     if (gross <= 0 || stone < 0 || stone >= gross) {
@@ -720,12 +781,17 @@ export default function CreateLoan() {
       toast.error("Maturity date must be after the loan date.");
       return;
     }
-    if (form.jewellery_type === "Other" && !otherJewelleryType.trim()) {
-      toast.error("Enter the jewellery type.");
+    const submittedPledgedProducts = pledgedProducts.map((name) => name.trim());
+    if (!submittedPledgedProducts.length || submittedPledgedProducts.some((name) => !name)) {
+      toast.error("Enter a name for every pledged product.");
       return;
     }
-    if (!(appliedGoldRate > 0) && !preserveLegacyValuation) {
-      toast.error("Enter a valid gold rate for the selected purity before saving the loan.");
+    if (submittedPledgedProducts.join(", ").length > 100) {
+      toast.error("Combined pledged product names must be 100 characters or fewer.");
+      return;
+    }
+    if (!hasValidTotalValue || !(appliedGoldRate > 0)) {
+      toast.error("Enter a valid Total Value and weights to calculate the gold rate before saving the loan.");
       return;
     }
     const requestedAmount = Number(loanAmountInput);
@@ -750,6 +816,7 @@ export default function CreateLoan() {
         if (requestedAmount > latestAvailableBalance + 0.001) {
           const message = `Loan amount exceeds available funds (${formatCurrency(latestAvailableBalance)}).`;
           setLoanAmountError(message);
+          setActiveLoanTab("jewellery");
           toast.error(message);
           return;
         }
@@ -759,11 +826,15 @@ export default function CreateLoan() {
       }
       const loanData = {
         ...form,
-        jewellery_type: form.jewellery_type === "Other" ? otherJewelleryType.trim() : form.jewellery_type,
+        jewellery_type: submittedPledgedProducts.join(", "),
+        pledged_products: submittedPledgedProducts,
         customer_id: String(customer.id),
         net_gold_weight: (gross - stone).toFixed(3),
+        rate_unit: appliedRateUnit,
         gold_rate_per_gram: appliedGoldRate == null ? "" : String(appliedGoldRate),
+        gold_total_value: hasValidTotalValue ? String(parsedTotalValue) : "",
         gold_valuation: String(estimatedGoldValuation),
+        gold_valuation_override: hasValidValuationOverride ? String(parsedValuationOverride) : "",
         principal_amount: loanAmountMode === "auto" ? calculatedLoanAmount : form.principal_amount,
         loan_amount_mode: loanAmountMode,
         ...(!loanRecord && customer.allow_active_loan ? { allow_active_loan: true } : {}),
@@ -772,7 +843,10 @@ export default function CreateLoan() {
       let payload = loanData;
       if (goldImageFile) {
         payload = new FormData();
-        Object.entries(loanData).forEach(([key, value]) => payload.append(key, value ?? ""));
+        Object.entries(loanData).forEach(([key, value]) => payload.append(
+          key,
+          Array.isArray(value) ? JSON.stringify(value) : value ?? ""
+        ));
         payload.append("gold_image", goldImageFile);
       }
       const response = loanRecord
@@ -796,9 +870,21 @@ export default function CreateLoan() {
       navigate(`/admin/loans/details/${response.data.id}`);
     } catch (error) {
       console.error(loanRecord ? "Failed to update loan:" : "Failed to create loan:", error);
+      if (!loanRecord && error.response?.data?.code === "CUSTOMER_HAS_ACTIVE_LOAN") {
+        setPendingActiveLoanCustomer({ ...customer, has_active_loan: 1 });
+        return;
+      }
+      if (error.response?.data?.code === "MANUAL_BILL_NO_TAKEN") {
+        const message = error.response.data.message || "Manual Bill No is already in use.";
+        setManualBillNoError(message);
+        setActiveLoanTab("terms");
+        toast.error(message);
+        return;
+      }
       if (!loanRecord && error.response?.status === 409
         && error.response?.data?.message?.includes("Insufficient available funds")) {
         setLoanAmountError(error.response?.data?.message || "Insufficient available funds.");
+        setActiveLoanTab("jewellery");
       }
       toast.error(error.response?.data?.message || `Could not ${loanRecord ? "update" : "create"} loan. Please try again.`);
     } finally {
@@ -821,9 +907,11 @@ export default function CreateLoan() {
       id: null,
       loan_number: "Draft - number assigned after saving",
       gold_pledge_number: "Assigned after saving",
-      jewellery_type: form.jewellery_type === "Other" ? otherJewelleryType : form.jewellery_type,
+      jewellery_type: pledgedProducts.map((name) => name.trim()).filter(Boolean).join(", "),
+      pledged_products: pledgedProducts.map((name) => name.trim()).filter(Boolean),
       principal_amount: loanAmountMode === "auto" ? calculatedLoanAmount : form.principal_amount,
       gold_valuation: estimatedGoldValuation,
+      gold_total_value: hasValidTotalValue ? parsedTotalValue : null,
       net_gold_weight: Math.max(0, Number(form.gross_weight || 0) - Number(form.stone_weight || 0)).toFixed(3),
       gold_rate_per_gram: appliedGoldRate,
       gold_rate_date: activeRateSet?.rate_date,
@@ -871,7 +959,7 @@ export default function CreateLoan() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1600px] space-y-6 p-2 sm:p-2 lg:p-2">
+    <main className="mx-auto w-full max-w-[1600px] space-y-6 p-2 pb-28 sm:p-2 sm:pb-28 lg:pb-2">
       <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] px-5 py-7 text-white shadow-lg shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
         <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
@@ -1052,6 +1140,25 @@ export default function CreateLoan() {
             {form.interest_type === "fixed" && <FormField label="Fixed Interest Amount (₹/period)" name="fixed_interest_amount" form={form} onChange={handleChange} type="number" min="1" step="1" required />}
             {form.interest_type === "compound" && <FormSelect label="Compounding Frequency" name="compounding_frequency" form={form} onChange={handleChange} options={COMPOUND_FREQUENCIES} required />}
             <FormField label="Calculation Start Date" name="interest_calculation_start_date" form={form} onChange={handleChange} type="date" required />
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 sm:col-span-2">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600"
+                checked={form.first_month_interest_collected === "1"}
+                disabled={Number(loanRecord?.first_month_interest_collected) === 1}
+                onChange={(event) => setForm((current) => ({
+                  ...current,
+                  first_month_interest_collected: event.target.checked ? "1" : "0"
+                }))}
+              />
+              <span>
+                <span className="block font-semibold text-slate-800">First-month interest collected</span>
+                <span className="mt-0.5 block text-xs text-slate-500">
+                  Excludes interest for the first calendar month from the loan estimate and future renewals.
+                  {Number(loanRecord?.first_month_interest_collected) === 1 && " This recorded collection cannot be reversed."}
+                </span>
+              </span>
+            </label>
             <FormField
               label={`Late Payment Rate (% / ${form.interest_frequency.replaceAll("_", " ")})`}
               name="late_payment_interest_rate"
@@ -1115,7 +1222,7 @@ export default function CreateLoan() {
                 <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-amber-800">Estimated at maturity</span>
               </div>
               <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-600 sm:px-5">
-                <p><FiCalendar className="mr-1 inline" />{form.interest_calculation_start_date} to {form.maturity_date}: {estimate.days} convention days; {estimate.eligibleDays} interest-bearing days after configured grace and interest-free days.</p>
+                <p><FiCalendar className="mr-1 inline" />{form.interest_calculation_start_date} to {form.maturity_date}: {estimate.days} convention days; {estimate.eligibleDays} interest-bearing days after configured grace, interest-free days{form.first_month_interest_collected === "1" ? ", and the collected first month" : ""}.</p>
                 <p className="mt-1">Principal basis: {estimate.basis}. Values round to two decimal places for display. This estimate assumes no payments received and does not allocate payments; it is not a settlement quote. Review the signed contract terms before disbursement.</p>
               </div>
             </div>
@@ -1133,71 +1240,139 @@ export default function CreateLoan() {
             </div>
           </div>
           {activeRateSet && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
-            Global rate set effective {formatRateDate(activeRateSet.rate_date)}. Valuation uses eligible net {form.metal_type.toLowerCase()} weight × its configured or manually entered rate; retail charges are excluded.
+            Purity options are based on the global rate set effective {formatRateDate(activeRateSet.rate_date)}. Enter Total Value manually; the rate is calculated from net weight.
           </p>}
           {ratesError && <p role="alert" className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">Could not refresh rates: {ratesError}</p>}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <FormSelect
-              label="Jewellery Type"
-              name="jewellery_type"
-              form={form}
-              onChange={handleChange}
-              required
-              options={[["", "Select jewellery category"], ...JEWELLERY_TYPE_OPTIONS]}
-            />
-            {form.jewellery_type === "Other" && (
-              <FormField
-                label="Specify Jewellery Type"
-                name="jewellery_type_other"
-                form={{ jewellery_type_other: otherJewelleryType }}
-                onChange={(event) => setOtherJewelleryType(event.target.value)}
+            <FormSelect label="Metal Type" name="metal_type" form={form} onChange={handleChange} required disabled={Boolean(loanRecord && loanRecord.gold_rate_per_gram == null)} options={metalTypeOptions} />
+          </div>
+          <section className="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-slate-800">Pledged Products</h3>
+                <p className="mt-0.5 text-xs font-normal text-slate-500">Choose saved product names or type custom names for the pledged jewellery.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPledgedProducts((current) => [...current, ""])}
+                disabled={pledgedProducts.length >= 25}
+                className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                + Add Product Name
+              </button>
+            </div>
+            <div className="space-y-2">
+              {pledgedProducts.map((name, index) => (
+                <div key={`pledged-product-${index}`} className="flex items-start gap-2">
+                  <label className="min-w-0 flex-1 text-[13px] font-semibold leading-5 text-slate-700">
+                    Product Name{pledgedProducts.length > 1 ? ` ${index + 1}` : ""}
+                    <input
+                      className={fieldClass}
+                      type="text"
+                      list="loan-pledged-product-name-options"
+                      value={name}
+                      onChange={(event) => setPledgedProducts((current) => current.map(
+                        (currentName, rowIndex) => rowIndex === index ? event.target.value : currentName
+                      ))}
+                      maxLength={100}
+                      required
+                      placeholder="Type a product name or choose a saved name"
+                    />
+                  </label>
+                  {pledgedProducts.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setPledgedProducts((current) => current.filter((_, rowIndex) => rowIndex !== index))}
+                      className="mt-7 shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                      aria-label={`Remove product name ${index + 1}`}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <datalist id="loan-pledged-product-name-options">
+              {productNames.map((item) => (
+                <option key={item.id} value={item.name_en} label={item.name_ta || item.name_en} />
+              ))}
+            </datalist>
+            {productNames.length === 0 && (
+              <p className="mt-2 text-xs font-normal text-amber-700">No saved product names are available. You can still enter names manually.</p>
+            )}
+            {pledgedProducts.map((name) => name.trim()).join(", ").length > 100 && (
+              <p role="alert" className="mt-2 text-xs font-semibold text-rose-600">Combined product names must be 100 characters or fewer.</p>
+            )}
+          </section>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {purityRateOptions.length || form.gold_purity ? (
+              <FormSelect
+                label={`${form.metal_type} Purity / Quality`}
+                name="gold_purity"
+                form={form}
+                onChange={handleChange}
                 required
+                disabled={Boolean(loanRecord && loanRecord.gold_rate_per_gram == null)}
+                help={loanRecord && loanRecord.gold_rate_per_gram == null
+                  ? "This legacy loan has no rate snapshot; its saved purity and valuation are preserved."
+                  : "Choose the matching purity or quality."}
+                options={puritySelectOptions}
+              />
+            ) : (
+              <FormField
+                label={`${form.metal_type} Purity / Quality`}
+                name="gold_purity"
+                form={form}
+                onChange={handleChange}
+                required
+                placeholder="Enter purity or quality"
+                help="Enter the purity or quality manually because no active rate options are available."
               />
             )}
-            <FormSelect label="Metal Type" name="metal_type" form={form} onChange={handleChange} required disabled={Boolean(loanRecord && loanRecord.gold_rate_per_gram == null)} options={metalTypeOptions} />
-            <FormSelect
-              label={`${form.metal_type} Purity / Quality`}
-              name="gold_purity"
-              form={form}
-              onChange={handleChange}
-              required
-              disabled={Boolean(loanRecord && loanRecord.gold_rate_per_gram == null)}
-              help={loanRecord && loanRecord.gold_rate_per_gram == null
-                ? "This legacy loan has no rate snapshot; its saved purity and valuation are preserved."
-                : `Select the ${form.metal_type.toLowerCase()} purity or quality matching its active rate.`}
-              options={puritySelectOptions}
-            />
             <FormField label={`Gross Weight (${weightUnit})`} name="gross_weight" form={form} onChange={handleChange} type="number" min="0.001" step="0.001" required />
             <FormField label={`Stone Weight (${weightUnit})`} name="stone_weight" form={form} onChange={handleChange} type="number" min="0" step="0.001" />
             <label className={labelClass}>Net {form.metal_type} Weight ({weightUnit})<input className={`${fieldClass} bg-slate-50`} value={Math.max(0, Number(form.gross_weight || 0) - Number(form.stone_weight || 0)).toFixed(3)} readOnly placeholder="Calculated from gross and stone weight" /></label>
             <FormField
               label={`${form.metal_type} Rate / ${appliedRateUnit === "carat" ? "Carat" : "Gram"} (₹)`}
               name="gold_rate_per_gram"
-              form={{
-                ...form,
-                gold_rate_per_gram: goldRateManuallyEdited ? form.gold_rate_per_gram : appliedGoldRate ?? ""
-              }}
+              form={{ gold_rate_per_gram: appliedGoldRate == null ? "" : String(appliedGoldRate) }}
+              onChange={() => {}}
+              type="number"
+              min="0"
+              step="0.01"
+              readOnly
+              help="Calculated from the manually entered Total Value ÷ net weight."
+            />
+            <FormField
+              label="Total Value (₹)"
+              name="gold_total_value"
+              form={form}
               onChange={handleChange}
               type="number"
               min="0.01"
               step="0.01"
-              required={!preserveLegacyValuation}
-              help={preserveLegacyValuation
-                ? "Legacy loan; its saved valuation is preserved. Enter a rate to recalculate it."
-                : loanRecord && savedPurityUnchanged && loanRecord.gold_rate_per_gram != null
-                  ? `Saved loan rate from ${formatRateDate(loanRecord.gold_rate_date)}; edit to use a different rate.`
-                  : ratesLoading
-                    ? "Loading today's active rate..."
-                    : "Auto-filled from the active rate. Edit to use a different rate for this loan."}
+              required
+              placeholder="Enter total value manually"
+              help="The Gold Rate is calculated as Total Value ÷ net weight."
             />
-            <FormField label={`${form.metal_type} Valuation (₹)`} name="gold_valuation" form={{ gold_valuation: String(estimatedGoldValuation) }} onChange={() => {}} readOnly required min="1" step="1" help={`Eligible net weight (${weightUnit}) × the applied ${appliedRateUnit} rate snapshot; retail charges are excluded.`} />
+            <FormField
+              label={`${form.metal_type} Valuation (₹)`}
+              name="gold_valuation_override"
+              form={form}
+              onChange={handleChange}
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="Optional"
+              help="Optional valuation override. It does not change the Loan Amount, which is based on Total Value."
+            />
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
-              <span className={labelClass}>Loan Amount (₹)<span className="ml-1 text-rose-500">*</span></span>
+              <span className={labelClass}>Loan Amount Entry Mode</span>
               <div className="mt-1.5 inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1" role="radiogroup" aria-label="Loan amount calculation mode">
                 {[
-                  ["auto", "Auto calculate (50%)"],
+                  ["auto", "Auto calculate (100%)"],
                   ["manual", "Enter manually"]
                 ].map(([mode, label]) => (
                   <button
@@ -1214,19 +1389,15 @@ export default function CreateLoan() {
               </div>
               {loanAmountMode === "auto" ? (
                 <>
-                  <input className={`${fieldClass} bg-slate-50`} type="number" value={calculatedLoanAmount} readOnly aria-label="Available loan amount, automatically calculated as 50% of pledged value" placeholder="Enter weight and select an active metal rate" />
+                  <input className={`${fieldClass} bg-slate-50`} type="number" value={calculatedLoanAmount} readOnly aria-label="Available loan amount, automatically calculated as 100% of Total Value" placeholder="Enter Total Value to calculate the loan amount" />
                   <p className="mt-1 text-[11px] font-normal text-slate-500">
                     {calculatedLoanAmount
-                      ? `Available loan amount: 50% of pledged metal value (${formatCurrency(estimatedGoldValuation)}).`
-                      : ratesLoading
-                        ? "Loading the active metal rate to calculate the available loan amount..."
-                        : appliedGoldRate > 0
-                          ? "Enter a valid gross weight to calculate the available loan amount."
-                          : "Select a purity with an active metal rate to calculate the available loan amount."}
+                      ? `Available loan amount: 100% of Total Value (${formatCurrency(parsedTotalValue)}).`
+                      : "Enter a valid Total Value to calculate the loan amount."}
                   </p>
                 </>
               ) : (
-                <FormField label="Loan Amount (₹)" name="principal_amount" form={form} onChange={handleChange} type="number" min="1" step="1" required placeholder="Enter loan amount" help="Enter the loan amount to disburse." />
+                <FormField label="Loan Amount (₹)" name="principal_amount" form={form} onChange={handleChange} type="number" min="1" step="0.01" required placeholder="Enter loan amount" help="Suggested as 100% of Total Value; edit it to enter a different amount." />
               )}
               <div className="mt-3 grid gap-2 rounded-lg border border-emerald-100 bg-white p-3 sm:grid-cols-3" aria-live="polite">
                 <div>
@@ -1262,11 +1433,11 @@ export default function CreateLoan() {
             </div>
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
               <p className={labelClass}>
-                Gold Image {!loanRecord && <span className="text-rose-500">*</span>}
+                Gold Image
                 <span className="font-normal text-slate-400">
                   {loanRecord
-                    ? " (current image is kept unless replaced; PNG or JPG up to 5 MB)"
-                    : " (required for new loans; PNG or JPG up to 5 MB)"}
+                    ? " (optional; current image is kept unless replaced; PNG or JPG up to 5 MB)"
+                    : " (optional; PNG or JPG up to 5 MB)"}
                 </span>
               </p>
               {compressingGoldImage && <p role="status" className="mt-2 text-xs font-medium text-emerald-700">Optimizing image for faster upload and viewing...</p>}
@@ -1321,8 +1492,8 @@ export default function CreateLoan() {
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
-            <label className={labelClass}>Loan Number<input className={`${fieldClass} bg-slate-50`} value={loanRecord?.loan_number || "Auto-generated on save"} readOnly placeholder="Auto-generated on save" /></label>
-            <FormField label="Manual Bill No" name="manual_bill_no" form={form} onChange={handleChange} maxLength={100} />
+            <label className={labelClass}>Loan Number<input className={`${fieldClass} bg-slate-50`} value={loanRecord?.loan_number || "MS-LOAN-### (auto-generated on save)"} readOnly placeholder="Auto-generated on save" /></label>
+            <FormField label="Manual Bill No" name="manual_bill_no" form={form} onChange={handleChange} maxLength={100} error={manualBillNoError} />
             <FormField label="Invest Shop" name="invest_shop" form={form} onChange={handleChange} maxLength={150} />
             <FormField label="Loan Date" name="loan_date" form={form} onChange={handleChange} type="date" required />
             <FormField label="Maturity Date" name="maturity_date" form={form} onChange={handleChange} type="date" required readOnly help="Automatically set to 11 months after the loan date." />
@@ -1332,7 +1503,7 @@ export default function CreateLoan() {
         </section>}
         </div>
 
-        <div className={`sticky bottom-3 z-10 mt-4 flex flex-wrap justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-xl shadow-slate-900/10 backdrop-blur-md sm:p-4 ${activeLoanTab === "terms" ? "lg:col-span-2" : ""}`}>
+        <div className={`fixed inset-x-2 bottom-2 z-30 mt-4 flex flex-wrap justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-xl shadow-slate-900/10 backdrop-blur-md lg:sticky lg:inset-x-auto lg:bottom-3 lg:p-4 ${activeLoanTab === "terms" ? "lg:col-span-2" : ""}`}>
           <div className="flex gap-2">
             {activeLoanTab !== LOAN_TABS[0].id && (
               <button type="button" onClick={() => moveToLoanTab(LOAN_TABS[LOAN_TABS.findIndex((tab) => tab.id === activeLoanTab) - 1].id)} disabled={saving} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50">Previous</button>
@@ -1341,6 +1512,11 @@ export default function CreateLoan() {
           <div className="flex flex-wrap justify-end gap-2">
           <button type="button" onClick={() => navigate("/admin/loans/allloans")} disabled={saving} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50">Cancel</button>
           {!loanRecord && <button type="button" onClick={handleReset} disabled={saving} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50">Reset</button>}
+          {activeLoanTab !== LOAN_TABS[LOAN_TABS.length - 1].id && (
+            <button type="submit" disabled={saving || compressingGoldImage} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0A416E] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#075B93] focus:outline-none focus:ring-4 focus:ring-emerald-700/20 disabled:cursor-not-allowed disabled:opacity-50 lg:hidden">
+              <FiCheck /> {saving ? (loanRecord ? "Updating..." : "Saving...") : (loanRecord ? "Update Loan" : "Save Loan")}
+            </button>
+          )}
           {activeLoanTab !== LOAN_TABS[LOAN_TABS.length - 1].id && (
             <button type="button" onClick={() => moveToLoanTab(LOAN_TABS[LOAN_TABS.findIndex((tab) => tab.id === activeLoanTab) + 1].id)} disabled={saving} className="min-h-11 rounded-xl bg-[#0A416E] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#075B93] disabled:opacity-50">Continue</button>
           )}

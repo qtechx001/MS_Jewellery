@@ -18,6 +18,7 @@ const { initializeDealerModule } = require('./src/modules/dealerModule');
 const { initializeStoreModule } = require('./src/modules/storeModule');
 const { initializeBillingModule } = require('./src/modules/billingModule');
 const { initializeReceiptSettingsModule } = require('./src/modules/receiptSettingsModule');
+const { initializeLoanTermsModule } = require('./src/modules/loanTermsModule');
 const { initializeHomeSectionModule } = require('./src/modules/homeSectionModule');
 const { initializeFundModule } = require('./src/modules/fundModule');
 const { initializeEnquiryModule } = require('./src/modules/enquiryModule');
@@ -102,6 +103,7 @@ async function startServer() {
   await initializeTackOrderModule();
   await initializeBillingModule();
   await initializeReceiptSettingsModule();
+  await initializeLoanTermsModule();
   await initializeHomeSectionModule();
   const server = app.listen(PORT, () => {
     console.log(`Backend server is running on port ${PORT}`);

@@ -2,6 +2,7 @@ import { toast } from "react-hot-toast";
 import api, { getPrivateFile } from "../../api";
 import { formatCurrency as money } from "../../utils/currency";
 import { getReceiptSettings } from "../Pages/receiptSettings";
+import { getLoanTerms } from "../Pages/loanTerms";
 const TAMIL_LABELS = {
   "Customer name": "வாடிக்கையாளர் பெயர்",
   "Customer ID": "வாடிக்கையாளர் எண்",
@@ -103,7 +104,7 @@ function receiptLogoUrl(value) {
   return parsedUrl.href;
 }
 
-function createDocument(loan, receiptSettings) {
+function createDocument(loan, receiptSettings, loanTerms = []) {
   const unit = loan.rate_unit === "carat" ? "ct" : "g";
   const logoUrl = receiptLogoUrl(receiptSettings.logoUrl);
   const customerAddress = [
@@ -126,6 +127,16 @@ function createDocument(loan, receiptSettings) {
   const shopEmail = escapeHtml(receiptSettings.email);
   const shopGstNumber = escapeHtml(receiptSettings.gstNumber);
   const footerMessage = escapeHtml(receiptSettings.footerMessage);
+  const extraTerms = Array.isArray(loanTerms)
+    ? loanTerms.filter((condition) => (
+      condition
+      && (typeof condition.english === "string" && condition.english.trim()
+        || typeof condition.tamil === "string" && condition.tamil.trim())
+    )).map(({ english, tamil }) => ({
+      english: typeof english === "string" ? english.trim() : "",
+      tamil: typeof tamil === "string" ? tamil.trim() : ""
+    }))
+    : [];
   const pledgeConditions = [
     [
       "If pledged jewellery is not redeemed within 1 year and 7 days, it will be put up for public auction.",
@@ -211,6 +222,14 @@ function createDocument(loan, receiptSettings) {
     .conditions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; margin: 4px 0 0; padding: 0; list-style: none; counter-reset: condition; }
     .conditions-grid li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 4px; align-items: start; color: #243746; font-size: 8px; line-height: 1.25; counter-increment: condition; }
     .conditions-grid li::before { content: counter(condition) "."; color: #0A416E; font-weight: 700; }
+    .terms-page { break-before: page; page-break-before: always; }
+    .terms-page h2 { margin: 0; color: #0A416E; font-size: 20px; text-align: center; }
+    .terms-page-kicker { margin: 0 0 8px; color: #0A416E; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+    .terms-list { margin: 20px 0 0; padding-left: 24px; }
+    .terms-list li { margin: 0 0 14px; padding-left: 4px; color: #243746; font-size: 12px; line-height: 1.5; break-inside: avoid; }
+    .terms-english, .terms-tamil { display: block; white-space: pre-line; overflow-wrap: anywhere; }
+    .terms-tamil { margin-top: 4px; font-family: "Nirmala UI", "Latha", "Noto Sans Tamil", "Arial Unicode MS", sans-serif; }
+    .terms-header { padding-bottom: 12px; border-bottom: 1px solid #dce5eb; }
     .acknowledgment { margin-top: 10px; padding: 8px 9px; border: 1px solid #cbd8e1; color: #445463; font-size: 9px; line-height: 1.35; }
     .draft { margin: 12px 0; padding: 8px 12px; border: 1px solid #f5c45e; background: #fff8e7; color: #805400; font-weight: 700; text-align: center; }
     .signatures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 18px; break-inside: avoid; }
@@ -256,6 +275,9 @@ function createDocument(loan, receiptSettings) {
       .condition-review { margin: 3px 0; font-size: 6px; }
       .conditions-grid { gap: 2px 8px; margin-top: 3px; }
       .conditions-grid li { grid-template-columns: 12px minmax(0, 1fr); gap: 3px; font-size: 7px; line-height: 1.15; }
+      .terms-page h2 { font-size: 17px; }
+      .terms-list { margin-top: 14px; }
+      .terms-list li { margin-bottom: 10px; font-size: 10px; }
     }
     @media (max-width: 650px) {
       body { padding: 10px; }
@@ -322,7 +344,7 @@ function createDocument(loan, receiptSettings) {
       <h3>${translated("Pledged jewellery and valuation", "அடகு நகை மற்றும் மதிப்பீடு")}</h3>
       <table class="pledge-table">
         <thead><tr>
-          <th>${translated("Jewellery / article", "நகை / பொருள்")}</th>
+          <th>${translated("Pledged products", "அடகு பொருட்கள்")}</th>
           <th>${translated("Metal / purity", "உலோகம் / தூய்மை")}</th>
           <th>${translated("Gross weight", "மொத்த எடை")}</th>
           <th>${translated("Stone weight", "கல் எடை")}</th>
@@ -339,6 +361,7 @@ function createDocument(loan, receiptSettings) {
         </tr></tbody>
       </table>
       <div class="item-extra">
+        ${detail("Total value", money(loan.gold_total_value ?? loan.gold_valuation))}
         ${detail("Rate snapshot", rateSnapshot, rateSnapshotTamil)}
         ${detail("Rate effective date", dateText(loan.gold_rate_date))}
         ${detail("Manual bill number", loan.manual_bill_no)}
@@ -373,8 +396,17 @@ function createDocument(loan, receiptSettings) {
       <div class="signature"><strong>${translated("Witness 1", "சாட்சி 1")}</strong><span>${translated("Name and signature", "பெயர் மற்றும் கையொப்பம்")}</span></div>
       <div class="signature"><strong>${translated("Witness 2", "சாட்சி 2")}</strong><span>${translated("Name and signature", "பெயர் மற்றும் கையொப்பம்")}</span></div>
     </div>
-    <div class="footer">${footerMessage ? `${footerMessage}<br>` : ""}${translated(`Generated from the loan record on ${generatedAt}. Single-page loan agreement.`, `${generatedAtTamil} அன்று கடன் பதிவிலிருந்து உருவாக்கப்பட்டது. ஒற்றைப் பக்க கடன் ஒப்பந்தம்.`)}</div>
+    <div class="footer">${footerMessage ? `${footerMessage}<br>` : ""}${translated(`Generated from the loan record on ${generatedAt}. Loan agreement.`, `${generatedAtTamil} அன்று கடன் பதிவிலிருந்து உருவாக்கப்பட்டது. கடன் ஒப்பந்தம்.`)}</div>
   </article>
+  ${extraTerms.length ? `<article class="page terms-page">
+    <header class="terms-header">
+      <p class="terms-page-kicker">${translated("Customer Copy", "வாடிக்கையாளர் நகல்")}</p>
+      <h2>${translated("Loan Terms & Conditions", "கடன் விதிமுறைகள் மற்றும் நிபந்தனைகள்")}</h2>
+    </header>
+    <ol class="terms-list">
+      ${extraTerms.map(({ english, tamil }) => `<li>${english ? `<span class="terms-english">${escapeHtml(english)}</span>` : ""}${tamil ? `<span class="terms-tamil">${escapeHtml(tamil)}</span>` : ""}</li>`).join("")}
+    </ol>
+  </article>` : ""}
   <script>
     function printAgreementPage() {
       window.print();
@@ -394,12 +426,13 @@ export async function printLoanAgreement(loanId) {
   showLoading(printWindow);
 
   try {
-    const [{ data: loan }, receiptSettings] = await Promise.all([
+    const [{ data: loan }, receiptSettings, loanTerms] = await Promise.all([
       api.get(`/loans/${loanId}`),
-      getReceiptSettings()
+      getReceiptSettings(),
+      getLoanTerms()
     ]);
     if (!loan || !loan.id) throw new Error("The server returned invalid loan details.");
-    showPrintDocument(printWindow, await prepareLoanImage(loan), receiptSettings);
+    showPrintDocument(printWindow, await prepareLoanImage(loan), receiptSettings, loanTerms);
   } catch (error) {
     console.error("Failed to prepare loan document:", error);
     printWindow.close();
@@ -412,7 +445,7 @@ function showLoading(printWindow) {
   printWindow.document.close();
 }
 
-function showPrintDocument(printWindow, loan, receiptSettings) {
+function showPrintDocument(printWindow, loan, receiptSettings, loanTerms = []) {
   if (printWindow.closed) return;
   const releaseImageUrl = () => {
     if (loan.printImageObjectUrl && loan.gold_image_data_url) {
@@ -422,7 +455,7 @@ function showPrintDocument(printWindow, loan, receiptSettings) {
   printWindow.addEventListener("afterprint", releaseImageUrl, { once: true });
   printWindow.addEventListener("pagehide", releaseImageUrl, { once: true });
   printWindow.document.open();
-  printWindow.document.write(createDocument(loan, receiptSettings));
+  printWindow.document.write(createDocument(loan, receiptSettings, loanTerms));
   printWindow.document.close();
   const printWhenReady = () => {
     if (printWindow.closed) return;
@@ -459,7 +492,12 @@ export async function printLoanDraft(loan) {
 
   showLoading(printWindow);
   try {
-    showPrintDocument(printWindow, await prepareLoanImage(loan), await getReceiptSettings());
+    const [preparedLoan, receiptSettings, loanTerms] = await Promise.all([
+      prepareLoanImage(loan),
+      getReceiptSettings(),
+      getLoanTerms()
+    ]);
+    showPrintDocument(printWindow, preparedLoan, receiptSettings, loanTerms);
   } catch (error) {
     console.error("Failed to prepare loan document:", error);
     printWindow.close();

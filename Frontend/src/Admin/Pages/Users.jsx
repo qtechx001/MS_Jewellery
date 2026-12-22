@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useMemo, useState } from "react";
 import api from "../../api";
 import {
@@ -387,7 +388,7 @@ const Users = () => {
                                 }} />
                                 <label className="relative">
                                     <FiFilter className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                                    <select
+                                    <CustomSelect
                                         value={statusFilter}
                                         onChange={(event) => setStatusFilter(event.target.value)}
                                         className="appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-600 outline-none focus:border-[#1687C8]"
@@ -395,7 +396,7 @@ const Users = () => {
                                         <option value="all">All Status</option>
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
-                                    </select>
+                                    </CustomSelect>
                                 </label>
                                 <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Customer view mode">
                                     <button
@@ -588,12 +589,12 @@ const Users = () => {
                             ))}
                             <label className="text-xs font-semibold text-slate-600">
                                 Role
-                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8]">
+                                <CustomSelect name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8]">
                                     <option value="user">Customer</option>
                                     <option value="manager">Manager</option>
                                     <option value="dealer">Dealer</option>
                                     <option value="admin">Admin</option>
-                                </select>
+                                </CustomSelect>
                             </label>
                             {!isEditing && (
                                 <label className="text-xs font-semibold text-slate-600">

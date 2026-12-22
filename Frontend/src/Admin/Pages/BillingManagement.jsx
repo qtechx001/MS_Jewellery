@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiArrowLeft, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiCheckCircle, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiImage, FiList, FiPlus, FiPrinter, FiRepeat, FiSave, FiSearch, FiTrash2, FiUpload, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
@@ -34,13 +35,15 @@ const EMPTY_MANUAL_PRODUCT = {
   purity: "",
   gross_weight: "",
   stone_weight: "0",
-  making_charge_type: "Percentage",
+  coolie_charge: "0",
+  price_override: "",
+  making_charge_type: "Fixed Amount",
   making_charge: "0",
-  wastage_type: "Percentage",
+  wastage_type: "Fixed Amount",
   wastage: "0",
   rate_per_gram: ""
 };
-const EMPTY_EXCHANGE = { product_name: "", category: "", category_is_other: false, metal_type: "Gold", purity: "22K", weight: "", wastage_weight: "", rate_per_unit: "" };
+const EMPTY_EXCHANGE = { product_name: "", product_name_ta: "", category: "", metal_type: "Gold", purity: "22K", weight: "", wastage_weight: "", rate_per_unit: "" };
 const PURITY_LABELS = { "999": "24K", "916": "22K", "833": "20K", "750": "18K", "585": "14K" };
 const PAYMENT_METHODS = ["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"];
 const MOBILE_BILL_STEPS = [
@@ -303,7 +306,45 @@ function createManualProductDraft(metalRates = []) {
   };
 }
 
-function ItemFields({ item, onChange, onCategorySelect, onMetalSelect, categories, metalRates, exchange = false }) {
+function ProductNameField({ value, productNames, listId, onChange, required = false }) {
+  const names = productNames || [];
+  return (
+    <label className={labelClass}>
+      Product Name<span className="ml-1 text-rose-500">*</span>
+      <input
+        className={inputClass}
+        list={listId}
+        value={value || ""}
+        onChange={(event) => {
+          const enteredName = event.target.value;
+          const savedName = names.find(
+            (item) => item.name_en.trim().toLowerCase() === enteredName.trim().toLowerCase()
+          );
+          onChange(enteredName, savedName);
+        }}
+        maxLength={150}
+        placeholder="Type a product name or choose a saved name"
+        aria-label="Product Name"
+        required={required}
+      />
+      <datalist id={listId}>
+        {names.map((item) => (
+          <option key={item.id} value={item.name_en} label={item.name_ta || item.name_en} />
+        ))}
+      </datalist>
+      <span className="mt-1 block font-normal text-slate-500">
+        Choose a saved name to fill its Tamil translation, or enter a new name directly.
+      </span>
+      {names.length === 0 && (
+        <span className="mt-1 block font-normal text-amber-700">
+          No saved names available. You can enter a name here or <Link className="font-semibold underline" to="/admin/products/names">add product names</Link>.
+        </span>
+      )}
+    </label>
+  );
+}
+
+function ItemFields({ item, onChange, onMetalSelect, metalRates, productNames = [], productNameListId = "billing-item-name-options", exchange = false }) {
   const selectedMetalRates = exchange
     ? metalRates.filter((rate) => rate.metal_type.toLowerCase() === item.metal_type.toLowerCase())
     : [];
@@ -327,44 +368,23 @@ function ItemFields({ item, onChange, onCategorySelect, onMetalSelect, categorie
 
   return (
     <div className={`grid gap-3 md:grid-cols-2 ${exchange ? "xl:grid-cols-4" : "xl:grid-cols-4"}`}>
-      {!exchange && <TextField label="Product Name" value={item.product_name} onChange={(value) => onChange("product_name", value)} required placeholder="Enter product name" />}
-      {exchange ? (
-        <div>
-          <label className={labelClass}>
-            Category<span className="ml-1 text-rose-500">*</span>
-            <select
-              className={inputClass}
-              value={item.category_is_other ? "__other__" : item.category}
-              onChange={(event) => {
-                const isOther = event.target.value === "__other__";
-                onCategorySelect(event.target.value, isOther);
-              }}
-              required={!item.category_is_other}
-            >
-              <option value="">Choose category</option>
-              {categories.map((category) => <option key={category.id || category.name} value={category.name}>{category.name}</option>)}
-              <option value="__other__">Other</option>
-            </select>
-          </label>
-          {item.category_is_other && (
-            <input
-              className={inputClass}
-              value={item.category}
-              onChange={(event) => onChange("category", event.target.value)}
-              required
-              maxLength={100}
-              placeholder="Enter category"
-              aria-label="Enter other category"
-            />
-          )}
-        </div>
-      ) : (
+      <ProductNameField
+        value={item.product_name}
+        productNames={productNames}
+        listId={productNameListId}
+        required={exchange}
+        onChange={(name, savedName) => {
+          onChange("product_name", name);
+          onChange("product_name_ta", savedName?.name_ta || "");
+        }}
+      />
+      {!exchange && (
         <TextField label="Category" value={item.category} onChange={(value) => onChange("category", value)} required placeholder="e.g. Necklace" />
       )}
       {exchange && (
         <label className={labelClass}>
           Metal Type<span className="ml-1 text-rose-500">*</span>
-          <select
+          <CustomSelect
             className={inputClass}
             value={item.metal_type}
             onChange={(event) => {
@@ -380,18 +400,18 @@ function ItemFields({ item, onChange, onCategorySelect, onMetalSelect, categorie
             {[...new Set(metalRates.map((rate) => rate.metal_type))].map((metalType) => (
               <option key={metalType} value={metalType}>{metalType}</option>
             ))}
-          </select>
+          </CustomSelect>
         </label>
       )}
       <label className={labelClass}>
         {item.metal_type || "Gold"} Purity<span className="ml-1 text-rose-500">*</span>
-        <select className={inputClass} value={item.purity} onChange={(event) => {
+        <CustomSelect className={inputClass} value={item.purity} onChange={(event) => {
           onChange("purity", event.target.value);
           if (exchange) onChange("rate_per_unit", "");
         }} required disabled={exchange && purityOptions.length === 0}>
           {purityOptions.length === 0 && <option value="">No active purity rates</option>}
           {purityOptions.map((purity) => <option key={purity}>{purity}</option>)}
-        </select>
+        </CustomSelect>
       </label>
       {exchange ? (
         <>
@@ -701,7 +721,7 @@ function CatalogProductFields({ product, catalogProducts, loading, onSelect, onA
         </label>
         <label className="block text-xs font-semibold text-slate-600" htmlFor={`mobile-product-category-${selectionId}`}>
           Category
-          <select
+          <CustomSelect
             id={`mobile-product-category-${selectionId}`}
             className={inputClass}
             value={categoryFilter}
@@ -710,7 +730,7 @@ function CatalogProductFields({ product, catalogProducts, loading, onSelect, onA
           >
             <option value="ALL">All categories</option>
             {categories.map((category) => <option key={category} value={category}>{category}</option>)}
-          </select>
+          </CustomSelect>
         </label>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:hidden" role="group" aria-label="Catalog products">
@@ -752,7 +772,6 @@ export default function BillingManagement() {
   const [bills, setBills] = useState([]);
   const [dateRange, setDateRange] = useState({ preset: "all", startDate: "", endDate: "" });
   const [loading, setLoading] = useState(true);
-  const [categories, setCategories] = useState([]);
   const [metals, setMetals] = useState([]);
   const { current: currentGoldRates } = useGoldRates();
   const [catalogProducts, setCatalogProducts] = useState([]);
@@ -804,8 +823,9 @@ export default function BillingManagement() {
   }, []);
   const [products, setProducts] = useState(() => initialTakeOrderItems);
   const [productToAdd, setProductToAdd] = useState({ ...EMPTY_PRODUCT });
-  const [productEntryMode, setProductEntryMode] = useState("catalog");
+  const [productEntryMode, setProductEntryMode] = useState("manual");
   const [manualProduct, setManualProduct] = useState(() => createManualProductDraft(currentGoldRates?.rates || []));
+  const [editingManualProductIndex, setEditingManualProductIndex] = useState(null);
   const [billingProductNames, setBillingProductNames] = useState([]);
   const [gstRateInput, setGstRateInput] = useState(initialTakeOrderGstRate);
   const [taxMode, setTaxMode] = useState("exclusive");
@@ -1042,19 +1062,6 @@ export default function BillingManagement() {
   useEffect(() => { loadBills(); }, [loadBills]);
   useEffect(() => { loadCatalogProducts(); }, [loadCatalogProducts]);
   useEffect(() => {
-    let active = true;
-    api.get("/categories")
-      .then((response) => {
-        if (!Array.isArray(response.data)) throw new Error("The server returned an invalid category list.");
-        if (active) setCategories(response.data.filter((category) => category.status === "Active"));
-      })
-      .catch((error) => {
-        console.error("Failed to load exchange item categories:", error);
-        toast.error(error.response?.data?.message || error.message || "Could not load categories.");
-      });
-    return () => { active = false; };
-  }, []);
-  useEffect(() => {
       let active = true;
       api.get("/product-names", { params: { activeOnly: true } })
         .then((response) => {
@@ -1090,7 +1097,7 @@ export default function BillingManagement() {
     const customerRows = [["Invoice No", "Name", "Phone", "Email", "Address"]];
     const productRows = [[
       "Invoice No", "Product ID", "Product Name (English)", "Product Name (Tamil)", "SKU", "Category", "Metal", "Purity", "Gross Weight",
-      "Stone Weight", "Net Gold Weight", "Making Charge Type", "Making Charge", "Wastage Type", "Wastage", "Rate per Gram", "Gold Value",
+      "Stone Weight", "Net Gold Weight", "Making Charge Type", "Making Charge", "Coolie Charge", "Wastage Type", "Wastage", "Rate per Gram", "Gold Value",
       "MRP", "Offer Type", "Offer Price", "Discount Amount", "Tax Amount", "Final Price"
     ]];
     const exchangeRows = [[
@@ -1129,7 +1136,7 @@ export default function BillingManagement() {
         productRows.push([
           bill.invoice_no, product.product_id || "", product.product_name || "", product.product_name_ta || "", product.sku || product.product_code || "",
           product.category || "", product.metal_type || "", product.purity || "", product.gross_weight ?? "",
-          product.stone_weight ?? "", product.net_gold_weight ?? "", product.making_charge_type || "", product.making_charge ?? "",
+          product.stone_weight ?? "", product.net_gold_weight ?? "", product.making_charge_type || "", product.making_charge ?? "", product.coolie_charge ?? "",
           product.wastage_type || "", product.wastage ?? "",
           product.rate_per_gram ?? "", product.gold_value ?? "", product.mrp ?? "",
           product.offer_type || "", product.offer_price ?? "", product.discount_amount ?? "",
@@ -1220,6 +1227,7 @@ export default function BillingManagement() {
   const manualNetWeight = Math.round(Math.max(0, manualGrossWeight - manualStoneWeight) * 1000) / 1000;
   const manualRate = Number(manualProduct.rate_per_gram) || 0;
   const manualGoldValue = roundCurrency(manualNetWeight * manualRate);
+  const manualCoolieCharge = Number(manualProduct.coolie_charge) || 0;
   const manualMakingCharge = Number(manualProduct.making_charge) || 0;
   const manualWastage = Number(manualProduct.wastage) || 0;
   const manualMakingValue = roundCurrency(manualProduct.making_charge_type === "Percentage"
@@ -1228,7 +1236,14 @@ export default function BillingManagement() {
   const manualWastageValue = roundCurrency(manualProduct.wastage_type === "Percentage"
     ? manualNetWeight * manualWastage / 100 * manualRate
     : manualWastage);
-  const manualProductPrice = roundCurrency(manualGoldValue + manualMakingValue + manualWastageValue);
+  const manualEstimateReady = manualNetWeight > 0 && manualRate > 0;
+  const manualProductPrice = roundCurrency(manualGoldValue + manualCoolieCharge + manualMakingValue + manualWastageValue);
+  const manualPriceOverride = manualProduct.price_override === "" ? null : Number(manualProduct.price_override);
+  const manualPriceOverrideValid = manualPriceOverride === null
+    || (Number.isFinite(manualPriceOverride) && manualPriceOverride >= 0);
+  const manualFinalItemTotal = manualPriceOverride === null || !manualPriceOverrideValid
+    ? manualProductPrice
+    : roundCurrency(manualPriceOverride);
   const exchangeCredit = useMemo(
     () => paymentType === "EXCHANGE_GOLD"
       ? roundCurrency(exchanges.reduce((sum, exchange) => {
@@ -1361,6 +1376,7 @@ export default function BillingManagement() {
       })),
       ...billExchanges.map((exchange) => ({
         name: exchange.product_name || "Exchange item",
+        nameTamil: exchange.product_name_ta || "",
         category: exchange.category,
         metalType: exchange.metal_type,
         purity: exchange.purity,
@@ -1650,8 +1666,9 @@ export default function BillingManagement() {
     setCustomers([{ ...EMPTY_CUSTOMER }]);
     setProducts([]);
     setProductToAdd({ ...EMPTY_PRODUCT });
-    setProductEntryMode("catalog");
+    setProductEntryMode("manual");
     setManualProduct(createManualProductDraft(currentGoldRates?.rates || []));
+    setEditingManualProductIndex(null);
     setGstRateInput("0");
     setTaxMode("exclusive");
     setDiscountInput("");
@@ -1687,10 +1704,12 @@ export default function BillingManagement() {
       product_id: String(product.product_id || "")
     })));
     setProductToAdd({ ...EMPTY_PRODUCT });
+    setProductEntryMode("manual");
+    setManualProduct(createManualProductDraft(metalRates));
+    setEditingManualProductIndex(null);
     setExchanges(billExchanges.map((exchange) => ({
       ...EMPTY_EXCHANGE,
       ...exchange,
-      category_is_other: !categories.some((category) => category.name === exchange.category),
       weight: String(exchange.weight ?? ""),
       wastage_weight: String(exchange.wastage_weight ?? ""),
       rate_per_unit: String(exchange.rate_per_unit ?? "")
@@ -1827,12 +1846,48 @@ export default function BillingManagement() {
     toast.success(`${selectedProduct.product_name || "Product"} added to bill.`);
   };
 
+  const editManualProduct = (product, index) => {
+    const savedNameIsActive = billingProductNames.some(
+      (item) => String(item.id) === String(product.product_name_id)
+    );
+    setManualProduct({
+      product_name_id: savedNameIsActive ? String(product.product_name_id) : "",
+      product_name: product.product_name || "",
+      product_name_ta: product.product_name_ta || "",
+      category: product.category || "",
+      metal_type: product.metal_type || "Gold",
+      purity: product.purity || "",
+      gross_weight: String(product.gross_weight ?? ""),
+      stone_weight: String(product.stone_weight ?? "0"),
+      coolie_charge: String(product.coolie_charge ?? "0"),
+      price_override: product.price_override == null ? "" : String(product.price_override),
+      making_charge_type: product.making_charge_type || "Fixed Amount",
+      making_charge: String(product.making_charge ?? "0"),
+      wastage_type: product.wastage_type || "Fixed Amount",
+      wastage: String(product.wastage ?? "0"),
+      rate_per_gram: String(product.rate_per_gram ?? "")
+    });
+    setEditingManualProductIndex(index);
+    setProductEntryMode("manual");
+  };
+
+  const removeProduct = (index) => {
+    setProducts((rows) => rows.filter((_, rowIndex) => rowIndex !== index));
+    if (editingManualProductIndex === index) {
+      setEditingManualProductIndex(null);
+      setManualProduct(createManualProductDraft(metalRates));
+    } else if (editingManualProductIndex !== null && editingManualProductIndex > index) {
+      setEditingManualProductIndex(editingManualProductIndex - 1);
+    }
+  };
+
   const addManualProduct = () => {
     const selectedProductName = billingProductNames.find(
       (item) => String(item.id) === String(manualProduct.product_name_id)
     );
-    if (!selectedProductName || !manualProduct.metal_type || !manualProduct.purity) {
-      toast.error("Select a saved product name, metal, and purity.");
+    const productName = selectedProductName?.name_en || manualProduct.product_name.trim();
+    if ((!selectedProductName && !productName) || !manualProduct.metal_type || !manualProduct.purity) {
+      toast.error("Enter a product name and select a metal and purity.");
       return;
     }
     if (manualGrossWeight <= 0 || manualStoneWeight > manualGrossWeight || manualNetWeight <= 0) {
@@ -1845,27 +1900,34 @@ export default function BillingManagement() {
     }
     const makingCharge = Number(manualProduct.making_charge);
     const wastage = Number(manualProduct.wastage);
+    const coolieCharge = Number(manualProduct.coolie_charge);
     const validManualCharge = (value, type) => (
       Number.isFinite(value)
       && value >= 0
       && (type !== "Percentage" || value <= 100)
     );
-    if (!validManualCharge(makingCharge, manualProduct.making_charge_type)
+    if (!validManualCharge(coolieCharge, "Fixed Amount")
+      || !validManualCharge(makingCharge, manualProduct.making_charge_type)
       || !validManualCharge(wastage, manualProduct.wastage_type)) {
-      toast.error("Percentage values must be between 0 and 100; fixed amounts must be non-negative.");
+      toast.error("Percentage values must be between 0 and 100; charge amounts must be non-negative.");
+      return;
+    }
+    if (!manualPriceOverrideValid) {
+      toast.error("Enter a valid non-negative estimated item total.");
       return;
     }
     const item = {
       manual_entry: true,
       product_id: "",
-      product_name_id: selectedProductName.id,
-      product_name: selectedProductName.name_en,
-      product_name_ta: selectedProductName.name_ta,
+      product_name_id: selectedProductName?.id || null,
+      product_name: productName,
+      product_name_ta: selectedProductName?.name_ta || manualProduct.product_name_ta || "",
       category: manualProduct.category,
       metal_type: manualProduct.metal_type,
       purity: manualProduct.purity,
       gross_weight: manualGrossWeight,
       stone_weight: manualStoneWeight,
+      coolie_charge: coolieCharge,
       net_gold_weight: manualNetWeight,
       making_charge_type: manualProduct.making_charge_type,
       making_charge: makingCharge,
@@ -1874,9 +1936,17 @@ export default function BillingManagement() {
       rate_per_gram: manualRate,
       rate_unit: "gram",
       gold_value: manualGoldValue,
-      price: manualProductPrice
+      price_override: manualPriceOverride,
+      price: manualFinalItemTotal
     };
-    setProducts((rows) => [...rows, item]);
+    if (editingManualProductIndex === null) {
+      setProducts((rows) => [...rows, item]);
+    } else {
+      setProducts((rows) => rows.map((row, index) => (
+        index === editingManualProductIndex ? item : row
+      )));
+      setEditingManualProductIndex(null);
+    }
     setManualProduct((current) => ({
       ...EMPTY_MANUAL_PRODUCT,
       metal_type: current.metal_type,
@@ -1957,15 +2027,18 @@ export default function BillingManagement() {
           gross_weight: Number(product.gross_weight),
           stone_weight: Number(product.stone_weight || 0),
           net_gold_weight: Number(product.net_gold_weight),
-          making_charge_type: product.making_charge_type || "Percentage",
+          coolie_charge: Number(product.coolie_charge || 0),
+          price_override: product.price_override == null ? null : Number(product.price_override),
+          making_charge_type: product.making_charge_type || "Fixed Amount",
           making_charge: Number(product.making_charge),
-          wastage_type: product.wastage_type || "Percentage",
+          wastage_type: product.wastage_type || "Fixed Amount",
           wastage: Number(product.wastage),
           rate_per_gram: Number(product.rate_per_gram)
         } : { product_id: Number(product.product_id) }),
         exchanges: paymentType === "EXCHANGE_GOLD"
           ? exchanges.map((exchange) => ({
-            product_name: `${exchange.metal_type || "Gold"} ${exchange.purity || ""} exchange item`.trim(),
+            product_name: exchange.product_name?.trim() || `${exchange.metal_type || "Gold"} ${exchange.purity || ""} exchange item`.trim(),
+            product_name_ta: exchange.product_name_ta || "",
             category: exchange.category,
             metal_type: exchange.metal_type,
             purity: exchange.purity,
@@ -2102,7 +2175,7 @@ export default function BillingManagement() {
                 setCurrentPage(1);
                 setDateRange(range);
               }} />
-              <select
+              <CustomSelect
                 value={paymentFilter}
                 onChange={(event) => {
                   setCurrentPage(1);
@@ -2114,8 +2187,8 @@ export default function BillingManagement() {
                 <option value="ALL">All Payment Types</option>
                 <option value="FULL_PAYMENT">Full Payment</option>
                 <option value="EXCHANGE_GOLD">Exchange Gold</option>
-              </select>
-              <select
+              </CustomSelect>
+              <CustomSelect
                 value={dueFilter}
                 onChange={(event) => {
                   setCurrentPage(1);
@@ -2127,7 +2200,7 @@ export default function BillingManagement() {
                 <option value="ALL">All Due Statuses</option>
                 <option value="DUE">Due Customers</option>
                 <option value="SETTLED">No Due</option>
-              </select>
+              </CustomSelect>
               <div role="group" aria-label="Bill view" className="flex h-[52px] items-center rounded-xl bg-slate-100 p-1">
                 <button
                   type="button"
@@ -2515,37 +2588,20 @@ export default function BillingManagement() {
                   ) : (
                     <div className="space-y-4">
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <label className={labelClass}>
-                          Product Name<span className="ml-1 text-rose-500">*</span>
-                          <select
-                            className={inputClass}
-                            value={manualProduct.product_name_id}
-                            onChange={(event) => {
-                              const selectedName = billingProductNames.find(
-                                (item) => String(item.id) === event.target.value
-                              );
-                              setManualProduct((current) => ({
-                                ...current,
-                                product_name_id: selectedName ? String(selectedName.id) : "",
-                                product_name: selectedName?.name_en || "",
-                                product_name_ta: selectedName?.name_ta || ""
-                              }));
-                            }}
-                          >
-                            <option value="">Select a saved product name</option>
-                            {billingProductNames.map((item) => (
-                              <option key={item.id} value={item.id}>{item.name_en} — {item.name_ta}</option>
-                            ))}
-                          </select>
-                          {billingProductNames.length === 0 && (
-                            <span className="mt-1 block font-normal text-amber-700">
-                              No active names available. <Link className="font-semibold underline" to="/admin/products/names">Add product names</Link>.
-                            </span>
-                          )}
-                        </label>
+                        <ProductNameField
+                          value={manualProduct.product_name}
+                          productNames={billingProductNames}
+                          listId="billing-product-name-options"
+                          onChange={(name, savedName) => setManualProduct((current) => ({
+                            ...current,
+                            product_name_id: savedName ? String(savedName.id) : "",
+                            product_name: name,
+                            product_name_ta: savedName?.name_ta || ""
+                          }))}
+                        />
                         <label className={labelClass}>
                           Metal<span className="ml-1 text-rose-500">*</span>
-                          <select
+                          <CustomSelect
                             className={inputClass}
                             value={manualProduct.metal_type}
                             onChange={(event) => {
@@ -2571,11 +2627,11 @@ export default function BillingManagement() {
                             }}
                           >
                             {manualMetalTypes.map((metal) => <option key={metal} value={metal}>{metal}</option>)}
-                          </select>
+                          </CustomSelect>
                         </label>
                         <label className={labelClass}>
                           Purity<span className="ml-1 text-rose-500">*</span>
-                          <select
+                          <CustomSelect
                             className={inputClass}
                             value={manualProduct.purity}
                             onChange={(event) => {
@@ -2590,7 +2646,7 @@ export default function BillingManagement() {
                             disabled={manualPurityOptions.length === 0}
                           >
                             {manualPurityOptions.map((purity) => <option key={purity} value={purity}>{purity}</option>)}
-                          </select>
+                          </CustomSelect>
                         </label>
                         <TextField
                           label="Gross Weight (g)"
@@ -2621,14 +2677,14 @@ export default function BillingManagement() {
                         />
                         <label className={labelClass}>
                           Making Charge Type
-                          <select
+                          <CustomSelect
                             className={inputClass}
                             value={manualProduct.making_charge_type}
                             onChange={(event) => setManualProduct((current) => ({ ...current, making_charge_type: event.target.value }))}
                           >
                             <option value="Percentage">Percentage (%)</option>
                             <option value="Fixed Amount">Fixed Amount (₹)</option>
-                          </select>
+                          </CustomSelect>
                         </label>
                         <TextField
                           label={manualProduct.making_charge_type === "Percentage" ? "Making Charge (%)" : "Making Charge (₹)"}
@@ -2643,14 +2699,14 @@ export default function BillingManagement() {
                         />
                         <label className={labelClass}>
                           Wastage Type
-                          <select
+                          <CustomSelect
                             className={inputClass}
                             value={manualProduct.wastage_type}
                             onChange={(event) => setManualProduct((current) => ({ ...current, wastage_type: event.target.value }))}
                           >
                             <option value="Percentage">Percentage (%)</option>
                             <option value="Fixed Amount">Fixed Amount (₹)</option>
-                          </select>
+                          </CustomSelect>
                         </label>
                         <TextField
                           label={manualProduct.wastage_type === "Percentage" ? "Wastage (%)" : "Wastage Amount (₹)"}
@@ -2673,18 +2729,97 @@ export default function BillingManagement() {
                           step="0.01"
                           placeholder="Enter rate per gram"
                         />
+                        <TextField
+                          label="Coolie (₹)"
+                          type="number"
+                          value={manualProduct.coolie_charge}
+                          onChange={(value) => setManualProduct((current) => ({ ...current, coolie_charge: value }))}
+                          min="0"
+                          step="0.01"
+                          placeholder="Enter coolie charge"
+                        />
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 px-4 py-3">
-                        <p className="text-xs text-slate-600">
-                          Estimated item total: <strong className="text-base text-[#004069]">{currency(manualProductPrice)}</strong>
-                        </p>
+                        <div className="text-xs text-slate-600">
+                          {manualEstimateReady ? (
+                            <>
+                              <p>Gold value: <strong>{currency(manualGoldValue)}</strong></p>
+                              <p className="mt-1">Coolie {currency(manualCoolieCharge)} · Making {currency(manualMakingValue)} · Wastage {currency(manualWastageValue)}</p>
+                            </>
+                          ) : (
+                            <p>
+                              {manualNetWeight <= 0
+                                ? "Enter a gross weight greater than the stone weight to calculate the total."
+                                : "Enter a rate per gram to calculate the total."}
+                            </p>
+                          )}
+                        </div>
+                        <div className="text-right text-xs text-slate-600">
+                          <div className="flex items-center justify-end gap-2">
+                            <span>Estimated item total:</span>
+                            {manualProduct.price_override === "" ? (
+                              <button
+                                type="button"
+                                disabled={!manualEstimateReady}
+                                onClick={() => setManualProduct((current) => ({
+                                  ...current,
+                                  price_override: manualProductPrice.toFixed(2)
+                                }))}
+                                className="font-semibold text-[#004069] underline disabled:cursor-not-allowed disabled:text-slate-400"
+                                aria-label="Edit estimated item total"
+                              >
+                                Edit
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setManualProduct((current) => ({ ...current, price_override: "" }))}
+                                className="font-semibold text-[#004069] underline"
+                              >
+                                Use calculated
+                              </button>
+                            )}
+                          </div>
+                          {manualProduct.price_override === "" ? (
+                            <strong className="text-base text-[#004069]">
+                              {manualEstimateReady ? currency(manualProductPrice) : "—"}
+                            </strong>
+                          ) : (
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={manualProduct.price_override}
+                              onChange={(event) => setManualProduct((current) => ({
+                                ...current,
+                                price_override: event.target.value
+                              }))}
+                              className="mt-1 w-36 rounded-md border border-slate-200 bg-white px-2 py-1 text-right text-base font-bold text-[#004069] outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
+                              aria-label="Override estimated item total"
+                            />
+                          )}
+                        </div>
                         <button
                           type="button"
                           onClick={addManualProduct}
                           className="inline-flex items-center gap-2 rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
                         >
-                          <FiPlus aria-hidden="true" /> Add Manual Product
+                          {editingManualProductIndex === null
+                            ? <><FiPlus aria-hidden="true" /> Add Manual Product</>
+                            : <><FiSave aria-hidden="true" /> Update Manual Product</>}
                         </button>
+                        {editingManualProductIndex !== null && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingManualProductIndex(null);
+                              setManualProduct(createManualProductDraft(metalRates));
+                            }}
+                            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white"
+                          >
+                            Cancel
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
@@ -2709,6 +2844,7 @@ export default function BillingManagement() {
                       <th className="font-semibold px-4 py-4">Metal</th>
                       <th className="font-semibold px-4 py-4">Purity</th>
                       <th className="text-right font-semibold px-4 py-4">Making Charge</th>
+                      <th className="text-right font-semibold px-4 py-4">Coolie</th>
                       <th className="text-right font-semibold px-4 py-4">Gross Weight</th>
                       <th className="text-right font-semibold px-4 py-4">Stone Weight</th>
                       <th className="text-right font-semibold px-4 py-4">Wastage</th>
@@ -2748,6 +2884,7 @@ export default function BillingManagement() {
                         <td className="text-sm text-slate-700 px-4 py-4">{product.metal_type || "—"}</td>
                         <td className="text-sm text-slate-700 px-4 py-4">{product.purity || "—"}</td>
                         <td className="text-right text-sm text-slate-700 px-4 py-4">{formatMakingCharge(product)}</td>
+                        <td className="text-right text-sm text-slate-700 px-4 py-4">{product.manual_entry ? currency(product.coolie_charge || 0) : "—"}</td>
                         <td className="text-right text-sm text-slate-700 px-4 py-4">{formatWeight(product.gross_weight, "g")}</td>
                         <td className="text-right text-sm text-slate-700 px-4 py-4">{formatWeight(product.stone_weight, "g")}</td>
                         <td className="text-right text-sm text-slate-700 px-4 py-4">{formatWastage(product)}</td>
@@ -2756,7 +2893,18 @@ export default function BillingManagement() {
                         <td className="text-sm font-semibold text-slate-800 px-4 py-4">{currency(product.price)}</td>
                         {!takeOrderBilling && (
                           <td className="text-right px-4 py-4">
-                            <button type="button" onClick={() => setProducts((rows) => rows.filter((_, rowIndex) => rowIndex !== index))} className="rounded-md p-2 text-rose-500 hover:bg-rose-50" aria-label={`Remove product ${index + 1}`}><FiTrash2 /></button>
+                            {product.manual_entry && (
+                              <button
+                                type="button"
+                                onClick={() => editManualProduct(savedProduct, index)}
+                                className="rounded-md p-2 text-[#004069] hover:bg-sky-50"
+                                aria-label={`Edit product ${index + 1}`}
+                                title="Edit product"
+                              >
+                                <FiEdit2 />
+                              </button>
+                            )}
+                            <button type="button" onClick={() => removeProduct(index)} className="rounded-md p-2 text-rose-500 hover:bg-rose-50" aria-label={`Remove product ${index + 1}`}><FiTrash2 /></button>
                           </td>
                         )}
                       </tr>
@@ -2802,12 +2950,6 @@ export default function BillingManagement() {
                       </label>
                     ))}
                   </div>
-                  <label className={`${labelClass} sm:max-w-xs`}>
-                    Payment Method
-                    <select required value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className={inputClass}>
-                      {PAYMENT_METHODS.map((method) => <option key={method} value={method}>{method}</option>)}
-                    </select>
-                  </label>
                 </div>
               </>
             )}
@@ -2822,15 +2964,11 @@ export default function BillingManagement() {
                     <div className="flex justify-end"><button type="button" onClick={() => setExchanges((rows) => rows.filter((_, rowIndex) => rowIndex !== index))} className="text-rose-500" aria-label={`Remove exchange item ${index + 1}`}><FiTrash2 /></button></div>
                     <ItemFields
                       item={exchange}
-                      categories={categories}
                       metalRates={metalRates}
+                      productNames={billingProductNames}
+                      productNameListId={`exchange-product-name-options-${index}`}
                       exchange
                       onChange={(field, value) => updateRow(setExchanges, index, field, value)}
-                      onCategorySelect={(value, isOther) => setExchanges((rows) => rows.map((row, rowIndex) => rowIndex === index ? {
-                        ...row,
-                        category_is_other: isOther,
-                        category: isOther ? "" : value
-                      } : row))}
                       onMetalSelect={(metalType, purity) => setExchanges((rows) => rows.map((row, rowIndex) => rowIndex === index ? {
                         ...row,
                         metal_type: metalType,
@@ -2900,7 +3038,7 @@ export default function BillingManagement() {
                 </label>
                 <label className="text-sm font-medium text-slate-600">
                   <span>Tax mode</span>
-                  <select
+                  <CustomSelect
                     value={taxMode}
                     onChange={(event) => setTaxMode(event.target.value)}
                     className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 outline-none"
@@ -2908,7 +3046,7 @@ export default function BillingManagement() {
                   >
                     <option value="exclusive">Tax Exclusive</option>
                     <option value="inclusive">Tax Inclusive</option>
-                  </select>
+                  </CustomSelect>
                 </label>
               </div>
 
@@ -2923,6 +3061,14 @@ export default function BillingManagement() {
                 </div>
                 <p className="text-2xl font-black text-[#004069]">{validDiscount && validGst ? currency(billSummaryTotal) : "—"}</p>
               </div>
+              {!takeOrderBilling && (
+                <label className={labelClass}>
+                  Payment Method
+                  <CustomSelect required value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className={inputClass}>
+                    {PAYMENT_METHODS.map((method) => <option key={method} value={method}>{method}</option>)}
+                  </CustomSelect>
+                </label>
+              )}
               {takeOrderBilling ? (
                 <>
                   <div className="flex justify-between text-sm font-semibold text-emerald-700">
@@ -3063,6 +3209,7 @@ export default function BillingManagement() {
                     <th className="px-4 py-4">Metal</th>
                     <th className="px-4 py-4">Purity</th>
                     <th className="text-right px-4 py-4">Making Charge</th>
+                    <th className="text-right px-4 py-4">Coolie</th>
                     <th className="text-right px-4 py-4">Gross Weight</th>
                     <th className="text-right px-4 py-4">Stone Weight</th>
                     <th className="text-right px-4 py-4">Wastage</th>
@@ -3104,6 +3251,7 @@ export default function BillingManagement() {
                         <td className="px-4 py-4">{product.metal_type || "—"}</td>
                         <td className="px-4 py-4">{product.purity || "—"}</td>
                         <td className="text-right px-4 py-4">{formatMakingCharge(product)}</td>
+                        <td className="text-right px-4 py-4">{product.manual_entry ? currency(product.coolie_charge || 0) : "—"}</td>
                         <td className="text-right px-4 py-4">{formatWeight(product.gross_weight, "g")}</td>
                         <td className="text-right px-4 py-4">{formatWastage(product)}</td>
                         <td className="text-right px-4 py-4">{formatWeight(product.net_gold_weight, "g")}</td>
@@ -3115,11 +3263,15 @@ export default function BillingManagement() {
                   {decodeArray(viewingBill.exchanges).map((exchange, index) => (
                     <tr key={`view-exchange-${index}`} className="text-rose-700">
                       <td className="text-slate-500 px-4 py-4">{decodeArray(viewingBill.products).length + index + 1}</td>
-                      <td className="px-4 py-4">{exchange.product_name || "Exchange item"}</td>
+                      <td className="px-4 py-4">
+                        {exchange.product_name || "Exchange item"}
+                        {exchange.product_name_ta && <span className="block text-xs text-slate-500">{exchange.product_name_ta}</span>}
+                      </td>
                       <td className="text-right px-4 py-4">1</td>
                       <td className="px-4 py-4">{exchange.category || "—"}</td>
                       <td className="px-4 py-4">{exchange.metal_type || "—"}</td>
                       <td className="px-4 py-4">{exchange.purity}</td>
+                      <td className="text-right px-4 py-4">—</td>
                       <td className="text-right px-4 py-4">—</td>
                       <td className="text-right px-4 py-4">{formatWeight(exchange.weight, exchange.weight_unit === "carat" ? "carat" : "g")}</td>
                       <td className="text-right px-4 py-4">—</td>
@@ -3199,14 +3351,14 @@ export default function BillingManagement() {
               </label>
               <label className="block text-sm font-semibold text-slate-700">
                 Payment Method
-                <select
+                <CustomSelect
                   required
                   value={paymentForm.payment_method}
                   onChange={(event) => setPaymentForm((current) => ({ ...current, payment_method: event.target.value }))}
                   className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
                 >
                   {PAYMENT_METHODS.map((method) => <option key={method} value={method}>{method}</option>)}
-                </select>
+                </CustomSelect>
               </label>
               <label className="block text-sm font-semibold text-slate-700">
                 Reference Number (optional)

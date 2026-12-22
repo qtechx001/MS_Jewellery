@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiAlertCircle, FiArrowLeft, FiCalendar, FiCheckCircle, FiChevronRight, FiEye, FiGrid, FiLayers, FiList, FiPlus, FiRefreshCw, FiSearch, FiShield, FiX } from "react-icons/fi";
@@ -310,9 +311,9 @@ export function LoanPaymentModal({ loan: loanRow, onClose, onLoanUpdated }) {
                       <textarea maxLength={2000} rows={2} value={discountNotes} onChange={(event) => { setDiscountNotes(event.target.value); setPaymentRecorded(false); }} disabled={saving || previewLoading} placeholder="Add a reason for this discount (optional)" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-700 outline-none focus:border-[#1687C8]" />
                     </label>}
                     <label className="block text-xs font-bold text-slate-700">Payment method
-                      <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} disabled={saving} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
+                      <CustomSelect value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} disabled={saving} className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
                         {["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"].map((method) => <option key={method} value={method}>{method}</option>)}
-                      </select>
+                      </CustomSelect>
                     </label>
                     <label className="block text-xs font-bold text-slate-700">Reference number <span className="font-normal text-slate-400">(optional)</span>
                       <input value={referenceNumber} onChange={(event) => setReferenceNumber(event.target.value)} maxLength={100} disabled={saving} placeholder="Enter transaction or receipt reference" className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-[#1687C8]" />
@@ -658,12 +659,12 @@ export default function LoanRenewal() {
             className="w-full min-w-0 sm:w-auto"
             controlClassName="w-full min-w-0 sm:w-auto"
           />
-            <select aria-label="Filter loans by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}
+            <CustomSelect aria-label="Filter loans by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}
               className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-3 text-sm font-semibold text-slate-600 outline-none transition hover:border-slate-300 focus:border-[#1687C8] focus:ring-4 focus:ring-emerald-700/10 sm:w-auto sm:min-w-[142px] sm:px-4">
               <option value="All">Select Status</option>
               <option value="Active">Active</option>
               <option value="Suspended">Suspended</option>
-            </select>
+            </CustomSelect>
           <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 sm:ml-auto sm:col-span-1 sm:justify-end">
             <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
               <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
@@ -804,14 +805,14 @@ export default function LoanRenewal() {
             <form onSubmit={(event) => { event.preventDefault(); handleReviewAction("notice_sent"); }} className="space-y-3 rounded-xl border border-slate-200 p-4">
               <h3 className="text-sm font-bold text-slate-800">Record customer notice</h3>
               <label className="block text-xs font-semibold text-slate-600">Notice channel
-                <select value={noticeMethod} onChange={(event) => setNoticeMethod(event.target.value)} disabled={savingReview} className="mt-1 block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm">
+                <CustomSelect value={noticeMethod} onChange={(event) => setNoticeMethod(event.target.value)} disabled={savingReview} className="mt-1 block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm">
                   <option value="sms">SMS (send outside this app)</option>
                   <option value="whatsapp">WhatsApp (send outside this app)</option>
                   <option value="call">Phone call</option>
                   <option value="letter">Letter</option>
                   <option value="in_person">In person</option>
                   <option value="other">Other</option>
-                </select>
+                </CustomSelect>
               </label>
               <label className="block text-xs font-semibold text-slate-600">Customer message
                 <textarea required maxLength={4000} rows={3} value={customerMessage} onChange={(event) => setCustomerMessage(event.target.value)} disabled={savingReview} className="mt-1 block w-full rounded-lg border border-slate-200 p-3 text-sm font-normal text-slate-800" />
@@ -882,7 +883,7 @@ export default function LoanRenewal() {
               <Info label="Guarantor relationship" value={loan.guarantor_relationship} />
               <div className="sm:col-span-2 lg:col-span-3"><Info label="Guarantor address" value={loan.guarantor_address} /></div>
               <Info label="Pledge number" value={loan.gold_pledge_number} />
-              <Info label="Jewellery" value={`${loan.jewellery_type} · ${loan.metal_type || "Gold"}`} />
+              <Info label="Pledged products" value={`${loan.jewellery_type} · ${loan.metal_type || "Gold"}`} />
               <Info label="Purity" value={loan.gold_purity} />
               <Info label="Gross weight" value={`${loan.gross_weight} ${unit}`} />
               <Info label="Stone weight" value={`${loan.stone_weight || 0} ${unit}`} />
@@ -961,10 +962,10 @@ export default function LoanRenewal() {
                   placeholder="Add a reason for this discount (optional)" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-normal text-slate-700 outline-none" />
               </label>}
               <label className="block text-sm font-semibold text-slate-700">Payment method
-                <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} disabled={saving}
+                <CustomSelect value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} disabled={saving}
                   className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-[#1687C8]">
                   {["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"].map((method) => <option key={method} value={method}>{method}</option>)}
-                </select>
+                </CustomSelect>
               </label>
               <label className="block text-sm font-semibold text-slate-700">Reference number <span className="font-normal text-slate-400">(optional)</span>
                 <input value={referenceNumber} onChange={(event) => setReferenceNumber(event.target.value)} maxLength={100} disabled={saving}

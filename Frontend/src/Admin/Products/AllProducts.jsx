@@ -1,3 +1,4 @@
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
@@ -361,26 +362,26 @@ const AllProducts = () => {
                         />
                        
                     
-                        <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
+                        <CustomSelect value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
                             <option value="">All categories</option>
                             {filterOptions.categories.map((category) => <option key={category} value={category}>{category}</option>)}
-                        </select>
-                        <select value={purityFilter} onChange={(event) => setPurityFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
+                        </CustomSelect>
+                        <CustomSelect value={purityFilter} onChange={(event) => setPurityFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
                             <option value="">All purities</option>
                             {filterOptions.purities.map((purity) => <option key={purity} value={purity}>{purity}</option>)}
-                        </select>
-                        <select value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
+                        </CustomSelect>
+                        <CustomSelect value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
                             <option value="">All stock</option>
                             <option value="in-stock">In stock</option>
                             <option value="low-stock">Low stock</option>
                             <option value="out-of-stock">Out of stock</option>
-                        </select>
-                        <select value={lastPriceUpdateFilter} onChange={(event) => setLastPriceUpdateFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
+                        </CustomSelect>
+                        <CustomSelect value={lastPriceUpdateFilter} onChange={(event) => setLastPriceUpdateFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none cursor-pointer sm:w-auto">
                             <option value="">All price updates</option>
                             <option value="updated">Price updated</option>
                             <option value="not-updated">Never updated</option>
-                        </select>
-                        <select value={`${sortBy}:${sortOrder}`} onChange={(event) => {
+                        </CustomSelect>
+                        <CustomSelect value={`${sortBy}:${sortOrder}`} onChange={(event) => {
                             const [nextSortBy, nextSortOrder] = event.target.value.split(":");
                             setSortBy(nextSortBy);
                             setSortOrder(nextSortOrder);
@@ -391,7 +392,7 @@ const AllProducts = () => {
                             <option value="final_selling_price:desc">Price high-low</option>
                             <option value="total_stock:asc">Stock low-high</option>
                             <option value="price_updated_at:desc">Recently price-updated</option>
-                        </select>
+                        </CustomSelect>
                        <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 sm:ml-auto sm:col-span-1 sm:justify-end">
                     <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
                         <button onClick={() => setViewMode("table")} className={`p-2 rounded-lg transition-all ${viewMode === "table" ? "bg-[#0A3556] text-white shadow-sm" : "text-gray-400 hover:text-slate-600"}`}>
@@ -404,7 +405,7 @@ const AllProducts = () => {
                     {viewMode === "grid" && (
                         <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                             Show
-                            <select
+                            <CustomSelect
                                 value={cardItemsPerPage}
                                 onChange={(event) => setCardItemsPerPage(Number(event.target.value))}
                                 className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-slate-600 outline-none"
@@ -412,7 +413,7 @@ const AllProducts = () => {
                             >
                                 <option value={8}>8</option>
                                 <option value={12}>12</option>
-                            </select>
+                            </CustomSelect>
                             per page
                         </label>
                     )}
