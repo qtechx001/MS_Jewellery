@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatAmount, formatCompactCurrency, formatCurrency, roundCurrency } from "../src/utils/currency.js";
+import {
+  formatAmount,
+  formatCompactCurrency,
+  formatCurrency,
+  formatCurrencyInTamilWords,
+  formatCurrencyInWords,
+  roundCurrency
+} from "../src/utils/currency.js";
 
 test("formats INR values as grouped whole rupees", () => {
   assert.equal(formatCurrency(35), "₹35");
@@ -32,4 +39,18 @@ test("shows a placeholder for missing or invalid amounts", () => {
   assert.equal(formatCurrency("invalid"), "—");
   assert.equal(formatAmount(undefined), "—");
   assert.equal(formatCompactCurrency(null), "—");
+});
+
+test("formats INR amounts in Indian number words", () => {
+  assert.equal(formatCurrencyInWords(200000), "Two Lakh Rupees Only");
+  assert.equal(formatCurrencyInWords(12345678), "One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight Rupees Only");
+  assert.equal(formatCurrencyInWords(12.5), "Twelve Rupees and Fifty Paise Only");
+  assert.equal(formatCurrencyInWords(1), "One Rupee Only");
+  assert.equal(formatCurrencyInWords(null), "—");
+});
+
+test("formats INR amounts in Tamil number words", () => {
+  assert.equal(formatCurrencyInTamilWords(200000), "இரண்டு லட்சம் ரூபாய் மட்டும்");
+  assert.equal(formatCurrencyInTamilWords(12.5), "பன்னிரண்டு ரூபாய் மற்றும் ஐம்பது காசு மட்டும்");
+  assert.equal(formatCurrencyInTamilWords(null), "—");
 });

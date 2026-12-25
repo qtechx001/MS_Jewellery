@@ -1042,7 +1042,7 @@ export default function CreateLoan() {
               </div>
             </label>
             {showCustomerMenu && !id && (
-              <div className="absolute z-20 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10">
+              <div className="absolute z-40 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10">
                 {loadingCustomers ? (
                   <p className="p-3 text-sm text-slate-500">Loading registered customers...</p>
                 ) : customerLoadError ? (

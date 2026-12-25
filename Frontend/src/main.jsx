@@ -46,6 +46,7 @@ const TackOrderDetails = React.lazy(() => import("./Admin/TackOrders/OrdersViewd
 const CreateLoan = React.lazy(() => import("./Admin/Loanmanagements/CreateLoan.jsx"));
 const AllLoans = React.lazy(() => import("./Admin/Loanmanagements/AllLoans.jsx"));
 const LoanStickerPrintPage = React.lazy(() => import("./Admin/Loanmanagements/LoanStickerPrintPage.jsx"));
+const BackSheet = React.lazy(() => import("./Admin/Loanmanagements/backsheet.jsx"));
 const LoanDetails = React.lazy(() => import("./Admin/Loanmanagements/LoanDetails.jsx"));
 const InterestManagement = React.lazy(() => import("./Admin/Loanmanagements/InterestManagement.jsx"));
 const LoanRenewal = React.lazy(() => import("./Admin/Loanmanagements/LoanRenewal.jsx"));
@@ -142,6 +143,14 @@ const router = createHashRouter([
   },
   { path: "/login", element: <Login /> },
   { path: "/register", element: <Register /> },
+  {
+    path: "/loan-backsheet",
+    element: (
+      <PrivateRoute allowedRoles={["admin"]}>
+        <BackSheet />
+      </PrivateRoute>
+    )
+  },
   {
     path: "/admin",
     element: (

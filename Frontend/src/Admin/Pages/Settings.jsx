@@ -1,5 +1,6 @@
 import { FiArrowRight, FiPrinter, FiSettings, FiUsers, FiLayout, FiDollarSign, FiFileText } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import { printLoanTermsSheet } from "../Loanmanagements/loanPrint";
 
 const settingsLinks = [
     {
@@ -31,10 +32,17 @@ const settingsLinks = [
     },
     {
         title: "Loan Terms & Conditions",
-        description: "Manage the bilingual terms printed on the customer copy of each loan agreement.",
+        description: "Edit reverse-side terms here; print a selected loan’s backside from that loan’s print window.",
         path: "/admin/settings/loan-terms",
         label: "Configure loan terms",
         icon: <FiFileText />
+    },
+    {
+        title: "Print Loan Sheet",
+        description: "Open and print the four-panel terms sheet without a loan number.",
+        label: "Open loan terms sheet",
+        icon: <FiPrinter />,
+        action: printLoanTermsSheet
     },
     {
         title: "User Management",
@@ -54,23 +62,41 @@ const Settings = () => (
         </header>
 
         <section aria-label="Available settings" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {settingsLinks.map((setting) => (
-                <Link
-                    key={setting.path}
-                    to={setting.path}
-                    className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
-                >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-xl text-[#004069]">
-                        {setting.icon || <FiSettings />}
-                    </span>
-                    <h2 className="mt-4 text-base font-extrabold text-slate-900">{setting.title}</h2>
-                    <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-500">{setting.description}</p>
-                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#004069]">
-                        {setting.label}
-                        <FiArrowRight className="transition-transform group-hover:translate-x-1" />
-                    </span>
-                </Link>
-            ))}
+            {settingsLinks.map((setting) => {
+                const cardContent = (
+                    <>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-xl text-[#004069]">
+                            {setting.icon || <FiSettings />}
+                        </span>
+                        <h2 className="mt-4 text-base font-extrabold text-slate-900">{setting.title}</h2>
+                        <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-500">{setting.description}</p>
+                        <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#004069]">
+                            {setting.label}
+                            <FiArrowRight className="transition-transform group-hover:translate-x-1" />
+                        </span>
+                    </>
+                );
+                const className = "group rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md";
+
+                return setting.action ? (
+                    <button
+                        key={setting.title}
+                        type="button"
+                        onClick={setting.action}
+                        className={`${className} w-full font-sans`}
+                    >
+                        {cardContent}
+                    </button>
+                ) : (
+                    <Link
+                        key={setting.path}
+                        to={setting.path}
+                        className={className}
+                    >
+                        {cardContent}
+                    </Link>
+                );
+            })}
         </section>
     </main>
 );

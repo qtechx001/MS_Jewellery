@@ -69,7 +69,7 @@ const LoanTerms = () => {
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Loan document preferences</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Loan Terms &amp; Conditions</h1>
         <p className="mt-2 max-w-2xl text-sm text-white/75">
-          Add, edit, and remove bilingual clauses printed as a separate terms page in the customer copy of the loan agreement.
+          Edit the bilingual clauses for all four reverse-side panels here. To print a specific loan’s backside, open that loan document and choose Print Backside.
         </p>
       </header>
 
@@ -96,7 +96,7 @@ const LoanTerms = () => {
             <p role="status" className="mt-5 rounded-xl bg-slate-50 p-5 text-sm text-slate-500">Loading loan terms...</p>
           ) : conditions.length === 0 ? (
             <p className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-500">
-              No additional conditions yet. Add a clause to include a separate terms page in printed loan agreements.
+            No additional conditions yet. Add a clause to include terms on the loan-sheet reverse.
             </p>
           ) : (
             <div className="mt-4 space-y-3">
@@ -153,12 +153,12 @@ const LoanTerms = () => {
 
         <aside className="space-y-3 xl:sticky xl:top-6">
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900">Customer Copy Preview</h2>
-            <p className="mt-1 text-xs text-slate-500">This is how the extra terms page will appear in the printed customer copy.</p>
+            <h2 className="text-lg font-extrabold text-slate-900">Four-Panel A4 Loan Sheet</h2>
+            <p className="mt-1 text-xs text-slate-500">Print four receipts on the front, then use Print Backside for four matching terms panels. The sheet is divided into four cut-out receipts.</p>
           </div>
           <section aria-label="Loan terms preview" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <header className="border-b border-slate-200 pb-4 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#006b5d]">Customer Copy</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#006b5d]">Backside Panel Preview</p>
               <h3 className="mt-2 text-lg font-black text-slate-900">Loan Terms &amp; Conditions</h3>
             </header>
             {conditions.length === 0 ? (
