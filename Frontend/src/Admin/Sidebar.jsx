@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
@@ -384,17 +384,25 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           })}
         </nav>
 
-        {/* ========== STORE PROMOTION ========== */}
-        {!collapsed && (
-          <Link to="/" className="group relative mx-3 mb-4 block h-36 overflow-hidden rounded-2xl border border-white/15 shadow-lg shadow-black/15">
-            <img src="/images/Luxury Gold Jewelry Showcase.png" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#071e32]/95 via-[#0a3556]/75 to-transparent" />
-            <div className="relative flex h-full flex-col items-start justify-center p-3">
-              <span className="max-w-28 text-sm font-semibold leading-snug text-white">Premium Jewellery Collection</span>
-              <span className="mt-2 rounded-lg bg-[#f28900] px-2.5 py-1 text-[10px] font-bold text-[#10243a] transition-colors group-hover:bg-white">View Store →</span>
-            </div>
-          </Link>
-        )}
+        <div className="border-t border-white/10 px-3 py-3">
+          <NavLink
+            to="/"
+            end
+            title={collapsed ? "Back Home" : undefined}
+            onClick={() => {
+              setOpenMenu(null);
+              if (isOpen) onClose();
+            }}
+            className={`group flex items-center gap-3 rounded-xl border px-4 py-3 transition-all duration-200 ${
+              location.pathname === "/"
+                ? "border-white/10 bg-gradient-to-r from-[#1687c8] to-[#075b93] text-white shadow-lg shadow-black/15"
+                : "border-transparent text-sky-50/75 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
+            }`}
+          >
+            <Home className={`h-5 w-5 shrink-0 transition-colors ${location.pathname === "/" ? "text-[#F28900]" : "text-sky-100/75 group-hover:text-white"}`} />
+            {!collapsed && <span className="text-sm font-semibold tracking-wide">Back Home</span>}
+          </NavLink>
+        </div>
 
         {/* ========== COLLAPSE BUTTON ========== */}
         <button

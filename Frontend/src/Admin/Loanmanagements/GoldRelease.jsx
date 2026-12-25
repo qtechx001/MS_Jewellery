@@ -6,7 +6,6 @@ import { toast } from "react-hot-toast";
 import api, { getPrivateFile } from "../../api";
 import { printLoanAgreement } from "./loanPrint";
 import { formatCurrency as money } from "../../utils/currency";
-import { SHOP_ADDRESS, SHOP_PHONE_LABEL } from "../../utils/shopContact";
 import StatCardGrid from "../Components/StatCardGrid";
 
 function dateText(value) {
@@ -30,75 +29,8 @@ function collectedAmount(loan) {
   );
 }
 
-const escapeHtml = (value) => String(value ?? "—")
-  .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-  .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
-
 function Info({ label, value }) {
   return <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3"><dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</dt><dd className="mt-1 break-words text-sm font-semibold text-slate-800">{value || "—"}</dd></div>;
-}
-
-function printReleaseForm(loan, recipient, preview) {
-  const printWindow = window.open("", "_blank");
-  if (!printWindow) {
-    toast.error("Allow pop-ups to print the gold release form.");
-    return;
-  }
-  const customerAddress = [
-    loan.customer_address, loan.customer_city, loan.customer_district,
-    loan.customer_state, loan.customer_pincode
-  ].filter(Boolean).join(", ");
-  const principalBalance = Number(loan.outstanding_principal ?? loan.principal_amount);
-  const interestDue = Number(preview?.accrued_interest || 0);
-  const totalDue = Number(preview?.total_due ?? principalBalance);
-  const paidInFull = totalDue === 0;
-  const releaseNotice = paidInFull
-    ? "Paid in full: The loan balance is zero. Release the pledged item only after identity verification and signing this receipt."
-    : `Gold release with balance: ${money(totalDue)} remains due, including ${money(principalBalance)} principal and ${money(interestDue)} accrued interest. The loan remains active; future interest is calculated on remaining principal only.`;
-  printWindow.document.write(`<!doctype html>
-    <html lang="en"><head><meta charset="utf-8"><title>Gold Release - ${escapeHtml(loan.loan_number)}</title>
-    <style>
-      *{box-sizing:border-box}html,body{margin:0;padding:0;color:#17232b;font:10px/1.3 Arial,sans-serif}
-      main{width:100%;max-width:190mm;margin:0 auto;padding:0}.brand{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #075B93;padding-bottom:7px}
-      h1{margin:0;color:#073756;font:700 20px Georgia,serif}.brand p{margin:2px 0;color:#52625e}
-      h2{margin:10px 0 5px;color:#073756;font-size:12px;text-transform:uppercase}
-      .notice{margin:8px 0;padding:7px;border:1px solid #a7d9c7;background:#effaf5}
-      .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:0}.item{min-width:0;padding:4px 0;border-bottom:1px solid #e4ebe8;overflow-wrap:anywhere}
-      .label{display:block;color:#71817c;font-size:7px;text-transform:uppercase}.value{font-weight:700}
-      .declaration{margin-top:10px;padding:8px;border:1px solid #dce8e3;border-radius:6px}
-      .signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px 24px;margin-top:32px;break-inside:avoid;page-break-inside:avoid}
-      .signature{border-top:1px solid #485752;padding-top:5px;min-height:42px}.signature b,.signature span{display:block}.signature span{margin-top:2px;color:#52625e;font-size:8px}
-      .footer{margin-top:12px;color:#71817c;text-align:center;font-size:7px}
-      @page{size:A4 portrait;margin:10mm}
-      @media print{html,body{width:190mm;height:277mm;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{height:277mm;overflow:hidden}}
-    </style></head><body><main>
-      <header class="brand"><div><h1>MS Jewellery</h1><p>${escapeHtml(SHOP_ADDRESS)}</p><p>Phone: ${escapeHtml(SHOP_PHONE_LABEL)}</p></div>
-      <div style="text-align:right"><strong>GOLD RELEASE FORM</strong><p>Form date: ${new Date().toLocaleDateString("en-IN")}</p></div></header>
-      <div class="notice">${escapeHtml(releaseNotice)}</div>
-      <h2>Loan and customer details</h2><div class="grid">
-        ${[
-          ["Loan number", loan.loan_number], ["Pledge number", loan.gold_pledge_number],
-          ["Customer ID", loan.customer_code], ["Customer name", loan.customer_name],
-          ["Customer mobile", loan.customer_mobile], ["Address", customerAddress],
-          ["Pledged Products", loan.jewellery_type], ["Metal", loan.metal_type || "Gold"],
-          ["Purity", loan.gold_purity], ["Gross weight", `${loan.gross_weight} ${loan.rate_unit === "carat" ? "ct" : "g"}`],
-          ["Stone weight", `${loan.stone_weight || 0} ${loan.rate_unit === "carat" ? "ct" : "g"}`],
-          ["Net weight", `${loan.net_gold_weight} ${loan.rate_unit === "carat" ? "ct" : "g"}`],
-          ["Loan amount", money(loan.principal_amount)], ["Outstanding principal", money(principalBalance)],
-          ["Accrued interest", money(interestDue)], ["Total due", money(totalDue)],
-          ["Loan date", dateText(loan.loan_date)], ["Maturity date", dateText(loan.maturity_date)],
-          ["Released to", recipient]
-        ].map(([label, value]) => `<div class="item"><span class="label">${escapeHtml(label)}</span><span class="value">${escapeHtml(value)}</span></div>`).join("")}
-      </div>
-      <div class="declaration">I confirm that I have received the pledged jewellery described above in satisfactory condition. The shop representative confirms handover after verifying the recipient's identity and the signed customer receipt.</div>
-      <div class="signatures">
-        <div class="signature"><b>${escapeHtml(recipient)}</b><span>Customer / authorized recipient signature</span><span>Date and time: ____________________</span><span>ID reference (optional): ____________________</span></div>
-        <div class="signature"><b>MS Jewellery</b><span>Authorized shop representative signature</span><span>Date and time: ____________________</span></div>
-        <div class="signature"><b>Witness 1</b><span>Name and signature</span></div>
-        <div class="signature"><b>Witness 2</b><span>Name and signature</span></div>
-      </div><p class="footer">Keep this signed form with the loan record. ${paidInFull ? "Loan completion is recorded after the gold is physically handed over." : "Gold handover does not settle the remaining balance; continue collecting the active loan balance."}</p>
-    </main><script>window.onload=()=>setTimeout(()=>window.print(),250)</script></body></html>`);
-  printWindow.document.close();
 }
 
 export function GoldReleaseModal({ loan: loanRow, completionPage, onClose, onReleased }) {
@@ -188,10 +120,9 @@ export function GoldReleaseModal({ loan: loanRow, completionPage, onClose, onRel
             : <div className="space-y-4 p-4 sm:p-5">
               <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <h3 className="font-bold text-slate-800">Print and record handover</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">Print the release form, collect the customer signature, scan or photograph the signed document, then upload it before confirming physical handover.</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">Print the loan receipt, collect the customer signature, scan or photograph the signed document, then upload it before confirming physical handover.</p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => printLoanAgreement(loan.id)} className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center text-xs font-bold text-slate-700 hover:bg-slate-50 sm:px-4 sm:text-sm"><FiFileText className="shrink-0" /> Print Loan Agreement</button>
-                  <button type="button" onClick={() => printReleaseForm(loan, recipient || loan.customer_name)} disabled={!fullyPaid} className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-2.5 text-center text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"><FiPrinter className="shrink-0" /> Print Gold Release Form</button>
+                  <button type="button" onClick={() => printLoanAgreement(loan.id)} className="col-span-2 inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-2.5 text-center text-xs font-bold text-emerald-800 hover:bg-emerald-100 sm:px-4 sm:text-sm"><FiPrinter className="shrink-0" /> Print Loan Receipt</button>
                 </div>
                 {!fullyPaid && <p className="mt-2 text-xs font-semibold text-rose-600">Gold release is locked until the outstanding balance is fully paid.</p>}
                 {release && <div className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-900"><strong>Released to:</strong> {release.released_to}<br /><strong>Release date:</strong> {dateText(release.released_at)}<br />The loan is completed.{release.signed_document_url && <button type="button" onClick={downloadSignedDocument} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 font-bold text-emerald-800 hover:bg-emerald-50"><FiDownload /> Download signed document</button>}</div>}
@@ -611,7 +542,7 @@ export default function GoldRelease() {
                 : "Loan agreement, payment history, pledged-gold evidence, and signed release form."}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => printLoanAgreement(loan.id)} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100"><FiPrinter /> Print loan agreement</button>
+              <button type="button" onClick={() => printLoanAgreement(loan.id)} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100"><FiPrinter /> Print Loan Receipt</button>
               {release.signed_document_url && <button type="button" onClick={downloadSignedDocument} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100"><FiDownload /> Download signed release</button>}
               {hasBalanceDue && <Link to={`/admin/loans/loanreniwel/${loan.id}`} className="inline-flex items-center gap-2 rounded-lg bg-[#0A416E] px-3 py-2 text-sm font-bold text-white hover:bg-[#075B93]">Collect remaining balance</Link>}
             </div>
@@ -759,11 +690,9 @@ export default function GoldRelease() {
         <aside className="space-y-5">
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <h2 className="font-bold text-slate-800">Print and record handover</h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">Print the release form, collect the customer signature, scan or photograph the signed document, then upload it before confirming physical handover.</p>
-            <button type="button" onClick={() => printLoanAgreement(loan.id)}
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"><FiFileText /> Print Loan Agreement</button>
-            <button type="button" onClick={() => printReleaseForm(loan, recipient || loan.customer_name, details.preview)}
-              className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100"><FiPrinter /> Print Gold Release Form</button>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">Print the loan receipt, collect the customer signature, scan or photograph the signed document, then upload it before confirming physical handover.</p>
+            {!released && <button type="button" onClick={() => printLoanAgreement(loan.id)}
+              className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100"><FiPrinter /> Print Loan Receipt</button>}
             {hasBalanceDue && <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
               <strong>Balance due: {money(balanceDue)}</strong> ({money(balance)} principal and {money(details.preview?.accrued_interest)} accrued interest). Releasing the gold does not waive the balance. The loan stays active, and future interest continues on remaining principal only.
               {loan.loan_status !== "Active" && <p className="mt-1 font-semibold text-rose-700">This loan is not active, so release with a balance is unavailable.</p>}

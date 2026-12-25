@@ -114,14 +114,14 @@
     min-height: 4.25rem;
   }
 
-  .admin-root input:not([type="checkbox"]):not([type="radio"]),
+  .admin-root input:not([type="checkbox"]):not([type="radio"]):not(.border-0),
   .admin-root textarea {
     border-color: #d7e2ec;
     border-radius: 0.75rem;
     transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
   }
 
-  .admin-root input:not([type="checkbox"]):not([type="radio"]):focus,
+  .admin-root input:not([type="checkbox"]):not([type="radio"]):not(.border-0):focus,
   .admin-root textarea:focus {
     border-color: var(--brand-blue);
     box-shadow: 0 0 0 3px rgb(5 113 186 / 12%);
