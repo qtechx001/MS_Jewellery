@@ -38,6 +38,78 @@ test('normalizes primary mobile and email before duplicate checks', () => {
   assert.equal(customer.email, 'customer@example.com');
 });
 
+test('normalizes Aadhaar and PAN document numbers before saving', () => {
+  const aadhaar = normalizeCustomer({
+    full_name: 'Gold Customer',
+    mobile: '9876543210',
+    gender: 'Female',
+    kyc_document_type: 'aadhaar',
+    kyc_document_number: '2345 6789 0123'
+  });
+  const pan = normalizeCustomer({
+    full_name: 'Gold Customer',
+    mobile: '9876543210',
+    gender: 'Female',
+    kyc_document_type: 'PAN',
+    kyc_document_number: ' qwert1234a '
+  });
+
+  assert.equal(aadhaar.error, undefined);
+  assert.equal(aadhaar.customer.kyc_document_number, '234567890123');
+  assert.equal(pan.error, undefined);
+  assert.equal(pan.customer.kyc_document_type, 'pan');
+  assert.equal(pan.customer.kyc_document_number, 'QWERT1234A');
+});
+
+test('rejects malformed document numbers and incomplete document details', () => {
+  const base = { full_name: 'Gold Customer', mobile: '9876543210', gender: 'Female' };
+  const invalidAadhaar = normalizeCustomer({
+    ...base,
+    kyc_document_type: 'aadhaar',
+    kyc_document_number: '012345678901'
+  });
+  const invalidPan = normalizeCustomer({
+    ...base,
+    kyc_document_type: 'pan',
+    kyc_document_number: 'ABCDE12345'
+  });
+  const missingNumber = normalizeCustomer({ ...base, kyc_document_type: 'pan' });
+  const missingType = normalizeCustomer({ ...base, kyc_document_number: 'QWERT1234A' });
+
+  assert.match(invalidAadhaar.error, /12 digits/);
+  assert.match(invalidPan.error, /ABCDE1234F/);
+  assert.match(missingNumber.error, /document type and enter its document number together/);
+  assert.match(missingType.error, /document type and enter its document number together/);
+});
+
+test('validates numbers for every supported government document type', () => {
+  const base = { full_name: 'Gold Customer', mobile: '9876543210', gender: 'Female' };
+  const validDocuments = [
+    ['aadhaar', '234567890123'],
+    ['pan', 'QWERT1234A'],
+    ['voter_id', 'ABC1234567'],
+    ['driving_license', 'TN-0120110001234'],
+    ['passport', 'N1234567'],
+    ['ration_card', 'TN/12345'],
+    ['other', 'GOV/123']
+  ];
+
+  for (const [type, number] of validDocuments) {
+    const { customer, error } = normalizeCustomer({
+      ...base,
+      kyc_document_type: type,
+      kyc_document_number: number
+    });
+    assert.equal(error, undefined, `${type} should accept a correctly formatted number`);
+    assert.equal(customer.kyc_document_number, number);
+    assert.match(normalizeCustomer({
+      ...base,
+      kyc_document_type: type,
+      kyc_document_number: '***'
+    }).error, /number|format|digits|letters/i, `${type} should reject malformed input`);
+  }
+});
+
 test('requires a non-empty customer account username', () => {
   assert.deepEqual(normalizeCustomerUsername('  '), { error: 'Username is required' });
   assert.deepEqual(normalizeCustomerUsername(null), { error: 'Username is required' });

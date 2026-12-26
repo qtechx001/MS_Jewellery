@@ -20,3 +20,14 @@ export function formatRateDate(value) {
     ? String(value).slice(0, 10)
     : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
+
+export function getUpcomingActiveRateSet(batches = [], now = Date.now()) {
+  const nowTimestamp = now instanceof Date ? now.getTime() : Number(now);
+  if (!Array.isArray(batches) || !Number.isFinite(nowTimestamp)) return null;
+
+  return batches
+    .filter((batch) => batch.status === "Active")
+    .map((batch) => ({ batch, effectiveTimestamp: new Date(batch.effective_from).getTime() }))
+    .filter(({ effectiveTimestamp }) => Number.isFinite(effectiveTimestamp) && effectiveTimestamp > nowTimestamp)
+    .sort((first, second) => first.effectiveTimestamp - second.effectiveTimestamp)[0]?.batch || null;
+}

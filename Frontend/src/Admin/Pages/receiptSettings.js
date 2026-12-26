@@ -1,13 +1,17 @@
 import api from "../../api";
-import { SHOP_ADDRESS, SHOP_PHONE_LABEL } from "../../utils/shopContact";
+import {
+  SHOP_ADDRESS,
+  SHOP_EMAIL,
+  SHOP_PHONE_LABEL
+} from "../../utils/shopContact";
 
 export const DEFAULT_RECEIPT_SETTINGS = {
   shopName: "MS Jewellery",
   logoUrl: "/images/MS_Jewel.png",
-  address: "No. 84/A, Dharumaraja Kovil South Street, Tirupattur, Tamil Nadu 635601",
+  address: SHOP_ADDRESS,
   gstNumber: "",
-  phone: "",
-  email: "",
+  phone: SHOP_PHONE_LABEL,
+  email: SHOP_EMAIL,
   footerMessage: "Thank you for choosing us. We value your trust and look forward to serving you again."
 };
 
@@ -20,6 +24,9 @@ function withReceiptDefaults(settings) {
   }
   if (!mergedSettings.phone) {
     mergedSettings.phone = DEFAULT_RECEIPT_SETTINGS.phone;
+  }
+  if (!mergedSettings.email) {
+    mergedSettings.email = DEFAULT_RECEIPT_SETTINGS.email;
   }
   return mergedSettings;
 }

@@ -6,7 +6,7 @@ const DEFAULT_RECEIPT_SETTINGS = {
   address: 'No. 84/A, Dharmaraja Koil Street, Tirupattur District, Tamil Nadu – 635601',
   gstNumber: '',
   phone: '+91 88707 00108',
-  email: '',
+  email: 'somumgi@gmail.com',
   footerMessage: 'Thank you for choosing us. We value your trust and look forward to serving you again.'
 };
 const LEGACY_RECEIPT_ADDRESSES = new Set([
@@ -31,6 +31,9 @@ function mergeReceiptSettings(savedSettings = {}) {
     : null;
   if (phoneDigits === '' || LEGACY_RECEIPT_PHONE_NUMBERS.has(phoneDigits)) {
     settings.phone = DEFAULT_RECEIPT_SETTINGS.phone;
+  }
+  if (typeof settings.email !== 'string' || !settings.email.trim()) {
+    settings.email = DEFAULT_RECEIPT_SETTINGS.email;
   }
 
   return settings;

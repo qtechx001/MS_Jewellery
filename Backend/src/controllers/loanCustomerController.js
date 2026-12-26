@@ -32,7 +32,7 @@ const FIELDS = [
   'customer_type', 'full_name', 'mobile', 'alternate_mobile', 'email', 'date_of_birth',
   'gender', 'occupation', 'address', 'city', 'district', 'state', 'pincode',
   'guarantor_name', 'guarantor_mobile', 'guarantor_email', 'guarantor_relationship', 'guarantor_address',
-  'kyc_status', 'photo_url', 'notes'
+  'kyc_status', 'kyc_document_type', 'kyc_document_number', 'photo_url', 'notes'
 ];
 const MAX_LENGTHS = {
   customer_type: 20,
@@ -50,8 +50,42 @@ const MAX_LENGTHS = {
   guarantor_name: 150,
   guarantor_mobile: 15,
   guarantor_relationship: 100,
-  kyc_status: 20
+  kyc_status: 20,
+  kyc_document_number: 30
 };
+
+function normalizeKycDocumentNumber(type, value) {
+  if (!value) return null;
+  const number = String(value).trim().toUpperCase();
+  return type === 'aadhaar'
+    ? number.replace(/[\s-]/g, '')
+    : number.replace(/\s/g, '');
+}
+
+function validateKycDocumentNumber(type, number) {
+  const patterns = {
+    aadhaar: /^[2-9]\d{11}$/,
+    pan: /^[A-Z]{5}\d{4}[A-Z]$/,
+    voter_id: /^[A-Z]{3}\d{7}$/,
+    driving_license: /^(?=.*[A-Z])(?=.*\d)[A-Z0-9/-]{5,20}$/,
+    passport: /^[A-Z]\d{7}$/,
+    ration_card: /^[A-Z0-9/-]{5,20}$/,
+    other: /^[A-Z0-9/-]{3,30}$/
+  };
+  if (!patterns[type]?.test(number)) {
+    const labels = {
+      aadhaar: 'Aadhaar number must contain 12 digits and cannot start with 0 or 1',
+      pan: 'PAN number must follow the format ABCDE1234F',
+      voter_id: 'Voter ID must contain 3 letters followed by 7 digits',
+      driving_license: 'Driving Licence number must contain 5-20 letters, digits, /, or -',
+      passport: 'Passport number must contain 1 letter followed by 7 digits',
+      ration_card: 'Ration Card number must contain 5-20 letters, digits, /, or -',
+      other: 'Government ID number must contain 3-30 letters, digits, /, or -'
+    };
+    return labels[type] || 'Enter a valid document number';
+  }
+  return null;
+}
 
 function normalizeCustomer(body) {
   const customer = {};
@@ -65,6 +99,11 @@ function normalizeCustomer(body) {
   customer.mobile = String(customer.mobile || '').replace(/[\s()-]/g, '');
   customer.email = customer.email?.toLowerCase() || null;
   customer.photo_url = customer.photo_url || null;
+  customer.kyc_document_type = customer.kyc_document_type?.toLowerCase() || null;
+  customer.kyc_document_number = normalizeKycDocumentNumber(
+    customer.kyc_document_type,
+    customer.kyc_document_number
+  );
 
   for (const [field, maxLength] of Object.entries(MAX_LENGTHS)) {
     if (customer[field] && customer[field].length > maxLength) {
@@ -85,6 +124,19 @@ function normalizeCustomer(body) {
   }
   if (!KYC_STATUSES.has(customer.kyc_status)) {
     return { error: 'KYC status must be Pending, Verified, or Rejected' };
+  }
+  if (customer.kyc_document_type && !DOCUMENT_TYPES.has(customer.kyc_document_type)) {
+    return { error: 'Select a supported KYC document type' };
+  }
+  if (Boolean(customer.kyc_document_type) !== Boolean(customer.kyc_document_number)) {
+    return { error: 'Select a document type and enter its document number together' };
+  }
+  if (customer.kyc_document_number) {
+    const documentNumberError = validateKycDocumentNumber(
+      customer.kyc_document_type,
+      customer.kyc_document_number
+    );
+    if (documentNumberError) return { error: documentNumberError };
   }
   if (![customer.mobile, customer.alternate_mobile, customer.guarantor_mobile].filter(Boolean).every((phone) => /^[+\d][\d\s()-]{5,14}$/.test(phone))) {
     return { error: 'Enter a valid mobile number' };
@@ -360,6 +412,8 @@ module.exports = {
   getCustomers,
   normalizeCustomer,
   normalizeCustomerUsername,
+  normalizeKycDocumentNumber,
+  validateKycDocumentNumber,
   postCustomer,
   postCustomerDocuments,
   postCustomerPhoto,

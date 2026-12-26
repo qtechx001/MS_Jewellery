@@ -6,17 +6,21 @@ import {
   MessageCircle,
   Phone,
   Store,
+  Mail,
   Gem,
   ShoppingBag,
   CalendarDays,
 } from "lucide-react";
+import { FaInstagram } from "react-icons/fa";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import {
   SHOP_ADDRESS,
   SHOP_PHONE_E164,
   SHOP_PHONE_LABEL,
-  SHOP_WHATSAPP_URL
+  SHOP_WHATSAPP_URL,
+  SHOP_EMAIL,
+  SHOP_INSTAGRAM_URL
 } from "../../utils/shopContact";
 
 const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP_ADDRESS)}`;
@@ -49,17 +53,19 @@ export default function ContactPage() {
       <PageHeader title="Contact Us" />
 
       <PageContainer>
-        <section className="grid grid-cols-1 divide-y divide-brand-blue/15 rounded-b-2xl border border-t-0 border-brand-blue/15 bg-[var(--surface-card)] shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label="Contact options">
+        <section className="grid grid-cols-1 divide-y divide-brand-blue/15 rounded-b-2xl border border-t-0 border-brand-blue/15 bg-[var(--surface-card)] shadow-sm sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5" aria-label="Contact options">
           {[
             { icon: Phone, title: "Call Us", detail: SHOP_PHONE_LABEL, href: `tel:${SHOP_PHONE_E164}` },
             { icon: MessageCircle, title: "WhatsApp", detail: "Chat with our team", href: SHOP_WHATSAPP_URL },
-            { icon: MapPin, title: "Visit Us", detail: "Tirupattur Showroom", href: MAP_URL }
+            { icon: MapPin, title: "Visit Us", detail: "Tirupattur Showroom", href: MAP_URL },
+            { icon: Mail, title: "Email Us", detail: SHOP_EMAIL, href: `mailto:${SHOP_EMAIL}` },
+            { icon: FaInstagram, title: "Instagram", detail: "@msjewellerytpt", href: SHOP_INSTAGRAM_URL }
           ].map(({ icon: Icon, title, detail, href }) => (
             <a
               key={title}
               href={href}
-              target={title === "WhatsApp" || title === "Visit Us" ? "_blank" : undefined}
-              rel={title === "WhatsApp" || title === "Visit Us" ? "noreferrer" : undefined}
+              target={title === "WhatsApp" || title === "Visit Us" || title === "Instagram" ? "_blank" : undefined}
+              rel={title === "WhatsApp" || title === "Visit Us" || title === "Instagram" ? "noreferrer" : undefined}
               className="flex items-center gap-3 px-5 py-4 transition hover:bg-brand-orange-light/15 sm:justify-center sm:py-5"
             >
               <Icon size={24} className="shrink-0 text-brand-orange" strokeWidth={1.8} aria-hidden="true" />

@@ -27,7 +27,9 @@ import {
   SHOP_ADDRESS,
   SHOP_PHONE_E164,
   SHOP_PHONE_LABEL,
-  SHOP_WHATSAPP_URL
+  SHOP_WHATSAPP_URL,
+  SHOP_EMAIL,
+  SHOP_INSTAGRAM_URL
 } from "../../utils/shopContact";
 
 const Footer = () => {
@@ -124,7 +126,7 @@ const Footer = () => {
     },
     {
       label: "Instagram",
-      href: "https://www.instagram.com/",
+      href: SHOP_INSTAGRAM_URL,
       icon: <FaInstagram />,
     },
     {
@@ -355,14 +357,14 @@ const Footer = () => {
               </a>
 
               <a
-                href="mailto:support@mystore.com"
+                href={`mailto:${SHOP_EMAIL}`}
                 className="group flex items-start gap-3 text-sm leading-6 text-[color-mix(in_srgb,var(--surface-card)_80%,transparent)] transition hover:text-brand-orange-light"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/60 text-brand-orange">
                   <Mail size={16} />
                 </span>
                 <span className="break-all pt-1">
-                  support@mystore.com
+                  {SHOP_EMAIL}
                 </span>
               </a>
 

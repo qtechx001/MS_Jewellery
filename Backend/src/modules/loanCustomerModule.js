@@ -6,8 +6,9 @@ const CUSTOMER_COLUMNS = `
   id, customer_code, user_id, customer_type, full_name, mobile, alternate_mobile,
   email, date_of_birth, gender, occupation, address, city, district, state, pincode,
   guarantor_name, guarantor_mobile, guarantor_email, guarantor_relationship, guarantor_address,
-  kyc_status, photo_url, notes, created_at, updated_at
+  kyc_status, kyc_document_type, kyc_document_number, photo_url, notes, created_at, updated_at
 `;
+const CUSTOMER_LIST_COLUMNS = CUSTOMER_COLUMNS.replace('kyc_document_type, kyc_document_number, ', 'kyc_document_type, ');
 
 function normalizeMobile(value) {
   return String(value || '').replace(/[\s()-]/g, '');
@@ -190,6 +191,8 @@ async function initializeLoanCustomerModule() {
       guarantor_relationship VARCHAR(100) NULL,
       guarantor_address TEXT NULL,
       kyc_status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+      kyc_document_type VARCHAR(32) NULL,
+      kyc_document_number VARCHAR(30) NULL,
       photo_url TEXT NULL,
       notes TEXT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -207,7 +210,9 @@ async function initializeLoanCustomerModule() {
     guarantor_mobile: 'VARCHAR(15) NULL AFTER guarantor_name',
     guarantor_email: 'VARCHAR(254) NULL AFTER guarantor_mobile',
     guarantor_relationship: 'VARCHAR(100) NULL AFTER guarantor_email',
-    guarantor_address: 'TEXT NULL AFTER guarantor_relationship'
+    guarantor_address: 'TEXT NULL AFTER guarantor_relationship',
+    kyc_document_type: 'VARCHAR(32) NULL AFTER kyc_status',
+    kyc_document_number: 'VARCHAR(30) NULL AFTER kyc_document_type'
   };
   for (const [column, definition] of Object.entries(customerColumnMigrations)) {
     if (!existingCustomerColumns.has(column)) {
@@ -243,7 +248,7 @@ async function listLoanCustomers(search = '', dateRange = {}) {
   const values = [search, term, term, term, term, term, term, term, term];
   addDateRangeCondition(conditions, values, 'created_at', dateRange);
   const [rows] = await pool.execute(
-    `SELECT ${CUSTOMER_COLUMNS},
+    `SELECT ${CUSTOMER_LIST_COLUMNS},
        EXISTS (
          SELECT 1 FROM loans
          WHERE loans.customer_id = loan_customers.id AND loans.loan_status = 'Active'

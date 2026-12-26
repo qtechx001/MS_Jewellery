@@ -43,6 +43,8 @@ const EMPTY_CUSTOMER = {
   guarantor_relationship: "",
   guarantor_address: "",
   kyc_status: "Pending",
+  kyc_document_type: "",
+  kyc_document_number: "",
   photo_url: "",
   notes: ""
 };
@@ -105,6 +107,47 @@ const MAX_KYC_DOCUMENT_SLOTS = (DOCUMENT_TYPES.length - 1) * DOCUMENT_SIDES.leng
 const documentSlotKey = (type, side) => `${type}:${side}`;
 const normalizeMobile = (value) => String(value || "").replace(/[\s()-]/g, "");
 const normalizeEmail = (value) => String(value || "").trim().toLowerCase();
+const DOCUMENT_NUMBER_LABELS = {
+  aadhaar: "Aadhaar Number",
+  pan: "PAN Number",
+  voter_id: "Voter ID Number",
+  driving_license: "Driving Licence Number",
+  passport: "Passport Number",
+  ration_card: "Ration Card Number",
+  other: "Government ID Number"
+};
+const DOCUMENT_NUMBER_HINTS = {
+  aadhaar: "12 digits; Aadhaar numbers cannot start with 0 or 1.",
+  pan: "Format: ABCDE1234F.",
+  voter_id: "3 letters followed by 7 digits.",
+  driving_license: "Enter 5-20 letters, digits, /, or -.",
+  passport: "1 letter followed by 7 digits.",
+  ration_card: "Enter 5-20 letters, digits, /, or -.",
+  other: "Enter 3-30 letters, digits, /, or -."
+};
+const DOCUMENT_NUMBER_PATTERNS = {
+  aadhaar: /^[2-9]\d{11}$/,
+  pan: /^[A-Z]{5}\d{4}[A-Z]$/,
+  voter_id: /^[A-Z]{3}\d{7}$/,
+  driving_license: /^(?=.*[A-Z])(?=.*\d)[A-Z0-9/-]{5,20}$/,
+  passport: /^[A-Z]\d{7}$/,
+  ration_card: /^[A-Z0-9/-]{5,20}$/,
+  other: /^[A-Z0-9/-]{3,30}$/
+};
+const DOCUMENT_NUMBER_MAX_LENGTHS = {
+  aadhaar: 12,
+  pan: 10,
+  voter_id: 10,
+  driving_license: 20,
+  passport: 8,
+  ration_card: 20,
+  other: 30
+};
+const normalizeDocumentNumberInput = (type, value) => {
+  const number = String(value || "").trim().toUpperCase();
+  return type === "aadhaar" ? number.replace(/[\s-]/g, "") : number.replace(/\s/g, "");
+};
+const isValidDocumentNumber = (type, value) => DOCUMENT_NUMBER_PATTERNS[type]?.test(value) || false;
 
 const inputClass = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100";
 const labelClass = "block text-xs font-semibold text-slate-600";
@@ -159,6 +202,7 @@ export default function LoanCustomerManagement() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [contactConflict, setContactConflict] = useState(null);
+  const [editLoadError, setEditLoadError] = useState("");
   const [form, setForm] = useState(EMPTY_CUSTOMER);
   const [accountPassword, setAccountPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -169,6 +213,7 @@ export default function LoanCustomerManagement() {
   const [pendingDocuments, setPendingDocuments] = useState([]);
   const pendingPreviewUrls = useRef(new Set());
   const handledEditCustomerId = useRef(null);
+  const activeEditCustomerId = useRef(null);
   const [documentType, setDocumentType] = useState("");
   const [nextPendingDocumentId, setNextPendingDocumentId] = useState(0);
   const [loadingDocuments, setLoadingDocuments] = useState(false);
@@ -253,6 +298,8 @@ export default function LoanCustomerManagement() {
   }, [customers, search, kycFilter]);
 
   const openAddCustomer = () => {
+    activeEditCustomerId.current = null;
+    setEditLoadError("");
     setEditingCustomer(null);
     setContactConflict(null);
     setForm(EMPTY_CUSTOMER);
@@ -260,15 +307,18 @@ export default function LoanCustomerManagement() {
     setDocuments([]);
     setPendingDocuments([]);
     setDocumentType("");
+    setLoadingDocuments(false);
     setIsFormOpen(true);
   };
 
   const openEditCustomer = async (customer) => {
+    activeEditCustomerId.current = String(customer.id);
+    setEditLoadError("");
     setEditingCustomer(customer);
     setContactConflict(null);
     setDocuments([]);
     setPendingDocuments([]);
-    setDocumentType("");
+    setDocumentType(customer.kyc_document_type || "");
     setLoadingDocuments(true);
     setForm({
       ...EMPTY_CUSTOMER,
@@ -279,13 +329,34 @@ export default function LoanCustomerManagement() {
     setAccountPassword("");
     setIsFormOpen(true);
     try {
-      const response = await api.get(`/loan-customers/${customer.id}/documents`);
-      setDocuments(response.data);
+      const [customerResponse, documentsResponse] = await Promise.all([
+        api.get(`/loan-customers/${customer.id}`),
+        api.get(`/loan-customers/${customer.id}/documents`)
+      ]);
+      if (activeEditCustomerId.current !== String(customer.id)) return;
+      if (
+        !customerResponse.data
+        || String(customerResponse.data.id) !== String(customer.id)
+        || !Array.isArray(documentsResponse.data)
+      ) {
+        throw new Error("The server returned invalid customer KYC details.");
+      }
+      setEditingCustomer(customerResponse.data);
+      setForm((current) => ({
+        ...current,
+        kyc_document_type: customerResponse.data.kyc_document_type || "",
+        kyc_document_number: customerResponse.data.kyc_document_number || ""
+      }));
+      setDocumentType(customerResponse.data.kyc_document_type || "");
+      setDocuments(documentsResponse.data);
     } catch (error) {
+      if (activeEditCustomerId.current !== String(customer.id)) return;
       console.error("Failed to load customer documents:", error);
-      toast.error(error.response?.data?.message || "Could not load KYC documents.");
+      const message = error.response?.data?.message || error.message || "Could not load customer KYC details.";
+      setEditLoadError(message);
+      toast.error(message);
     } finally {
-      setLoadingDocuments(false);
+      if (activeEditCustomerId.current === String(customer.id)) setLoadingDocuments(false);
     }
   };
 
@@ -310,8 +381,10 @@ export default function LoanCustomerManagement() {
 
   const closeForm = () => {
     if (saving || uploadingPhoto) return;
+    activeEditCustomerId.current = null;
     setIsFormOpen(false);
     setEditingCustomer(null);
+    setEditLoadError("");
     pendingDocuments.forEach(({ previewUrl }) => {
       URL.revokeObjectURL(previewUrl);
       pendingPreviewUrls.current.delete(previewUrl);
@@ -326,6 +399,16 @@ export default function LoanCustomerManagement() {
     if (name === "mobile") {
       setAccountPassword((current) => !current || current === form.mobile ? value : current);
     }
+  };
+
+  const handleDocumentTypeChange = (event) => {
+    const nextType = event.target.value;
+    setDocumentType(nextType);
+    setForm((current) => ({
+      ...current,
+      kyc_document_type: nextType,
+      kyc_document_number: current.kyc_document_type === nextType ? current.kyc_document_number : ""
+    }));
   };
 
   const handlePhotoUpload = async (event) => {
@@ -462,6 +545,15 @@ export default function LoanCustomerManagement() {
     event.preventDefault();
     const mobile = normalizeMobile(form.mobile);
     const email = normalizeEmail(form.email);
+    const kycDocumentNumber = normalizeDocumentNumberInput(documentType, form.kyc_document_number);
+    if (Boolean(documentType) !== Boolean(kycDocumentNumber)) {
+      toast.error("Select a document type and enter its document number together.");
+      return;
+    }
+    if (kycDocumentNumber && !isValidDocumentNumber(documentType, kycDocumentNumber)) {
+      toast.error(`Enter a valid ${DOCUMENT_NUMBER_LABELS[documentType] || "document number"}.`);
+      return;
+    }
     const duplicateCustomer = customers.find((customer) => (
       String(customer.id) !== String(editingCustomer?.id || "")
       && (
@@ -500,6 +592,8 @@ export default function LoanCustomerManagement() {
         full_name: String(form.full_name ?? "").trim(),
         mobile: String(form.mobile ?? "").trim(),
         alternate_mobile: String(form.alternate_mobile ?? "").trim(),
+        kyc_document_type: documentType || null,
+        kyc_document_number: kycDocumentNumber || null,
         photo_url: photoUrl
       };
       let savedCustomer;
@@ -845,6 +939,11 @@ export default function LoanCustomerManagement() {
             </header>
             <form onSubmit={handleSave} className="flex min-h-0 flex-1 flex-col">
               <div className="flex-1 space-y-4 overflow-y-auto p-5">
+                {editLoadError && (
+                  <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                    {editLoadError} Close and reopen this customer before saving changes.
+                  </p>
+                )}
                 {contactConflict && (
                   <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                     <p>{contactConflict.message}</p>
@@ -951,17 +1050,49 @@ export default function LoanCustomerManagement() {
                         <section className="space-y-3 rounded-xl border border-slate-200 p-4">
                   <div>
                     <h3 className="text-sm font-bold text-[#0A3556]">KYC Documents</h3>
-                    <p className="mt-1 text-xs text-slate-500">Select a document type, then upload both front and back as PDF, PNG, or JPG (up to 10 MB each).</p>
+                    <p className="mt-1 text-xs text-slate-500">Select a document type, enter its number, then upload both front and back as PDF, PNG, or JPG (up to 10 MB each).</p>
                   </div>
                   <>
                       <div className="space-y-2">
                         <label className={labelClass} htmlFor="kyc-document-type">1. Select document type</label>
-                        <CustomSelect id="kyc-document-type" className={`${inputClass} mt-0`} value={documentType} onChange={(event) => setDocumentType(event.target.value)}>
+                        <CustomSelect id="kyc-document-type" className={`${inputClass} mt-0`} value={documentType} onChange={handleDocumentTypeChange} disabled={loadingDocuments}>
                           {DOCUMENT_TYPES.map((document) => (
                             <option key={document.value} value={document.value}>{document.label}</option>
                           ))}
                         </CustomSelect>
-                        <p className={labelClass}>2. Upload front and back separately</p>
+                        {documentType && (
+                          <label className={labelClass} htmlFor="kyc-document-number">
+                            2. {DOCUMENT_NUMBER_LABELS[documentType]}
+                            <input
+                              id="kyc-document-number"
+                              className={inputClass}
+                              type="text"
+                              name="kyc_document_number"
+                              value={form.kyc_document_number || ""}
+                              onChange={(event) => setForm((current) => ({
+                                ...current,
+                                kyc_document_number: normalizeDocumentNumberInput(documentType, event.target.value)
+                              }))}
+                              placeholder={`Enter ${DOCUMENT_NUMBER_LABELS[documentType]}`}
+                              maxLength={DOCUMENT_NUMBER_MAX_LENGTHS[documentType]}
+                              inputMode={documentType === "aadhaar" ? "numeric" : "text"}
+                              autoComplete="off"
+                              disabled={loadingDocuments}
+                              required
+                              aria-invalid={Boolean(form.kyc_document_number) && !isValidDocumentNumber(documentType, form.kyc_document_number)}
+                              aria-describedby="kyc-document-number-hint"
+                            />
+                            <span id="kyc-document-number-hint" className="mt-1 block font-normal text-slate-500">
+                              {DOCUMENT_NUMBER_HINTS[documentType]}
+                            </span>
+                            {form.kyc_document_number && !isValidDocumentNumber(documentType, form.kyc_document_number) && (
+                              <span className="mt-1 block font-normal text-rose-600" role="alert">
+                                Enter a valid {DOCUMENT_NUMBER_LABELS[documentType].toLowerCase()}.
+                              </span>
+                            )}
+                          </label>
+                        )}
+                        <p className={labelClass}>{documentType ? "3." : "2."} Upload front and back separately</p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           {DOCUMENT_SIDES.map((side) => {
                             const staged = pendingDocuments.find((document) =>
@@ -996,13 +1127,13 @@ export default function LoanCustomerManagement() {
                                 )}
                                 {!staged && !saved && <p className="mt-2 text-xs text-slate-400">No file selected</p>}
                                 <div className="mt-3 flex flex-col gap-2">
-                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#004069] ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
+                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#004069] ${!documentType || isAtCapacity || loadingDocuments ? "pointer-events-none opacity-50" : ""}`}>
                                     <FiPlus /> {staged || saved ? "Replace File" : "Choose File"}
-                                    <input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity} className="sr-only" />
+                                    <input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity || loadingDocuments} className="sr-only" />
                                   </label>
-                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-xs font-semibold text-[#004069] transition hover:bg-emerald-50 ${!documentType || isAtCapacity ? "pointer-events-none opacity-50" : ""}`}>
+                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-xs font-semibold text-[#004069] transition hover:bg-emerald-50 ${!documentType || isAtCapacity || loadingDocuments ? "pointer-events-none opacity-50" : ""}`}>
                                     <FiCamera /> Take Photo
-                                    <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity} className="sr-only" />
+                                    <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity || loadingDocuments} className="sr-only" />
                                   </label>
                                 </div>
                               </div>
@@ -1057,7 +1188,7 @@ export default function LoanCustomerManagement() {
               </div>
               <footer className="flex justify-end gap-2 border-t border-slate-100 p-4">
                 <button type="button" onClick={closeForm} disabled={saving || uploadingPhoto} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Close</button>
-                <button type="submit" disabled={saving || uploadingPhoto} className="rounded-lg bg-[#0A3556] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8] disabled:opacity-60">
+                <button type="submit" disabled={saving || uploadingPhoto || loadingDocuments || Boolean(editLoadError)} className="rounded-lg bg-[#0A3556] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8] disabled:opacity-60">
                   {saving ? "Saving..." : editingCustomer ? "Save Changes" : "Add Customer"}
                 </button>
               </footer>

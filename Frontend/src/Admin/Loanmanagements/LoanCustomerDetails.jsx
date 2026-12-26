@@ -26,6 +26,11 @@ function formatDate(value, includeTime = false) {
     : date.toLocaleString("en-IN", includeTime ? undefined : { dateStyle: "medium" });
 }
 
+function maskDocumentNumber(value) {
+  const number = String(value || "");
+  return `${"•".repeat(Math.max(4, number.length - 2))}${number.slice(-2)}`;
+}
+
 function getResponseRecords(response, label) {
   const records = Array.isArray(response.data) ? response.data : response.data?.data;
   if (!Array.isArray(records)) throw new Error(`The server returned invalid ${label}.`);
@@ -353,6 +358,12 @@ export default function LoanCustomerDetails() {
           {activeTab === "documents" && (
             <section className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
               <h2 className="mb-3 text-base font-bold text-[#0A3556]">KYC Documents ({documents.length})</h2>
+              {customer.kyc_document_type && customer.kyc_document_number && (
+                <p className="mb-3 rounded-lg border border-slate-100 bg-white p-3 text-sm text-slate-700">
+                  <span className="font-semibold">{DOCUMENT_TYPE_LABELS[customer.kyc_document_type] || customer.kyc_document_type} Number:</span>
+                  {" "}{maskDocumentNumber(customer.kyc_document_number)}
+                </p>
+              )}
               {documents.length === 0 ? (
                 <p className="rounded-lg bg-white p-4 text-sm text-slate-500">No KYC documents uploaded.</p>
               ) : (
