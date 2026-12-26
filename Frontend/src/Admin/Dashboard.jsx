@@ -406,7 +406,7 @@ const Dashboard = () => {
 
       <section className="relative flex h-[170px] items-center overflow-hidden rounded-xl border border-[#f28900]/70 bg-[#0a2942] shadow-sm sm:h-[184px]">
         <img
-          src="/images/Hero/hero4.png"
+          src="/images/Hero/ms_jewel_hero4.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center"
         />

@@ -121,11 +121,11 @@ const BannerManagement = () => {
 
         try {
             const optimizedImage = await imageCompression(file, {
-                maxSizeMB: 0.5,
-                maxWidthOrHeight: isMobile ? 900 : 1920,
+                maxSizeMB: 0.35,
+                maxWidthOrHeight: isMobile ? 900 : 1600,
                 useWebWorker: true,
                 fileType: "image/webp",
-                initialQuality: 0.82
+                initialQuality: 0.8
             });
             const formData = new FormData();
             formData.append("type", currentBanner.type || "hero");

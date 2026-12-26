@@ -8,7 +8,7 @@ const Banner = () => {
       title: "Bridal Collection",
       subtitle: "For your most precious moments",
       button: "Explore Bridal Collection",
-      image: "/images/banner/bridalcollection.png",
+      image: "/images/banner/bridalcollection.jpg",
       theme: "bridal",
       link: "/category/mangalsutra",
     },
@@ -16,7 +16,7 @@ const Banner = () => {
       title: "Gold Coins & Bars",
       subtitle: "A symbol of prosperity for generations",
       button: "View Collection",
-      image: "/images/banner/goldcoinandbars.png",
+      image: "/images/banner/goldcoinandbars.jpg",
       theme: "coins",
       link: "/category/coins-bars",
     },
@@ -39,6 +39,7 @@ const Banner = () => {
               src={banner.image}
               alt={banner.title}
               loading="lazy"
+              fetchPriority="low"
               decoding="async"
               className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
             />

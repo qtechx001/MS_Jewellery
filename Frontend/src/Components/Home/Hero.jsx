@@ -14,7 +14,7 @@ import "swiper/css";
 import "swiper/css/effect-fade";
 import { resolveBackendImageUrl } from "./productDisplay";
 
-const DEFAULT_HERO_IMAGE = "/images/Hero/hero4.png";
+const DEFAULT_HERO_IMAGE = "/images/Hero/ms_jewel_hero4.jpg";
 const DEFAULT_HERO_BANNER = {
   id: "local-default",
   title: "Designed to shine forever",
@@ -43,6 +43,8 @@ const getHeadingParts = (title) => {
 const Hero = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [slides, setSlides] = useState([DEFAULT_HERO_BANNER]);
+  const [requestedSlides, setRequestedSlides] = useState({ [DEFAULT_HERO_BANNER.id]: true });
+  const [loadedSlides, setLoadedSlides] = useState({});
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -57,7 +59,10 @@ const Hero = () => {
         const heroBanners = response.data.filter(
           (banner) => banner.type === "hero" && banner.active
         );
-        setSlides(heroBanners.length > 0 ? heroBanners : [DEFAULT_HERO_BANNER]);
+        const nextSlides = heroBanners.length > 0 ? heroBanners : [DEFAULT_HERO_BANNER];
+        setSlides(nextSlides);
+        setRequestedSlides({ [nextSlides[0].id]: true });
+        setLoadedSlides({});
         setActiveSlide(0);
       } catch (fetchError) {
         if (!controller.signal.aborted) {
@@ -70,6 +75,15 @@ const Hero = () => {
     fetchBanners();
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (slides.length < 2) return undefined;
+    const nextSlide = slides[(activeSlide + 1) % slides.length];
+    const timer = window.setTimeout(() => {
+      setRequestedSlides((current) => ({ ...current, [nextSlide.id]: true }));
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide, slides]);
 
   const slide = slides[activeSlide] || slides[0];
   const heading = getHeadingParts(slide?.title);
@@ -94,7 +108,12 @@ const Hero = () => {
             pagination={false}
             navigation={false}
             onSlideChange={(swiper) => {
-              setActiveSlide(swiper.realIndex);
+              const nextIndex = swiper.realIndex;
+              setActiveSlide(nextIndex);
+              const nextSlide = slides[nextIndex];
+              if (nextSlide) {
+                setRequestedSlides((current) => ({ ...current, [nextSlide.id]: true }));
+              }
             }}
             className="!absolute inset-0 h-full w-full"
           >
@@ -106,20 +125,28 @@ const Hero = () => {
               const mobileImage = item.mobile_image
                 ? getBannerImageUrl(item.mobile_image)
                 : "";
+              const shouldLoad = Boolean(requestedSlides[item.id]);
 
               return (
                 <SwiperSlide key={item.id} className="h-full w-full">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url("${DEFAULT_HERO_IMAGE}")` }}
+                  />
                   <picture className="absolute inset-0 block h-full w-full">
-                    {mobileImage && (
+                    {shouldLoad && mobileImage && (
                       <source media="(max-width: 639px)" srcSet={mobileImage} />
                     )}
                     <img
-                      src={desktopImage}
+                      src={shouldLoad ? desktopImage : undefined}
                       alt=""
-                      loading={index === 0 ? "eager" : "lazy"}
-                      fetchPriority={index === 0 ? "high" : "auto"}
+                      loading={shouldLoad ? "eager" : "lazy"}
+                      fetchPriority={index === activeSlide ? "high" : "auto"}
                       decoding="async"
-                      className="h-full w-full object-cover object-[75%_center] sm:object-contain sm:object-center"
+                      className="h-full w-full object-cover object-[75%_center] transition-opacity duration-300 sm:object-contain sm:object-center"
+                      style={{ opacity: loadedSlides[item.id] ? 1 : 0 }}
+                      onLoad={() => setLoadedSlides((current) => ({ ...current, [item.id]: true }))}
                       onError={(event) => {
                         if (mobileImage && event.currentTarget.currentSrc !== desktopImage) {
                           event.currentTarget.parentElement

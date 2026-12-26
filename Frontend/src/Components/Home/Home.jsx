@@ -4,9 +4,7 @@ import Category from "./Category";
 import Hero from "./Hero";
 import Banner from "./Banner";
 import Silver from "./Silver";
-import Diamond from "./Diamond";
 import Gold from "./Gold";
-import Platinum from "./Platinum";
 import ReviewsSection from "./ReviewsSection";
 import TodayGoldRate from "./TodayGoldRate";
 import MetalsShowcase from "./MetalsShowcase";
@@ -14,8 +12,6 @@ import MetalsShowcase from "./MetalsShowcase";
 const HOME_SECTION_COMPONENTS = {
   gold: Gold,
   silver: Silver,
-  diamond: Diamond,
-  platinum: Platinum,
 };
 
 const Home = () => {

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
+  Pencil,
   FileText,
   Gem,
   Eye,
@@ -12,9 +13,11 @@ import {
   RefreshCw,
   Search,
   ShoppingBag,
+  Trash2,
   UsersRound
 } from "lucide-react";
 import api from "../../api";
+import { toast } from "react-hot-toast";
 import DateRangeFilter from "../Components/DateRangeFilter";
 import { resolveDatePreset } from "../Components/dateRange";
 import {
@@ -79,7 +82,7 @@ function getUniqueCustomers(lists) {
         phone: "",
         email: "",
         date: "",
-        sources: {}
+        sources: {},
       };
 
       if (!group) groups.set(groupId, customer);
@@ -96,6 +99,7 @@ function getUniqueCustomers(lists) {
         count: 0,
         status: [],
         records: [],
+        userRecords: [],
         orders: [],
         bills: [],
         customerIds: [],
@@ -114,6 +118,7 @@ function getUniqueCustomers(lists) {
         sourceRecords.status.push(record.status);
       }
       if (record.record) sourceRecords.records.push(record.record);
+      if (source === "users") sourceRecords.userRecords.push(record);
       if (source === "orders") {
         sourceRecords.orders.push({
           id: record.id,
@@ -194,8 +199,10 @@ function normalizeUsers(data) {
   return getRecords(data, "Registered users").map((user) => ({
     id: user.id ?? user.user_id,
     name: user.name || user.username || "Customer",
+    username: user.username || user.name || "",
     phone: user.phone || "",
     email: user.email || "",
+    role: String(user.role || "user").toLowerCase(),
     record: `User #${user.id ?? user.user_id ?? "—"}`,
     status: String(user.status || "Active").toLowerCase() === "inactive" ? "Inactive" : "Active",
     date: user.created_at,
@@ -309,6 +316,16 @@ export default function UserManagement() {
   const [refreshing, setRefreshing] = useState(false);
   const [riskRecords, setRiskRecords] = useState(null);
   const [riskError, setRiskError] = useState("");
+  const [editingUser, setEditingUser] = useState(null);
+  const [editForm, setEditForm] = useState({
+    username: "",
+    name: "",
+    email: "",
+    phone: "",
+    role: "user"
+  });
+  const [savingUser, setSavingUser] = useState(false);
+  const [deletingUserId, setDeletingUserId] = useState(null);
   const riskRecordsLoaded = useRef(false);
 
   const loadCustomers = useCallback(async (refreshRiskRecords = false) => {
@@ -407,6 +424,71 @@ export default function UserManagement() {
   const safePage = Math.min(currentPage, Math.max(totalPages, 1));
   const visibleCustomers = filteredCustomers.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const customerCount = (key) => uniqueCustomers.filter((customer) => customer.sources[key]).length;
+
+  const openEditUser = (user) => {
+    if (refreshing || deletingUserId !== null || !user?.id) return;
+    setEditForm({
+      username: user.username || user.name || "",
+      name: user.name || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      role: user.role || "user"
+    });
+    setEditingUser(user);
+  };
+
+  const saveUser = async (event) => {
+    event.preventDefault();
+    if (!editingUser || savingUser || refreshing || deletingUserId !== null) return;
+
+    const payload = {
+      username: editForm.username.trim(),
+      name: editForm.name.trim() || editForm.username.trim(),
+      email: editForm.email.trim(),
+      phone: editForm.phone.trim(),
+      role: editForm.role
+    };
+    if (!payload.username || !payload.email) {
+      toast.error("Username and email are required.");
+      return;
+    }
+
+    setSavingUser(true);
+    try {
+      await api.put(`/auth/users/${editingUser.id}`, payload);
+      setEditingUser(null);
+      toast.success("Customer updated successfully.");
+      setErrors({});
+      setRefreshing(true);
+      await loadCustomers(true);
+    } catch (error) {
+      console.error("Failed to update customer:", error);
+      toast.error(error.response?.data?.message || "Could not update this customer.");
+    } finally {
+      setSavingUser(false);
+      setRefreshing(false);
+    }
+  };
+
+  const deleteUser = async (user) => {
+    if (!user?.id || refreshing || deletingUserId !== null) return;
+    if (!window.confirm(`Delete ${user.name || "this customer"}? This cannot be undone.`)) return;
+
+    setDeletingUserId(user.id);
+    try {
+      await api.delete(`/auth/users/${user.id}`);
+      toast.success("Customer deleted.");
+      setErrors({});
+      setRefreshing(true);
+      await loadCustomers(true);
+    } catch (error) {
+      console.error("Failed to delete customer:", error);
+      toast.error(error.response?.data?.message || "Could not delete this customer.");
+    } finally {
+      setDeletingUserId(null);
+      setRefreshing(false);
+    }
+  };
 
   return (
     <section className="min-h-full space-y-5 bg-slate-50/70 p-3 sm:p-5">
@@ -567,7 +649,7 @@ export default function UserManagement() {
 
         {viewMode === "table" ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-gradient-to-r from-[#0A3556] to-[#1687C8] text-[10px] font-bold uppercase tracking-wide text-white">
                 <tr>
                   <th className="rounded-tl-xl px-4 py-4">S No</th>
@@ -575,7 +657,7 @@ export default function UserManagement() {
                   <th className="px-4 py-4">Contact</th>
                   <th className="px-4 py-4">Status</th>
                   <th className="px-4 py-4">Latest Activity</th>
-                  <th className="rounded-tr-xl px-4 py-4 text-right">Open</th>
+                  <th className="rounded-tr-xl px-4 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -594,7 +676,14 @@ export default function UserManagement() {
                     </td>
                     <td className="px-5 py-4 text-slate-600">{formatDate(customer.date)}</td>
                     <td className="px-5 py-4 text-right">
-                      <CustomerLinks customer={customer} healthStatus={healthStatusByCustomer.get(customer.id)} />
+                      <CustomerLinks
+                        customer={customer}
+                        healthStatus={healthStatusByCustomer.get(customer.id)}
+                        onEdit={openEditUser}
+                        onDelete={deleteUser}
+                        deletingUserId={deletingUserId}
+                        disabled={refreshing || savingUser}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -628,7 +717,14 @@ export default function UserManagement() {
                   <CustomerHealthBadge status={healthStatusByCustomer.get(customer.id)} />
                 </div>
                 <div className="mt-4 flex justify-end border-t border-slate-100 pt-2">
-                  <CustomerLinks customer={customer} healthStatus={healthStatusByCustomer.get(customer.id)} />
+                  <CustomerLinks
+                    customer={customer}
+                    healthStatus={healthStatusByCustomer.get(customer.id)}
+                    onEdit={openEditUser}
+                    onDelete={deleteUser}
+                    deletingUserId={deletingUserId}
+                    disabled={refreshing || savingUser}
+                  />
                 </div>
               </article>
             ))}
@@ -667,6 +763,72 @@ export default function UserManagement() {
           </div>
         </div>
       </section>
+      {editingUser && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <form onSubmit={saveUser} className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="border-b border-slate-100 px-6 py-5">
+              <h2 className="text-lg font-extrabold text-slate-800">Edit Customer</h2>
+              <p className="mt-1 text-xs text-slate-500">Update this registered account's details.</p>
+            </div>
+            <div className="grid gap-4 p-6 sm:grid-cols-2">
+              {[
+                { name: "username", label: "Username", required: true },
+                { name: "name", label: "Full name" },
+                { name: "email", label: "Email address", required: true, type: "email" },
+                { name: "phone", label: "Phone number", type: "tel" }
+              ].map((field) => (
+                <label key={field.name} className="text-xs font-semibold text-slate-600">
+                  {field.label}{field.required ? " *" : ""}
+                  <input
+                    type={field.type || "text"}
+                    required={field.required}
+                    value={editForm[field.name]}
+                    onChange={(event) => setEditForm((current) => ({
+                      ...current,
+                      [field.name]: event.target.value
+                    }))}
+                    className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
+                  />
+                </label>
+              ))}
+              <label className="text-xs font-semibold text-slate-600">
+                Role
+                <select
+                  value={editForm.role}
+                  onChange={(event) => setEditForm((current) => ({
+                    ...current,
+                    role: event.target.value
+                  }))}
+                  className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8]"
+                >
+                  <option value="user">Customer</option>
+                  <option value="manager">Manager</option>
+                  <option value="dealer">Dealer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                disabled={savingUser}
+                className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingUser}
+                className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[#1687C8] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#004069] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {savingUser && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   );
 }
@@ -689,9 +851,19 @@ function CustomerHealthBadge({ status }) {
   );
 }
 
-function CustomerLinks({ customer, healthStatus }) {
+function CustomerLinks({
+  customer,
+  healthStatus,
+  onEdit,
+  onDelete,
+  deletingUserId,
+  disabled
+}) {
+  const userRecords = customer.sources.users?.userRecords || [];
+  const registeredUser = userRecords.length === 1 ? userRecords[0] : null;
+
   return (
-    <div className="flex justify-end">
+    <div className="flex flex-wrap justify-end gap-1">
       <Link
         to="/admin/users/management/details"
         state={{ customer: { ...customer, healthStatus } }}
@@ -702,6 +874,32 @@ function CustomerLinks({ customer, healthStatus }) {
         <Eye size={16} aria-hidden="true" />
         View
       </Link>
+      {registeredUser && (
+        <>
+          <button
+            type="button"
+            onClick={() => onEdit(registeredUser)}
+            disabled={disabled || deletingUserId !== null}
+            aria-label={`Edit ${customer.name}`}
+            title="Edit customer"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[#084c77] transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Pencil size={15} aria-hidden="true" />
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(registeredUser)}
+            disabled={disabled || deletingUserId !== null}
+            aria-label={`Delete ${customer.name}`}
+            title="Delete customer"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Trash2 size={15} aria-hidden="true" />
+            Delete
+          </button>
+        </>
+      )}
     </div>
   );
 }
