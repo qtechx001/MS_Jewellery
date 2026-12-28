@@ -44,7 +44,6 @@ const Hero = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [slides, setSlides] = useState([DEFAULT_HERO_BANNER]);
   const [requestedSlides, setRequestedSlides] = useState({ [DEFAULT_HERO_BANNER.id]: true });
-  const [loadedSlides, setLoadedSlides] = useState({});
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -62,7 +61,6 @@ const Hero = () => {
         const nextSlides = heroBanners.length > 0 ? heroBanners : [DEFAULT_HERO_BANNER];
         setSlides(nextSlides);
         setRequestedSlides({ [nextSlides[0].id]: true });
-        setLoadedSlides({});
         setActiveSlide(0);
       } catch (fetchError) {
         if (!controller.signal.aborted) {
@@ -144,9 +142,7 @@ const Hero = () => {
                       loading={shouldLoad ? "eager" : "lazy"}
                       fetchPriority={index === activeSlide ? "high" : "auto"}
                       decoding="async"
-                      className="h-full w-full object-cover object-[75%_center] transition-opacity duration-300 sm:object-contain sm:object-center"
-                      style={{ opacity: loadedSlides[item.id] ? 1 : 0 }}
-                      onLoad={() => setLoadedSlides((current) => ({ ...current, [item.id]: true }))}
+                      className="h-full w-full object-cover object-[75%_center]"
                       onError={(event) => {
                         if (mobileImage && event.currentTarget.currentSrc !== desktopImage) {
                           event.currentTarget.parentElement

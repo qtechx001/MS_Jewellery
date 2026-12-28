@@ -9,6 +9,7 @@ export default function DateRangeFilter({
   className = "",
   compact = false,
   initialPreset = "all",
+  allLabel,
   controlClassName = ""
 }) {
   const startingPreset = initialValue?.preset || initialValue?.datePreset || (initialValue?.startDate ? "custom" : initialPreset);
@@ -41,7 +42,9 @@ export default function DateRangeFilter({
             aria-label="Date range preset"
             className="w-full bg-transparent py-2 text-slate-700 outline-none [&_option]:text-slate-900"
           >
-            {DATE_RANGE_OPTIONS.map(([option, label]) => <option key={option} value={option}>{label}</option>)}
+            {DATE_RANGE_OPTIONS.map(([option, label]) => (
+              <option key={option} value={option}>{option === "all" && allLabel ? allLabel : label}</option>
+            ))}
           </CustomSelect>
         </label>
       </div>

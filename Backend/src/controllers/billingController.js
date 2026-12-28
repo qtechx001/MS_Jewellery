@@ -14,13 +14,19 @@ const {
 } = require('../modules/billingModule');
 const { getProductNamesByIds } = require('../modules/productNameModule');
 const { findGoldRateForPurity, getCurrentGoldRates } = require('../modules/goldRateModule');
-const { findBillingCustomerByPhone } = require('../modules/authModule');
+const {
+  billingPhoneCandidates,
+  findBillingCustomerByPhone,
+  importBillingCustomers,
+  listBillingCustomers
+} = require('../modules/authModule');
 const { parseDateRange } = require('../utils/dateRange');
 
 const PAYMENT_TYPES = new Set(['FULL_PAYMENT', 'EXCHANGE_GOLD']);
 const PAYMENT_METHODS = new Set(['Cash', 'UPI', 'Card', 'Bank Transfer', 'Cheque', 'Other']);
 const TAX_MODES = new Set(['exclusive', 'inclusive']);
 const MAX_ITEMS = 100;
+const MAX_BILLING_CUSTOMER_IMPORT_ROWS = 100;
 const GST_RATE = 0;
 
 function normalizeText(value, field, maxLength, required = false) {
@@ -29,6 +35,76 @@ function normalizeText(value, field, maxLength, required = false) {
   if (required && !normalized) return { error: `${field} is required` };
   if (normalized.length > maxLength) return { error: `${field} must be ${maxLength} characters or fewer` };
   return { value: normalized };
+}
+
+function normalizeBillingCustomerImport(value) {
+  if (!Array.isArray(value) || value.length === 0) {
+    return { error: 'Add at least one customer to import' };
+  }
+  if (value.length > MAX_BILLING_CUSTOMER_IMPORT_ROWS) {
+    return { error: `Import up to ${MAX_BILLING_CUSTOMER_IMPORT_ROWS} customers at a time` };
+  }
+
+  const customers = [];
+  const errors = [];
+  const seenPhoneCandidates = new Set();
+  for (const [index, person] of value.entries()) {
+    const rowNumber = index + 2;
+    if (!person || typeof person !== 'object' || Array.isArray(person)) {
+      errors.push(`Row ${rowNumber}: Customer details are invalid.`);
+      continue;
+    }
+
+    const name = normalizeText(person.name, 'Name', 150, true);
+    const phone = normalizeText(person.phone, 'Phone', 32, true);
+    const alternatePhone = normalizeText(person.alternate_phone, 'Alternate mobile', 32);
+    const email = normalizeText(person.email, 'Email', 254);
+    const address = normalizeText(person.address, 'Address', 500);
+    if (name.error || phone.error || alternatePhone.error || email.error || address.error) {
+      errors.push(`Row ${rowNumber}: ${name.error || phone.error || alternatePhone.error || email.error || address.error}.`);
+      continue;
+    }
+    if (phone.value && !/^[+()\d\s-]+$/.test(phone.value)) {
+      errors.push(`Row ${rowNumber}: Enter a valid phone number.`);
+      continue;
+    }
+    if (alternatePhone.value && (
+      !/^[+()\d\s-]+$/.test(alternatePhone.value)
+      || alternatePhone.value.replace(/\D/g, '').length < 7
+    )) {
+      errors.push(`Row ${rowNumber}: Enter a valid alternate mobile number.`);
+      continue;
+    }
+    const phoneDigits = phone.value.replace(/\D/g, '');
+    const phoneCandidates = billingPhoneCandidates(phone.value);
+    if (!phoneCandidates.length || phoneDigits.length < 7 || phoneDigits.length > 32) {
+      errors.push(`Row ${rowNumber}: Enter a valid phone number.`);
+      continue;
+    }
+    if (phoneCandidates.some((candidate) => seenPhoneCandidates.has(candidate))) {
+      errors.push(`Row ${rowNumber}: This phone number appears more than once in the import.`);
+      continue;
+    }
+    phoneCandidates.forEach((candidate) => seenPhoneCandidates.add(candidate));
+    if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+      errors.push(`Row ${rowNumber}: Enter a valid email address.`);
+      continue;
+    }
+    customers.push({
+      name: name.value,
+      phone: phone.value,
+      alternate_phone: alternatePhone.value,
+      email: email.value.toLowerCase(),
+      address: address.value
+    });
+  }
+
+  if (errors.length) {
+    return {
+      error: `${errors.length} row(s) need attention. ${errors.slice(0, 4).join(' ')}${errors.length > 4 ? ` ${errors.length - 4} more issue(s).` : ''}`
+    };
+  }
+  return { customers };
 }
 
 function normalizeMoney(value, field, required = true) {
@@ -91,7 +167,7 @@ function normalizeManualProduct(item, index, productNamesById = new Map(), optio
   );
   const category = normalizeText(item.category, `${field} category`, 100);
   const metalType = normalizeText(item.metal_type, `${field} metal type`, 100, true);
-  const purity = normalizeText(item.purity, `${field} purity`, 50, true);
+  const purity = normalizeText(item.purity, `${field} purity`, 50);
   const makingChargeType = item.making_charge_type == null || item.making_charge_type === ''
     ? 'Fixed Amount'
     : item.making_charge_type;
@@ -185,15 +261,28 @@ function normalizePeople(value, field) {
     }
     const name = normalizeText(person.name, `${field} ${index + 1} name`, 150, true);
     const phone = normalizeText(person.phone, `${field} ${index + 1} phone`, 32, true);
+    const alternatePhone = normalizeText(person.alternate_phone, `${field} ${index + 1} alternate phone`, 32);
     const email = normalizeText(person.email, `${field} ${index + 1} email`, 254);
     const address = normalizeText(person.address, `${field} ${index + 1} address`, 500);
-    if (name.error || phone.error || email.error || address.error) {
-      return { error: name.error || phone.error || email.error || address.error };
+    if (name.error || phone.error || alternatePhone.error || email.error || address.error) {
+      return { error: name.error || phone.error || alternatePhone.error || email.error || address.error };
+    }
+    if (alternatePhone.value && (
+      !/^[+()\d\s-]+$/.test(alternatePhone.value)
+      || alternatePhone.value.replace(/\D/g, '').length < 7
+    )) {
+      return { error: `${field} ${index + 1} alternate phone is invalid` };
     }
     if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
       return { error: `${field} ${index + 1} email is invalid` };
     }
-    entries.push({ name: name.value, phone: phone.value, email: email.value, address: address.value });
+    entries.push({
+      name: name.value,
+      phone: phone.value,
+      alternate_phone: alternatePhone.value,
+      email: email.value,
+      address: address.value
+    });
   }
   return { value: entries };
 }
@@ -498,6 +587,7 @@ async function getBillingCustomer(req, res, next) {
       ? {
           name: savedCustomer.name,
           phone: savedCustomer.phone,
+          alternate_phone: savedCustomer.alternate_phone,
           email: savedCustomer.email,
           address: savedCustomer.address
         }
@@ -514,6 +604,34 @@ async function getBillingCustomer(req, res, next) {
         balance_due: Number(bill.balance_due) || 0,
         created_at: bill.created_at
       }))
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getBillingCustomers(req, res, next) {
+  try {
+    return res.json(await listBillingCustomers());
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function postBillingCustomersImport(req, res, next) {
+  const { customers, error } = normalizeBillingCustomerImport(req.body?.customers);
+  if (error) return res.status(400).json({ message: error });
+  try {
+    const results = await importBillingCustomers(customers);
+    const createdCount = results.filter((result) => result.status === 'created').length;
+    const updatedCount = results.filter((result) => result.status === 'updated').length;
+    const skippedCount = results.filter((result) => result.status === 'skipped').length;
+    const emailOmittedCount = results.filter((result) => result.emailOmitted).length;
+    return res.json({
+      created_count: createdCount,
+      updated_count: updatedCount,
+      skipped_count: skippedCount,
+      email_omitted_count: emailOmittedCount
     });
   } catch (error) {
     return next(error);
@@ -767,15 +885,18 @@ async function patchBillingFollowUp(req, res, next) {
 
 module.exports = {
   getBillingCustomer,
+  getBillingCustomers,
   getBillings,
   getBillingFollowUps,
   mapSelectedProducts,
   normalizeExchangeItems,
   normalizeBilling,
+  normalizeBillingCustomerImport,
   normalizeBillingFollowUp,
   postOrderBill,
   postBillingFollowUp,
   postBillingPayment,
+  postBillingCustomersImport,
   patchBillingFollowUp,
   putBilling,
   postBilling,

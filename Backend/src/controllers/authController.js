@@ -5,6 +5,7 @@ const {
   findUserForLogin,
   getOwnProfile,
   getPasswordHash,
+  invalidateUserSessions,
   hashPassword,
   listUsers,
   updateNotificationPreferences,
@@ -71,8 +72,21 @@ async function login(req, res, next) {
       return res.status(403).json({ message: 'Your account is inactive. Please contact the administrator.' });
     }
 
-    const { password_hash: passwordHash, ...publicUser } = user;
+    const publicUser = { ...user };
+    delete publicUser.password_hash;
+    delete publicUser.session_version;
     return res.json({ user: publicUser, token: createAccessToken(user) });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function logout(req, res, next) {
+  try {
+    if (!await invalidateUserSessions(req.storeUser.user_id)) {
+      return res.status(404).json({ message: 'Account not found' });
+    }
+    return res.json({ message: 'Logged out successfully' });
   } catch (error) {
     return next(error);
   }
@@ -318,6 +332,7 @@ module.exports = {
   changeMyPassword,
   getUsers,
   getMyProfile,
+  logout,
   login,
   register,
   removeManagedUser,

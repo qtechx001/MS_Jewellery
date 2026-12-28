@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { getUserById } = require('../modules/authModule');
+const { getUserById, hasCurrentSessionVersion } = require('../modules/authModule');
 
 async function requireUser(req, res, next) {
   const authorization = req.get('authorization') || '';
@@ -19,11 +19,16 @@ async function requireUser(req, res, next) {
   }
 
   try {
-    const user = await getUserById(claims.user_id);
+    const user = await getUserById(claims.user_id, true);
     if (!user || user.status !== 'Active') {
       return res.status(401).json({ message: 'Your account is unavailable' });
     }
-    req.storeUser = user;
+    if (!hasCurrentSessionVersion(claims, user)) {
+      return res.status(401).json({ message: 'Your session is no longer valid. Please sign in again.' });
+    }
+    const authenticatedUser = { ...user };
+    delete authenticatedUser.session_version;
+    req.storeUser = authenticatedUser;
     return next();
   } catch (error) {
     return next(error);

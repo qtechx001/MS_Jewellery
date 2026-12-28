@@ -4,6 +4,7 @@ import {
   Info, LockKeyhole, Mail, MapPin, Phone, Save, ShieldCheck, Trash2, Upload, UserRound
 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
 
@@ -37,7 +38,8 @@ const dateTimeLabel = (value) => {
 };
 
 const Profile = () => {
-  const { user, login } = useContext(AuthContext);
+  const { user, login, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -137,7 +139,9 @@ const Profile = () => {
         newPassword: passwords.next
       });
       setPasswords({ current: "", next: "", confirm: "" });
-      toast.success("Password updated.");
+      toast.success("Password updated. Please sign in again.");
+      await logout({ revokeServer: false });
+      navigate("/login", { replace: true });
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to update your password.");
     } finally {

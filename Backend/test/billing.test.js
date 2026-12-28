@@ -5,7 +5,9 @@ const {
   getBillingCustomer,
   mapSelectedProducts,
   normalizeBilling,
-  normalizeBillingFollowUp
+  normalizeBillingCustomerImport,
+  normalizeBillingFollowUp,
+  postBillingCustomersImport
 } = require('../src/controllers/billingController');
 
 test('billing customer lookup includes outstanding bills and total balance', async () => {
@@ -16,6 +18,7 @@ test('billing customer lookup includes outstanding bills and total balance', asy
         user_id: 24,
         name: 'Existing Customer',
         phone: '9876543210',
+        alternate_phone: '9123456789',
         email: 'customer@example.com',
         address: '12 Gold Street',
         role: 'user',
@@ -42,6 +45,7 @@ test('billing customer lookup includes outstanding bills and total balance', asy
 
     assert.equal(forwardedError, undefined);
     assert.equal(response.body.customer.name, 'Existing Customer');
+    assert.equal(response.body.customer.alternate_phone, '9123456789');
     assert.equal(response.body.outstanding_balance, 1500.25);
     assert.deepEqual(response.body.due_bills.map((bill) => bill.invoice_no), [
       'MS-20261207-009',
@@ -49,6 +53,82 @@ test('billing customer lookup includes outstanding bills and total balance', asy
     ]);
   } finally {
     pool.execute = originalExecute;
+  }
+});
+
+test('validates customer imports and rejects duplicate phone numbers', () => {
+  const valid = normalizeBillingCustomerImport([{
+    name: 'Customer One',
+    phone: '+91 98765 43210',
+    alternate_phone: '98765 11111',
+    email: 'ONE@example.com',
+    address: '12 Gold Street'
+  }]);
+  assert.equal(valid.error, undefined);
+  assert.deepEqual(valid.customers, [{
+    name: 'Customer One',
+    phone: '+91 98765 43210',
+    alternate_phone: '98765 11111',
+    email: 'one@example.com',
+    address: '12 Gold Street'
+  }]);
+
+  const duplicate = normalizeBillingCustomerImport([
+    { name: 'Customer One', phone: '9876543210' },
+    { name: 'Customer Two', phone: '+91 98765 43210' }
+  ]);
+  assert.match(duplicate.error, /appears more than once/);
+  const invalidAlternatePhone = normalizeBillingCustomerImport([{
+    name: 'Customer One',
+    phone: '9876543210',
+    alternate_phone: 'bad-number'
+  }]);
+  assert.match(invalidAlternatePhone.error, /valid alternate mobile number/);
+});
+
+test('imports customer profiles and reports created, updated, skipped, and omitted-email counts', async () => {
+  const originalGetConnection = pool.getConnection;
+  const statements = [];
+  let committed = false;
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    execute: async (query, values) => {
+      statements.push({ query, values });
+      if (query.includes('SELECT user_id, name, phone, alternate_phone, email, address, role, status')) return [[]];
+      if (query.includes('SELECT user_id FROM users WHERE email = ? LIMIT 1')) return [[]];
+      if (query.includes('INSERT INTO users')) return [{ insertId: 25 }];
+      throw new Error(`Unexpected customer import query: ${query}`);
+    },
+    commit: async () => { committed = true; },
+    rollback: async () => {},
+    release: () => {}
+  });
+
+  try {
+    const response = { json(body) { this.body = body; return this; } };
+    let forwardedError;
+    await postBillingCustomersImport({
+      body: {
+        customers: [{
+          name: 'New Customer',
+          phone: '9876543210',
+          email: 'new@example.com',
+          address: 'Market road'
+        }]
+      }
+    }, response, (error) => { forwardedError = error; });
+
+    assert.equal(forwardedError, undefined);
+    assert.equal(committed, true);
+    assert.deepEqual(response.body, {
+      created_count: 1,
+      updated_count: 0,
+      skipped_count: 0,
+      email_omitted_count: 0
+    });
+    assert.equal(statements.filter(({ query }) => query.includes('INSERT INTO users')).length, 1);
+  } finally {
+    pool.getConnection = originalGetConnection;
   }
 });
 
@@ -125,6 +205,30 @@ test('stores a valid payment method and rejects unsupported methods', () => {
 test('preserves each customer address in the saved billing payload', () => {
   const result = normalizeBilling(billingInput());
   assert.equal(result.billing.customers[0].address, '12 Gold Street');
+});
+
+test('preserves an optional alternate mobile and rejects invalid values', () => {
+  const result = normalizeBilling(billingInput({
+    customers: [{
+      name: 'A Customer',
+      phone: '9876543210',
+      alternate_phone: '+91 91234 56789',
+      email: 'a@example.com',
+      address: '12 Gold Street'
+    }]
+  }));
+  assert.equal(result.billing.customers[0].alternate_phone, '+91 91234 56789');
+
+  const invalid = normalizeBilling(billingInput({
+    customers: [{
+      name: 'A Customer',
+      phone: '9876543210',
+      alternate_phone: 'not a phone',
+      email: 'a@example.com',
+      address: '12 Gold Street'
+    }]
+  }));
+  assert.match(invalid.error, /alternate phone is invalid/i);
 });
 
 test('resolves manual billing names from the bilingual product-name catalog', () => {
@@ -463,6 +567,30 @@ test('allows an optional category and fixed-amount making charge and wastage', (
   assert.equal(selected.products[0].making_charge_type, 'Fixed Amount');
   assert.equal(selected.products[0].wastage_type, 'Fixed Amount');
   assert.equal(selected.products[0].price, 8750);
+});
+
+test('allows a manually entered bill product without purity', () => {
+  const selected = mapSelectedProducts([{
+    manual_entry: true,
+    product_name: 'Custom pendant',
+    metal_type: 'Gold',
+    purity: '',
+    gross_weight: 10,
+    stone_weight: 0,
+    net_gold_weight: 10,
+    making_charge_type: 'Fixed Amount',
+    making_charge: 0,
+    wastage_type: 'Fixed Amount',
+    wastage: 0,
+    rate_per_gram: 1000
+  }], []);
+
+  assert.equal(selected.error, undefined);
+  assert.equal(selected.products[0].purity, '');
+
+  const result = normalizeBilling(billingInput({ products: selected.products }));
+  assert.equal(result.error, undefined);
+  assert.equal(result.billing.products[0].purity, '');
 });
 
 test('allows a custom manual product name and includes coolie in fixed-amount pricing', () => {

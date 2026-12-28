@@ -6,6 +6,7 @@ const {
   getMyProfile,
   getUsers,
   login,
+  logout,
   register,
   removeManagedUser,
   removeMyProfileImage,
@@ -23,6 +24,7 @@ const router = express.Router();
 
 router.post('/register', register);
 router.post('/login', login);
+router.post('/logout', requireUser, logout);
 router.get('/me', requireUser, getMyProfile);
 router.put('/me', requireUser, updateMyProfile);
 router.put('/me/status', requireUser, deactivateMyAccount);

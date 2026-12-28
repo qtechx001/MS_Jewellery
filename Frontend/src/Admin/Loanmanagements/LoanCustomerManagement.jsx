@@ -7,6 +7,7 @@ import {
   FiDownload,
   FiEdit2,
   FiEye,
+  FiFileText,
   FiFilter,
   FiGrid,
   FiList,
@@ -16,12 +17,17 @@ import {
   FiTrash2,
   FiUser,
   FiUsers,
+  FiUpload,
   FiX
 } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import api, { getPrivateFile } from "../../api";
 import DateRangeFilter from "../Components/DateRangeFilter";
-import StatCardGrid from "../Components/StatCardGrid";
+import { downloadXlsx, readXlsxRows } from "../../utils/xlsxWorkbook";
+import { CUSTOMER_IMPORT_COLUMNS, getCustomerImportEntries } from "./loanCustomerSpreadsheet";
+
+const MAX_IMPORT_SIZE = 10 * 1024 * 1024;
+const MAX_IMPORT_ROWS = 500;
 
 const EMPTY_CUSTOMER = {
   customer_type: "Individual",
@@ -149,7 +155,7 @@ const normalizeDocumentNumberInput = (type, value) => {
 };
 const isValidDocumentNumber = (type, value) => DOCUMENT_NUMBER_PATTERNS[type]?.test(value) || false;
 
-const inputClass = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100";
+const inputClass = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#1687C8] focus:ring-2 focus:ring-sky-100";
 const labelClass = "block text-xs font-semibold text-slate-600";
 
 function CustomerField({ label, name, value, onChange, type = "text", required = false, placeholder = "" }) {
@@ -193,7 +199,9 @@ function getKycStyle(status) {
 
 export default function LoanCustomerManagement() {
   const [customers, setCustomers] = useState([]);
+  const [today] = useState(() => new Date());
   const [loading, setLoading] = useState(true);
+  const [importing, setImporting] = useState(false);
   const [verifyingCustomerId, setVerifyingCustomerId] = useState(null);
   const [search, setSearch] = useState("");
   const [dateRange, setDateRange] = useState({ preset: "all", startDate: "", endDate: "" });
@@ -212,6 +220,7 @@ export default function LoanCustomerManagement() {
   const [documents, setDocuments] = useState([]);
   const [pendingDocuments, setPendingDocuments] = useState([]);
   const pendingPreviewUrls = useRef(new Set());
+  const importFileRef = useRef(null);
   const handledEditCustomerId = useRef(null);
   const activeEditCustomerId = useRef(null);
   const [documentType, setDocumentType] = useState("");
@@ -677,109 +686,290 @@ export default function LoanCustomerManagement() {
     }
   };
 
+  const exportCustomers = () => {
+    const exportColumns = CUSTOMER_IMPORT_COLUMNS.filter(({ field }) => field !== "kyc_document_number");
+    downloadXlsx([{
+      name: "Customers",
+      rows: [
+        ["ID", "Customer Code", ...exportColumns.map(({ header }) => header)],
+        ...filteredCustomers.map((customer) => [
+          customer.id,
+          customer.customer_code,
+          ...exportColumns.map(({ field }) => customer[field] ?? "")
+        ])
+      ]
+    }], "loan-customers.xlsx");
+  };
+
+  const downloadCustomerTemplate = () => {
+    downloadXlsx([
+      {
+        name: "Customer Import Template",
+        rows: [CUSTOMER_IMPORT_COLUMNS.map(({ header }) => header)]
+      },
+      {
+        name: "Instructions",
+        rows: [
+          ["Customer Import Instructions"],
+          ["Required columns: Full Name, Mobile, Gender."],
+          ["Gender: Male, Female, or Other. Customer Type: Individual or Business."],
+          ["KYC Status: Pending, Verified, or Rejected."],
+          ["KYC Document Type: aadhaar, pan, voter_id, driving_license, passport, ration_card, or other."],
+          ["Enter Date of Birth as YYYY-MM-DD. Keep mobile numbers as text to preserve + and leading zeros."],
+          ["Imported customer account passwords default to the primary mobile number."]
+        ]
+      }
+    ], "loan-customer-import-template.xlsx");
+  };
+
+  const importCustomers = async (event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (file.size > MAX_IMPORT_SIZE) {
+      toast.error("The Excel file must be 10 MB or smaller.");
+      return;
+    }
+
+    setImporting(true);
+    try {
+      const rows = readXlsxRows(
+        new Uint8Array(await file.arrayBuffer()),
+        "Customer Import Template"
+      );
+      const entries = getCustomerImportEntries(rows);
+      if (entries.length > MAX_IMPORT_ROWS) {
+        throw new Error(`Import up to ${MAX_IMPORT_ROWS} customers at a time.`);
+      }
+      if (!window.confirm(
+        `Import ${entries.length} new customer${entries.length === 1 ? "" : "s"}? Existing customers will not be changed.`
+      )) return;
+
+      const failures = [];
+      let importedCount = 0;
+      for (const { rowNumber, customer } of entries) {
+        try {
+          await api.post("/loan-customers", {
+            ...customer,
+            password: customer.mobile
+          });
+          importedCount += 1;
+        } catch (error) {
+          failures.push(`Row ${rowNumber}: ${error.response?.data?.message || error.message || "Import failed."}`);
+        }
+      }
+
+      if (importedCount) await loadCustomers();
+      if (failures.length) {
+        toast.error(
+          `Imported ${importedCount} of ${entries.length} customers. ${failures.slice(0, 3).join(" ")}${failures.length > 3 ? ` ${failures.length - 3} more row(s) failed.` : ""}`,
+          { duration: 8000 }
+        );
+      } else {
+        toast.success(`Imported ${importedCount} customer${importedCount === 1 ? "" : "s"}.`);
+      }
+    } catch (error) {
+      console.error("Failed to import loan customers:", error);
+      toast.error(error.response?.data?.message || error.message || "Could not import customers.");
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const verifiedCount = customers.filter((customer) => customer.kyc_status === "Verified").length;
   const pendingCount = customers.filter((customer) => customer.kyc_status === "Pending").length;
+  const addedTodayCount = customers.filter((customer) => {
+    if (!customer.created_at) return false;
+    const createdAt = new Date(customer.created_at);
+    return !Number.isNaN(createdAt.valueOf())
+      && createdAt.getFullYear() === today.getFullYear()
+      && createdAt.getMonth() === today.getMonth()
+      && createdAt.getDate() === today.getDate();
+  }).length;
 
   return (
-    <main className="min-h-screen space-y-5 bg-[#F4F7F6] py-1 text-slate-800">
+    <main className="min-h-screen space-y-5 bg-[#F4F7F6] px-0 pb-5 pt-6 text-slate-800">
+      <section className="relative isolate grid gap-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A416E] via-[#053f64] to-[#084a75] p-6 text-white shadow-lg shadow-blue-950/10 md:grid-cols-[minmax(0,1fr)_512px] md:items-center md:px-9 md:py-8">
+        <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[30px] border-white/5" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-gradient-to-l from-white/[0.06] to-transparent" />
+        <div className="relative min-w-0">
+          <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-sky-200">
+            Loan Management · Customer Records
+          </p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Customer overview</h1>
+          <p className="mt-2 text-sm text-white/75 sm:text-base">
+            Manage borrower profiles, contact information, and KYC verification.
+          </p>
+        </div>
+        <div className="relative grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <input
+            ref={importFileRef}
+            type="file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            onChange={importCustomers}
+            className="hidden"
+            aria-label="Choose customer Excel workbook"
+          />
+          <button
+            type="button"
+            onClick={() => importFileRef.current?.click()}
+            disabled={importing || loading}
+            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FiUpload size={18} /> {importing ? "Importing..." : "Import Excel"}
+          </button>
+          <button
+            type="button"
+            onClick={exportCustomers}
+            disabled={loading || !filteredCustomers.length}
+            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FiDownload size={18} /> Export Excel
+          </button>
+          <button
+            type="button"
+            onClick={downloadCustomerTemplate}
+            disabled={importing}
+            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FiFileText size={18} /> Download Template
+          </button>
+          <button
+            type="button"
+            onClick={openAddCustomer}
+            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-white bg-white px-4 py-3 text-sm font-extrabold text-[#0A416E] transition hover:bg-sky-50"
+          >
+            <FiPlus size={19} /> Add New Customer
+          </button>
+        </div>
+      </section>
 
-
-      <StatCardGrid
-        gridClassName="grid grid-cols-1 gap-x-2 gap-y-[20px] md:grid-cols-3"
-        cards={[
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
           {
-            id: "total_loan_customers",
+            id: "total",
             label: "Total Customers",
-            value: Number(customers.length).toLocaleString("en-IN"),
-            trend: "All loan customers",
-            sub: "Registered borrowers",
-            icon: <FiUsers />,
-            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-            cardStyle: { backgroundColor: "#122b3b", borderColor: "#2c526a" },
-            trendColor: "#86c6ef",
-            pulse: true,
-            chartColor: "#6eb8e7",
-            onAction: () => setKycFilter("All")
+            value: customers.length,
+            caption: "Customer profiles",
+            icon: <FiUsers size={27} />,
+            cardStyle: "border-sky-100 border-t-4 border-t-sky-500 bg-gradient-to-br from-sky-50 to-white",
+            iconStyle: "bg-sky-600 text-white",
+            captionStyle: "text-sky-700",
+            dotStyle: "bg-sky-500",
+            onAction: () => setKycFilter("All"),
+            actionLabel: "Show all customers"
           },
           {
-            id: "kyc_verified",
+            id: "today",
+            label: "Added Today",
+            value: addedTodayCount,
+            caption: "New customer profiles",
+            icon: <FiPlus size={29} />,
+            cardStyle: "border-sky-100 border-t-4 border-t-sky-500 bg-gradient-to-br from-sky-50 to-white",
+            iconStyle: "bg-sky-600 text-white",
+            captionStyle: "text-sky-700",
+            dotStyle: "bg-sky-500"
+          },
+          {
+            id: "verified",
             label: "KYC Verified",
-            value: Number(verifiedCount).toLocaleString("en-IN"),
-            trend: "Verified profiles",
-            sub: "Eligible for gold loans",
-            icon: <FiCheckCircle />,
-            iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
-            cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-            trendColor: "#86c6ef",
-            pulse: true,
-            chartColor: "#FCD36B",
-            onAction: () => setKycFilter((prev) => (prev === "Verified" ? "All" : "Verified"))
+            value: verifiedCount,
+            caption: "Verified identities",
+            icon: <FiCheckCircle size={27} />,
+            cardStyle: "border-amber-100 border-t-4 border-t-amber-500 bg-gradient-to-br from-amber-50 to-white",
+            iconStyle: "bg-amber-500 text-white",
+            captionStyle: "text-amber-700",
+            dotStyle: "bg-amber-500",
+            onAction: () => setKycFilter((current) => current === "Verified" ? "All" : "Verified"),
+            actionLabel: "Filter verified customers"
           },
           {
-            id: "kyc_pending",
+            id: "pending",
             label: "KYC Pending",
-            value: Number(pendingCount).toLocaleString("en-IN"),
-            trend: "Awaiting verification",
-            sub: "Pending KYC approval",
-            icon: <FiUser />,
-            iconStyle: { backgroundColor: "#0571BA", color: "#FFFFFF" },
-            cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
-            trendColor: pendingCount > 0 ? "#FCD34D" : "#86c6ef",
-            pulse: false,
-            chartColor: "#7DD3FC",
-            onAction: () => setKycFilter((prev) => (prev === "Pending" ? "All" : "Pending"))
+            value: pendingCount,
+            caption: "Awaiting verification",
+            icon: <FiUser size={27} />,
+            cardStyle: "border-rose-100 border-t-4 border-t-rose-500 bg-gradient-to-br from-rose-50 to-white",
+            iconStyle: "bg-rose-600 text-white",
+            captionStyle: "text-rose-700",
+            dotStyle: "bg-rose-500",
+            onAction: () => setKycFilter((current) => current === "Pending" ? "All" : "Pending"),
+            actionLabel: "Filter pending customers"
           }
-        ]}
-      />
+        ].map((card) => (
+          <article key={card.id} className={`relative flex min-h-[176px] items-center justify-between gap-4 rounded-[20px] border p-6 shadow-sm ${card.cardStyle}`}>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-extrabold uppercase tracking-[0.16em] text-slate-500">{card.label}</p>
+              <p className="mt-3 text-4xl font-black leading-none tracking-tight text-slate-950">
+                {Number(card.value).toLocaleString("en-IN")}
+              </p>
+              <p className={`mt-4 flex items-center gap-2 text-sm font-bold ${card.captionStyle}`}>
+                <span className={`h-2 w-2 shrink-0 rounded-full ${card.dotStyle}`} />
+                <span>{card.caption}</span>
+              </p>
+            </div>
+            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl shadow-lg ${card.iconStyle}`}>
+              {card.icon}
+            </div>
+            {card.onAction && (
+              <button
+                type="button"
+                onClick={card.onAction}
+                aria-label={card.actionLabel}
+                className="absolute inset-0 z-10 rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-800"
+              />
+            )}
+          </article>
+        ))}
+      </section>
 
-      <div className="mb-4 rounded-xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4">
-        <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:gap-3">
-          <label className="relative col-span-2 min-w-0 w-full sm:col-span-1 sm:max-w-xs sm:flex-1">
+      <div className="rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+        <div className="grid grid-cols-1 items-center gap-3 xl:grid-cols-[minmax(280px,1fr)_190px_175px_auto]">
+          <label className="relative min-w-0 w-full">
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
-              className={`${inputClass} mt-0 pl-9`}
+              className={`${inputClass} mt-0 min-h-14 rounded-2xl pl-12 text-base shadow-sm`}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search customer, code, mobile, city..."
             />
           </label>
-          <DateRangeFilter onApply={setDateRange} className="w-full min-w-0 sm:w-auto" controlClassName="w-full min-w-0 sm:w-auto" />
-          <label className="relative w-full min-w-0 sm:w-auto">
-              <FiFilter className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <CustomSelect className={`${inputClass} mt-0 pl-9 sm:w-auto`} value={kycFilter} onChange={(event) => setKycFilter(event.target.value)}>
-                {["All", "Pending", "Verified", "Rejected"].map((status) => <option key={status}>{status}</option>)}
-              </CustomSelect>
+          <DateRangeFilter
+            onApply={setDateRange}
+            allLabel="All Time"
+            className="w-full [&_svg]:text-sky-600"
+            controlClassName="min-h-14 rounded-2xl shadow-sm"
+          />
+          <label className="relative min-w-0 w-full">
+            <FiFilter className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sky-600" />
+            <CustomSelect className={`${inputClass} mt-0 min-h-14 rounded-2xl pl-9 shadow-sm`} value={kycFilter} onChange={(event) => setKycFilter(event.target.value)}>
+              {["All", "Pending", "Verified", "Rejected"].map((status) => <option key={status}>{status}</option>)}
+            </CustomSelect>
           </label>
-          <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 sm:ml-auto sm:col-span-1 sm:justify-end">
-            <div className="inline-flex shrink-0 rounded-lg border border-slate-200 p-1" role="group" aria-label="Customer view mode">
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              aria-label="Table view"
-              aria-pressed={viewMode === "table"}
-              title="Table view"
-              className={`inline-flex items-center justify-center rounded-md p-2 text-xs font-semibold transition ${viewMode === "table" ? "bg-[#0A3556] text-white" : "text-slate-600 hover:bg-slate-100"}`}
-            >
-              <FiList size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("card")}
-              aria-label="Card view"
-              aria-pressed={viewMode === "card"}
-              title="Card view"
-              className={`inline-flex items-center justify-center rounded-md p-2 text-xs font-semibold transition ${viewMode === "card" ? "bg-[#0A3556] text-white" : "text-slate-600 hover:bg-slate-100"}`}
-            >
-              <FiGrid size={16} />
-            </button>
+          <div className="flex min-w-0 justify-end">
+            <div className="inline-flex shrink-0 rounded-2xl border border-slate-200 p-1 shadow-sm" role="group" aria-label="Customer view mode">
+              <button
+                type="button"
+                onClick={() => setViewMode("table")}
+                aria-label="Table view"
+                aria-pressed={viewMode === "table"}
+                title="Table view"
+                className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-sm font-semibold transition ${viewMode === "table" ? "bg-[#0A416E] text-white" : "text-slate-600 hover:bg-slate-100"}`}
+              >
+                <FiList size={19} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("card")}
+                aria-label="Card view"
+                aria-pressed={viewMode === "card"}
+                title="Card view"
+                className={`inline-flex h-12 w-12 items-center justify-center rounded-xl text-sm font-semibold transition ${viewMode === "card" ? "bg-[#0A416E] text-white" : "text-slate-600 hover:bg-slate-100"}`}
+              >
+                <FiGrid size={19} />
+              </button>
             </div>
-             <button
-          type="button"
-          onClick={openAddCustomer}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0A3556] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1687C8]"
-        >
-          <FiPlus /> Add New Customer
-        </button>
           </div>
         </div>
       </div>
@@ -788,7 +978,7 @@ export default function LoanCustomerManagement() {
         {viewMode === "table" ? <div className="overflow-x-auto rounded-xl">
           <table className="w-full min-w-[850px] border-separate border-spacing-0 overflow-hidden rounded-xl text-left">
             <thead>
-              <tr className="bg-[#0A3556] text-[10px] font-bold uppercase tracking-wide text-white">
+              <tr className="bg-[#0A416E] text-[10px] font-bold uppercase tracking-wide text-white">
                 <th className="px-4 py-4">S No</th>
                 <th className="px-4 py-4">Customer</th>
                 <th className="px-4 py-4">Mobile</th>
@@ -805,14 +995,14 @@ export default function LoanCustomerManagement() {
               ) : filteredCustomers.length === 0 ? (
                 <tr><td colSpan="8" className="text-center text-sm text-slate-400 px-4 py-4">No customers found.</td></tr>
               ) : filteredCustomers.map((customer, index) => (
-                <tr key={customer.id} className="transition hover:bg-emerald-50/40">
+                <tr key={customer.id} className="transition hover:bg-sky-50/50">
                   <td className="text-sm font-semibold text-slate-500 px-4 py-4">{index + 1}</td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
                       {customerPhotoPreviews[String(customer.id)] ? (
                         <img src={customerPhotoPreviews[String(customer.id)]} alt={`${customer.full_name} profile`} className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover" />
                       ) : (
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-[#1687C8]">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sm font-bold text-[#1687C8]">
                           {customer.full_name.trim().charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -840,7 +1030,7 @@ export default function LoanCustomerManagement() {
                           type="button"
                           onClick={() => handleVerifyKyc(customer)}
                           disabled={verifyingCustomerId !== null}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-2 text-xs font-semibold text-[#0A416E] transition hover:bg-sky-100 disabled:cursor-wait disabled:opacity-60"
                         >
                           <FiCheckCircle />
                           {verifyingCustomerId === customer.id ? "Verifying..." : "Verify KYC"}
@@ -856,7 +1046,7 @@ export default function LoanCustomerManagement() {
                         <FiPlus /> Create Loan
                       </button>
                       <button type="button" onClick={() => navigate(`/admin/loans/customers/${customer.id}`)} aria-label={`View ${customer.full_name}`} title="View customer" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><FiEye /></button>
-                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-emerald-50"><FiEdit2 /></button>
+                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-sky-50"><FiEdit2 /></button>
                       <button type="button" onClick={() => handleDelete(customer)} aria-label={`Delete ${customer.full_name}`} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><FiTrash2 /></button>
                     </div>
                   </td>
@@ -873,13 +1063,13 @@ export default function LoanCustomerManagement() {
             ) : (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {filteredCustomers.map((customer, index) => (
-                  <article key={customer.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+                  <article key={customer.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-sky-200 hover:shadow-md">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
                         {customerPhotoPreviews[String(customer.id)] ? (
                           <img src={customerPhotoPreviews[String(customer.id)]} alt={`${customer.full_name} profile`} className="h-12 w-12 shrink-0 rounded-full border border-slate-200 object-cover" />
                         ) : (
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-lg font-bold text-[#1687C8]">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-50 text-lg font-bold text-[#1687C8]">
                             {customer.full_name.trim().charAt(0).toUpperCase()}
                           </span>
                         )}
@@ -911,7 +1101,7 @@ export default function LoanCustomerManagement() {
                         <FiPlus /> Create Loan
                       </button>
                       <button type="button" onClick={() => navigate(`/admin/loans/customers/${customer.id}`)} aria-label={`View ${customer.full_name}`} title="View customer" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><FiEye /></button>
-                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-emerald-50"><FiEdit2 /></button>
+                      <button type="button" onClick={() => openEditCustomer(customer)} aria-label={`Edit ${customer.full_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-sky-50"><FiEdit2 /></button>
                       <button type="button" onClick={() => handleDelete(customer)} aria-label={`Delete ${customer.full_name}`} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><FiTrash2 /></button>
                     </div>
                   </article>
@@ -1036,11 +1226,11 @@ export default function LoanCustomerManagement() {
                     </div>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#004069] transition hover:bg-emerald-50">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#004069] transition hover:bg-sky-50">
                       <FiPlus /> {uploadingPhoto ? "Uploading..." : form.photo_url ? "Choose Replacement" : "Choose Photo"}
                       <input type="file" accept="image/png,image/jpeg" onChange={handlePhotoUpload} disabled={uploadingPhoto} className="sr-only" />
                     </label>
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#004069] transition hover:bg-emerald-50">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-sm font-semibold text-[#004069] transition hover:bg-sky-50">
                       <FiCamera /> Take Photo
                       <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={handlePhotoUpload} disabled={uploadingPhoto} className="sr-only" />
                     </label>
@@ -1131,7 +1321,7 @@ export default function LoanCustomerManagement() {
                                     <FiPlus /> {staged || saved ? "Replace File" : "Choose File"}
                                     <input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity || loadingDocuments} className="sr-only" />
                                   </label>
-                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-xs font-semibold text-[#004069] transition hover:bg-emerald-50 ${!documentType || isAtCapacity || loadingDocuments ? "pointer-events-none opacity-50" : ""}`}>
+                                  <label className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1687C8]/30 px-3 py-2 text-xs font-semibold text-[#004069] transition hover:bg-sky-50 ${!documentType || isAtCapacity || loadingDocuments ? "pointer-events-none opacity-50" : ""}`}>
                                     <FiCamera /> Take Photo
                                     <input type="file" accept="image/png,image/jpeg" capture="environment" onChange={(event) => handleDocumentUpload(event, side)} disabled={!documentType || isAtCapacity || loadingDocuments} className="sr-only" />
                                   </label>
@@ -1172,7 +1362,7 @@ export default function LoanCustomerManagement() {
                                 <p className="truncate text-xs text-slate-500">{document.original_name} · {(document.file_size / (1024 * 1024)).toFixed(2)} MB</p>
                               </div>
                               <div className="flex shrink-0 gap-1">
-                                <button type="button" onClick={() => handleOpenDocument(document)} aria-label={`Open ${document.original_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-emerald-50"><FiDownload /></button>
+                                <button type="button" onClick={() => handleOpenDocument(document)} aria-label={`Open ${document.original_name}`} className="rounded-lg p-2 text-[#1687C8] hover:bg-sky-50"><FiDownload /></button>
                                 <button type="button" onClick={() => handleDeleteDocument(document)} aria-label={`Delete ${document.original_name}`} className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><FiTrash2 /></button>
                               </div>
                             </li>

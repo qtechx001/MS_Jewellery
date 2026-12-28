@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { getUserById } = require('../modules/authModule');
+const { getUserById, hasCurrentSessionVersion } = require('../modules/authModule');
 
 async function requireAdmin(req, res, next) {
   const authorization = req.get('authorization') || '';
@@ -24,15 +24,20 @@ async function requireAdmin(req, res, next) {
   }
 
   try {
-    const user = await getUserById(claims.user_id);
+    const user = await getUserById(claims.user_id, true);
     if (!user || user.status !== 'Active') {
       return res.status(401).json({ message: 'Your account is unavailable' });
+    }
+    if (!hasCurrentSessionVersion(claims, user)) {
+      return res.status(401).json({ message: 'Your session is no longer valid. Please sign in again.' });
     }
     if (user.role !== 'admin') {
       return res.status(403).json({ message: 'Administrator access is required' });
     }
 
-    req.adminUser = user;
+    const authenticatedUser = { ...user };
+    delete authenticatedUser.session_version;
+    req.adminUser = authenticatedUser;
     return next();
   } catch (error) {
     return next(error);

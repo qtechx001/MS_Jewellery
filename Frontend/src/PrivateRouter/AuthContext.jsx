@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { clearApiResponseCache } from "../api";
+import api, { clearApiResponseCache } from "../api";
 
-const INACTIVITY_TIMEOUT = 300000;
+const INACTIVITY_TIMEOUT = 30 * 60 * 1000;
 const LAST_ACTIVITY_KEY = "auth:lastActivity";
 const AUTH_STORAGE_KEYS = ["user", "token"];
 const ACTIVITY_EVENTS = [
@@ -12,6 +12,13 @@ const ACTIVITY_EVENTS = [
   "scroll",
   "touchstart"
 ];
+
+const revokeServerSession = (token) => {
+  if (!token) return Promise.resolve();
+  return api.post("/auth/logout", null, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+};
 
 const clearAuthStorage = () => {
   clearApiResponseCache();
@@ -50,6 +57,10 @@ export const AuthProvider = ({ children }) => {
           lastActivity &&
           Date.now() - lastActivity >= INACTIVITY_TIMEOUT
         ) {
+          const expiredToken = localStorage.getItem("token");
+          void revokeServerSession(expiredToken).catch((error) => {
+            console.error("Failed to revoke the expired session:", error);
+          });
           clearAuthStorage();
           window.location.hash = "#/login";
         } else {
@@ -76,9 +87,12 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
   };
 
-  const logout = () => {
+  const logout = async ({ revokeServer = true } = {}) => {
+    const token = localStorage.getItem("token");
+    const revocation = revokeServer ? revokeServerSession(token) : Promise.resolve();
     setUser(null);
     clearAuthStorage();
+    await revocation;
   };
 
   useEffect(() => {
@@ -105,6 +119,10 @@ export const AuthProvider = ({ children }) => {
           return;
         }
 
+        const token = localStorage.getItem("token");
+        void revokeServerSession(token).catch((error) => {
+          console.error("Failed to revoke the inactive session:", error);
+        });
         setUser(null);
         clearAuthStorage();
         window.location.hash = "#/login";

@@ -23,12 +23,14 @@ async function initializeAuthModule() {
       name VARCHAR(150) NOT NULL,
       email VARCHAR(254) NOT NULL UNIQUE,
       phone VARCHAR(32) NULL UNIQUE,
+      alternate_phone VARCHAR(32) NULL,
       password_hash VARCHAR(255) NOT NULL,
       address TEXT NULL,
       profile_image VARCHAR(255) NULL,
       notification_preferences TEXT NULL,
       role VARCHAR(32) NOT NULL DEFAULT 'user',
       status ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active',
+      session_version INT UNSIGNED NOT NULL DEFAULT 0,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     )
@@ -53,6 +55,16 @@ async function initializeAuthModule() {
       await pool.query(`ALTER TABLE users ADD COLUMN ${column} TEXT NULL`);
     }
   }
+  const [alternatePhoneColumns] = await pool.query("SHOW COLUMNS FROM users LIKE 'alternate_phone'");
+  if (!alternatePhoneColumns.length) {
+    await pool.query('ALTER TABLE users ADD COLUMN alternate_phone VARCHAR(32) NULL AFTER phone');
+  }
+  const [sessionVersionColumns] = await pool.query("SHOW COLUMNS FROM users LIKE 'session_version'");
+  if (!sessionVersionColumns.length) {
+    await pool.query(
+      'ALTER TABLE users ADD COLUMN session_version INT UNSIGNED NOT NULL DEFAULT 0'
+    );
+  }
 }
 
 async function insertUser(connection, { username, name = username, email, phone, password, status, role = 'user' }) {
@@ -70,9 +82,9 @@ async function createUser({ username, email, phone, password, status, role = 'us
   return getUserById(userId);
 }
 
-async function getUserById(userId) {
+async function getUserById(userId, includeSessionVersion = false) {
   const [users] = await pool.execute(
-    `SELECT ${USER_COLUMNS} FROM users WHERE user_id = ?`,
+    `SELECT ${USER_COLUMNS}${includeSessionVersion ? ', session_version' : ''} FROM users WHERE user_id = ?`,
     [userId]
   );
   return users[0] || null;
@@ -100,7 +112,7 @@ async function findBillingCustomerByPhone(phone, connection = pool) {
 
   const placeholders = candidates.map(() => '?').join(', ');
   const [users] = await connection.execute(
-    `SELECT user_id, name, phone, email, address, role, status
+    `SELECT user_id, name, phone, alternate_phone, email, address, role, status
      FROM users
      WHERE phone IN (${placeholders})
      ORDER BY status = 'Active' DESC, user_id DESC
@@ -111,52 +123,96 @@ async function findBillingCustomerByPhone(phone, connection = pool) {
 }
 
 async function saveBillingCustomersToUsers(connection, customers) {
-  if (!Array.isArray(customers)) return;
+  if (!Array.isArray(customers)) return [];
+  const results = [];
 
   for (const customer of customers) {
     const name = typeof customer?.name === 'string' ? customer.name.trim() : '';
     const phone = typeof customer?.phone === 'string' ? customer.phone.trim() : '';
     const phoneDigits = phone.replace(/\D/g, '');
-    if (!name || !billingPhoneCandidates(phone).length) continue;
+    if (!name || !billingPhoneCandidates(phone).length) {
+      results.push({ status: 'skipped', emailOmitted: false });
+      continue;
+    }
 
     const existing = await findBillingCustomerByPhone(phone, connection);
-    if (existing && (existing.role !== 'user' || existing.status !== 'Inactive')) continue;
+    if (existing && (existing.role !== 'user' || existing.status !== 'Inactive')) {
+      results.push({ status: 'skipped', emailOmitted: false });
+      continue;
+    }
     const requestedEmail = typeof customer.email === 'string'
       ? customer.email.trim().toLowerCase()
+      : '';
+    const alternatePhone = typeof customer.alternate_phone === 'string'
+      ? customer.alternate_phone.trim()
       : '';
     const address = typeof customer.address === 'string' ? customer.address.trim() : '';
 
     if (existing) {
       let email = existing.email || null;
+      let emailOmitted = false;
       if (requestedEmail && requestedEmail !== existing.email) {
         const [emailOwners] = await connection.execute(
           'SELECT user_id FROM users WHERE email = ? AND user_id <> ? LIMIT 1',
           [requestedEmail, existing.user_id]
         );
         if (!emailOwners.length) email = requestedEmail;
+        else emailOmitted = true;
       }
       await connection.execute(
-        'UPDATE users SET name = ?, email = ?, address = ? WHERE user_id = ?',
-        [name, email, address || existing.address || null, existing.user_id]
+        'UPDATE users SET name = ?, alternate_phone = ?, email = ?, address = ? WHERE user_id = ?',
+        [name, alternatePhone || existing.alternate_phone || null, email, address || existing.address || null, existing.user_id]
       );
+      results.push({ status: 'updated', emailOmitted });
       continue;
     }
 
     let email = requestedEmail || null;
+    let emailOmitted = false;
     if (email) {
       const [emailOwners] = await connection.execute(
         'SELECT user_id FROM users WHERE email = ? LIMIT 1',
         [email]
       );
-      if (emailOwners.length) email = null;
+      if (emailOwners.length) {
+        email = null;
+        emailOmitted = true;
+      }
     }
 
     const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
     await connection.execute(
-      `INSERT INTO users (username, name, email, phone, password_hash, address, role, status)
-       VALUES (?, ?, ?, ?, ?, ?, 'user', 'Inactive')`,
-      [`billing-${phoneDigits}`, name, email, phoneDigits, passwordHash, address || null]
+      `INSERT INTO users (username, name, email, phone, alternate_phone, password_hash, address, role, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'user', 'Inactive')`,
+      [`billing-${phoneDigits}`, name, email, phoneDigits, alternatePhone || null, passwordHash, address || null]
     );
+    results.push({ status: 'created', emailOmitted });
+  }
+  return results;
+}
+
+async function listBillingCustomers() {
+  const [customers] = await pool.execute(
+    `SELECT name, phone, alternate_phone, email, address
+     FROM users
+     WHERE role = 'user' AND phone IS NOT NULL AND TRIM(phone) <> ''
+     ORDER BY name, user_id`
+  );
+  return customers;
+}
+
+async function importBillingCustomers(customers) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const results = await saveBillingCustomersToUsers(connection, customers);
+    await connection.commit();
+    return results;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
   }
 }
 
@@ -211,9 +267,17 @@ async function getPasswordHash(userId) {
 
 async function updatePasswordHash(userId, passwordHash) {
   await pool.execute(
-    'UPDATE users SET password_hash = ? WHERE user_id = ?',
+    'UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE user_id = ?',
     [passwordHash, userId]
   );
+}
+
+async function invalidateUserSessions(userId) {
+  const [result] = await pool.execute(
+    'UPDATE users SET session_version = session_version + 1 WHERE user_id = ?',
+    [userId]
+  );
+  return result.affectedRows > 0;
 }
 
 async function hashPassword(password) {
@@ -268,7 +332,7 @@ async function deleteUser(userId) {
 
 async function findUserForLogin(identifier) {
   const [users] = await pool.execute(
-    `SELECT ${USER_COLUMNS}, password_hash
+    `SELECT ${USER_COLUMNS}, password_hash, session_version
      FROM users
      WHERE email = ? OR phone = ? OR username = ?
      LIMIT 1`,
@@ -286,10 +350,21 @@ function createAccessToken(user) {
   if (!secret) throw new Error('JWT_SECRET is required to issue login tokens');
 
   return jwt.sign(
-    { user_id: user.user_id, role: user.role },
+    {
+      user_id: user.user_id,
+      role: user.role,
+      session_version: Number(user.session_version) || 0
+    },
     secret,
     { expiresIn: process.env.JWT_EXPIRES_IN || '9d' }
   );
+}
+
+function hasCurrentSessionVersion(claims, user) {
+  const currentVersion = Number(user?.session_version);
+  return Number.isSafeInteger(claims?.session_version)
+    && Number.isSafeInteger(currentVersion)
+    && claims.session_version === currentVersion;
 }
 
 module.exports = {
@@ -302,9 +377,13 @@ module.exports = {
   getOwnProfile,
   getPasswordHash,
   getUserById,
+  hasCurrentSessionVersion,
+  invalidateUserSessions,
   hashPassword,
   initializeAuthModule,
   insertUser,
+  importBillingCustomers,
+  listBillingCustomers,
   listUsers,
   saveBillingCustomersToUsers,
   updateUser,

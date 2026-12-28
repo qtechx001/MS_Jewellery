@@ -1,6 +1,6 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FiArrowLeft, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiCheckCircle, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiImage, FiList, FiPlus, FiPrinter, FiRepeat, FiSave, FiSearch, FiTrash2, FiUpload, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiCheckCircle, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiImage, FiPlus, FiPrinter, FiRepeat, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../../api";
@@ -11,8 +11,12 @@ import { formatCompactCurrency, formatCurrency as currency, roundCurrency } from
 import { getProductImageUrl } from "../../Components/Home/productDisplay";
 import { downloadXlsx, readXlsxRows } from "../../utils/xlsxWorkbook";
 import { matchesBillDueFilter } from "./billingFilters";
+import {
+  BILLING_CUSTOMER_HEADERS,
+  getBillingCustomerImportEntries
+} from "./billingCustomerSpreadsheet";
 
-const EMPTY_CUSTOMER = { name: "", phone: "", email: "", address: "" };
+const EMPTY_CUSTOMER = { name: "", phone: "", alternate_phone: "", email: "", address: "" };
 const EMPTY_PRODUCT = {
   product_id: "",
   product_name: "",
@@ -51,18 +55,6 @@ const MOBILE_BILL_STEPS = [
   { id: "payment", label: "Payment Type", actionLabel: "Next: Bill Summary" },
   { id: "summary", label: "Summary", actionLabel: "Next: Customer Details" },
   { id: "customer", label: "Customer" }
-];
-const BILL_IMPORT_HEADERS = [
-  "Customer Name",
-  "Customer Phone",
-  "Customer Email",
-  "Customer Address",
-  "Product IDs (comma-separated)",
-  "Payment Type",
-  "Payment Method",
-  "GST Rate (%)",
-  "Discount Amount",
-  "Exchange Items (JSON)"
 ];
 const inputClass = "mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100";
 const labelClass = "block text-xs font-semibold text-slate-600";
@@ -128,118 +120,6 @@ function formatWastage(product) {
   return String(product.wastage_type).toLowerCase() === "fixed amount" ? currency(value) : `${value} g`;
 }
 
-function getBillImportEntries(rows, catalogProducts) {
-  if (!rows.length) throw new Error("The Excel template is empty.");
-  const headers = rows[0].map((value) => String(value || "").trim().toLowerCase());
-  const columnIndexes = new Map(headers.map((header, index) => [header, index]));
-  const missingHeaders = BILL_IMPORT_HEADERS.slice(0, 5)
-    .filter((header) => !columnIndexes.has(header.toLowerCase()));
-  if (missingHeaders.length) {
-    throw new Error(`Use the billing import template. Missing columns: ${missingHeaders.join(", ")}.`);
-  }
-
-  const activeProductIds = new Set(
-    catalogProducts.filter((product) => product.status === "Active").map((product) => String(product.id))
-  );
-  const entries = [];
-  const errors = [];
-  rows.slice(1).forEach((row, index) => {
-    const rowNumber = index + 2;
-    if (row.every((value) => String(value ?? "").trim() === "")) return;
-    const getValue = (header) => row[columnIndexes.get(header.toLowerCase())] ?? "";
-    const name = String(getValue("Customer Name")).trim();
-    const phone = String(getValue("Customer Phone")).trim();
-    const email = String(getValue("Customer Email")).trim();
-    const address = String(getValue("Customer Address")).trim();
-    const productIds = String(getValue("Product IDs (comma-separated)"))
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean);
-    const paymentTypeText = String(getValue("Payment Type") || "FULL_PAYMENT")
-      .trim()
-      .toUpperCase()
-      .replace(/[\s-]+/g, "_");
-    const paymentType = paymentTypeText === "EXCHANGE_GOLD" || paymentTypeText === "EXCHANGEGOLD"
-      ? "EXCHANGE_GOLD"
-      : paymentTypeText === "FULL_PAYMENT" || paymentTypeText === "FULLPAYMENT"
-        ? "FULL_PAYMENT"
-        : "";
-    const paymentMethodText = String(getValue("Payment Method") || "Cash").trim().toLowerCase();
-    const paymentMethod = PAYMENT_METHODS.find((method) => method.toLowerCase() === paymentMethodText) || "";
-    const invalidProductIds = productIds.filter((id) => !/^\d+$/.test(id) || !activeProductIds.has(id));
-    const gstText = String(getValue("GST Rate (%)")).trim();
-    const discountText = String(getValue("Discount Amount")).trim();
-    const gstRate = gstText ? Number(gstText) : 0;
-    const discountAmount = discountText ? Number(discountText) : 0;
-    let exchanges = [];
-    const exchangesText = String(getValue("Exchange Items (JSON)") || "").trim();
-
-    if (exchangesText) {
-      try {
-        exchanges = JSON.parse(exchangesText);
-      } catch {
-        errors.push(`Row ${rowNumber}: Exchange Items must contain valid JSON.`);
-        return;
-      }
-    }
-
-    if (!name || !phone) errors.push(`Row ${rowNumber}: Customer Name and Customer Phone are required.`);
-    if (name.length > 150 || phone.length > 32 || email.length > 254 || address.length > 500) {
-      errors.push(`Row ${rowNumber}: Customer details exceed the allowed field lengths.`);
-    }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errors.push(`Row ${rowNumber}: Customer Email is invalid.`);
-    }
-    if (productIds.length === 0 || productIds.length > 100) {
-      errors.push(`Row ${rowNumber}: Enter between 1 and 100 active Product IDs.`);
-    } else if (invalidProductIds.length) {
-      errors.push(`Row ${rowNumber}: Invalid or inactive Product IDs: ${invalidProductIds.join(", ")}.`);
-    }
-    if (!paymentType) errors.push(`Row ${rowNumber}: Payment Type must be FULL_PAYMENT or EXCHANGE_GOLD.`);
-    if (!paymentMethod) errors.push(`Row ${rowNumber}: Payment Method must be ${PAYMENT_METHODS.join(", ")}.`);
-    if (!Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) {
-      errors.push(`Row ${rowNumber}: GST Rate must be between 0 and 100.`);
-    }
-    if (!Number.isFinite(discountAmount) || discountAmount < 0) {
-      errors.push(`Row ${rowNumber}: Discount Amount must be zero or more.`);
-    }
-    if (!Array.isArray(exchanges)) errors.push(`Row ${rowNumber}: Exchange Items must be a JSON array.`);
-    if (paymentType === "EXCHANGE_GOLD" && (!Array.isArray(exchanges) || exchanges.length === 0)) {
-      errors.push(`Row ${rowNumber}: EXCHANGE_GOLD requires Exchange Items JSON.`);
-    }
-    if (paymentType === "FULL_PAYMENT" && Array.isArray(exchanges) && exchanges.length > 0) {
-      errors.push(`Row ${rowNumber}: Exchange Items require EXCHANGE_GOLD payment type.`);
-    }
-
-    if (!name || !phone || name.length > 150 || phone.length > 32 || email.length > 254
-      || address.length > 500 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      || !paymentType || !paymentMethod || invalidProductIds.length || !productIds.length
-      || productIds.length > 100 || !Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100
-      || !Number.isFinite(discountAmount) || discountAmount < 0 || !Array.isArray(exchanges)
-      || (paymentType === "EXCHANGE_GOLD" && exchanges.length === 0)
-      || (paymentType === "FULL_PAYMENT" && exchanges.length > 0)) return;
-
-    entries.push({
-      rowNumber,
-      payload: {
-        customers: [{ name, phone, email, address }],
-        products: productIds.map((productId) => ({ product_id: Number(productId) })),
-        payment_type: paymentType,
-        payment_method: paymentMethod,
-        gst_rate: gstRate,
-        discount_amount: discountAmount,
-        exchanges
-      }
-    });
-  });
-
-  if (errors.length) {
-    throw new Error(`Fix these Excel rows before importing:\n${errors.slice(0, 8).join("\n")}${errors.length > 8 ? `\nAnd ${errors.length - 8} more issue(s).` : ""}`);
-  }
-  if (!entries.length) throw new Error("No bill rows with customer and product details were found.");
-  return entries;
-}
-
 function resolveProductDetails(product, metalRates, activeRateSet) {
   const metalType = product.metal_type || "Gold";
   const rate = findItemRate(metalRates, metalType, product.purity);
@@ -265,7 +145,7 @@ function resolveProductDetails(product, metalRates, activeRateSet) {
   };
 }
 
-function TextField({ label, value, onChange, type = "text", required = false, requiredIndicator = required, placeholder = "", min, step, readOnly = false }) {
+function TextField({ label, value, onChange, type = "text", required = false, requiredIndicator = required, placeholder = "", min, step, maxLength, readOnly = false }) {
   return (
     <label className={labelClass}>
       {label}{requiredIndicator && <span className="ml-1 text-rose-500">*</span>}
@@ -278,6 +158,7 @@ function TextField({ label, value, onChange, type = "text", required = false, re
         placeholder={placeholder}
         min={min}
         step={step}
+        maxLength={maxLength}
         readOnly={readOnly}
       />
     </label>
@@ -779,6 +660,7 @@ export default function BillingManagement() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [exportingCustomers, setExportingCustomers] = useState(false);
   const importFileRef = useRef(null);
   const [showForm, setShowForm] = useState(() => Boolean(initialTakeOrderBill)
     || location.pathname.endsWith("/new")
@@ -803,7 +685,6 @@ export default function BillingManagement() {
   const [billSearch, setBillSearch] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("ALL");
   const [dueFilter, setDueFilter] = useState("ALL");
-  const [billView, setBillView] = useState("list");
   const [currentPage, setCurrentPage] = useState(1);
   const billsPerPage = 10;
   const [todayKey] = useState(() => new Date().toLocaleDateString("en-CA"));
@@ -1088,131 +969,88 @@ export default function BillingManagement() {
     return () => { active = false; };
   }, []);
 
-  const exportBills = () => {
-    const billRows = [[
-      "Bill ID", "Invoice No", "Created At", "Payment Type", "Payment Method", "Subtotal", "Discount Amount",
-      "GST Amount", "Total Amount", "Paid Amount", "Balance Due", "Cash Refund Amount", "Customers JSON",
-      "Products JSON", "Exchanges JSON"
-    ]];
-    const customerRows = [["Invoice No", "Name", "Phone", "Email", "Address"]];
-    const productRows = [[
-      "Invoice No", "Product ID", "Product Name (English)", "Product Name (Tamil)", "SKU", "Category", "Metal", "Purity", "Gross Weight",
-      "Stone Weight", "Net Gold Weight", "Making Charge Type", "Making Charge", "Coolie Charge", "Wastage Type", "Wastage", "Rate per Gram", "Gold Value",
-      "MRP", "Offer Type", "Offer Price", "Discount Amount", "Tax Amount", "Final Price"
-    ]];
-    const exchangeRows = [[
-      "Invoice No", "Product Name", "Category", "Metal Type", "Purity", "Weight",
-      "Wastage Weight", "Net Weight", "Rate", "Rate Unit", "Credit Amount"
-    ]];
-
-    visibleBills.forEach((bill) => {
-      const customersForBill = decodeArray(bill.customers);
-      const productsForBill = decodeArray(bill.products);
-      const exchangesForBill = decodeArray(bill.exchanges);
-      billRows.push([
-        bill.id,
-        bill.invoice_no,
-        bill.created_at ? String(bill.created_at) : "",
-        bill.payment_type,
-        bill.payment_method || "Not specified",
-        Number(bill.sub_total) || 0,
-        Number(bill.discount_amount) || 0,
-        Number(bill.gst_amount) || 0,
-        Number(bill.total_amount) || 0,
-        Number(bill.paid_amount) || 0,
-        Number(bill.balance_due) || 0,
-        Number(bill.cash_refund_amount) || 0,
-        JSON.stringify(customersForBill),
-        JSON.stringify(productsForBill),
-        JSON.stringify(exchangesForBill)
+  const exportCustomers = async () => {
+    setExportingCustomers(true);
+    try {
+      const { data } = await api.get("/billings/customers");
+      if (!Array.isArray(data)) throw new Error("The server returned an invalid customer list.");
+      const customerRows = data.map((customer) => [
+        customer.name || "",
+        customer.phone || "",
+        customer.alternate_phone || "",
+        customer.email || "",
+        customer.address || ""
       ]);
-      customersForBill.forEach((customer) => {
-        customerRows.push([
-          bill.invoice_no, customer.name || "", customer.phone || "",
-          customer.email || "", customer.address || ""
-        ]);
-      });
-      productsForBill.forEach((product) => {
-        productRows.push([
-          bill.invoice_no, product.product_id || "", product.product_name || "", product.product_name_ta || "", product.sku || product.product_code || "",
-          product.category || "", product.metal_type || "", product.purity || "", product.gross_weight ?? "",
-          product.stone_weight ?? "", product.net_gold_weight ?? "", product.making_charge_type || "", product.making_charge ?? "", product.coolie_charge ?? "",
-          product.wastage_type || "", product.wastage ?? "",
-          product.rate_per_gram ?? "", product.gold_value ?? "", product.mrp ?? "",
-          product.offer_type || "", product.offer_price ?? "", product.discount_amount ?? "",
-          product.tax_amount ?? "", product.price ?? ""
-        ]);
-      });
-      exchangesForBill.forEach((exchange) => {
-        exchangeRows.push([
-          bill.invoice_no, exchange.product_name || "", exchange.category || "",
-          exchange.metal_type || "", exchange.purity || "", exchange.weight ?? "",
-          exchange.wastage_weight ?? "", exchange.net_weight ?? "", exchange.rate_per_unit ?? "",
-          exchange.rate_unit || "", exchange.credit_amount ?? ""
-        ]);
-      });
-    });
-
-    downloadXlsx([
-      { name: "Bills", rows: billRows },
-      { name: "Customers", rows: customerRows },
-      { name: "Products", rows: productRows },
-      { name: "Exchanges", rows: exchangeRows },
-      { name: "Bill Import Template", rows: [BILL_IMPORT_HEADERS] }
-    ], `billing-export-${todayKey}.xlsx`);
+      downloadXlsx(
+        [{ name: "Customers", rows: [BILLING_CUSTOMER_HEADERS, ...customerRows] }],
+        `billing-customers-${todayKey}.xlsx`
+      );
+      toast.success(`Exported ${data.length} customer${data.length === 1 ? "" : "s"}.`);
+    } catch (error) {
+      console.error("Failed to export billing customers:", error);
+      toast.error(error.response?.data?.message || error.message || "Could not export customers.");
+    } finally {
+      setExportingCustomers(false);
+    }
   };
 
-  const importBillsFromExcel = async (event) => {
+  const downloadCustomerTemplate = () => {
+    downloadXlsx([
+      { name: "Customer Import Template", rows: [BILLING_CUSTOMER_HEADERS] },
+      {
+        name: "Instructions",
+        rows: [
+          ["Field", "Requirement"],
+          ["Name", "Required; up to 150 characters."],
+          ["Phone", "Required; valid phone number. Phone numbers identify existing customer profiles."],
+          ["Alternate Mobile", "Optional; enter a valid alternate phone number."],
+          ["Email", "Optional; valid email address. An email already used by another account will be omitted."],
+          ["Address", "Optional; up to 500 characters."],
+          ["Existing accounts", "Active accounts are not changed. Inactive billing profiles may be updated."]
+        ]
+      }
+    ], "billing-customer-import-template.xlsx");
+  };
+
+  const importBillingCustomersFromExcel = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (catalogLoading) {
-      toast.error("Wait for the product catalog to finish loading before importing.");
-      return;
-    }
     if (file.size > 10 * 1024 * 1024) {
       toast.error("The Excel file must be smaller than 10 MB.");
       return;
     }
 
+    setImporting(true);
     try {
       const rows = readXlsxRows(
         new Uint8Array(await file.arrayBuffer()),
-        "Bill Import Template"
+        "Customer Import Template"
       );
-      const entries = getBillImportEntries(rows, catalogProducts);
+      const entries = getBillingCustomerImportEntries(rows);
       const confirmed = window.confirm(
-        `Import ${entries.length} new bill${entries.length === 1 ? "" : "s"}? Imported bills use current catalog prices, receive new invoice numbers, and start with zero paid. Existing bills are not changed.`
+        `Import ${entries.length} customer profile${entries.length === 1 ? "" : "s"}? Existing active accounts will not be changed.`
       );
       if (!confirmed) return;
 
-      setImporting(true);
-      const failures = [];
-      let importedCount = 0;
-      for (let index = 0; index < entries.length; index += 1) {
-        try {
-          await api.post("/billings", entries[index].payload);
-          importedCount += 1;
-        } catch (error) {
-          console.error(`Failed to import billing row ${index + 2}:`, error);
-          failures.push(`Row ${entries[index].rowNumber}: ${error.response?.data?.message || error.message || "Import failed."}`);
-        }
+      const { data } = await api.post("/billings/customers/import", {
+        customers: entries.map(({ customer }) => customer)
+      });
+      const count = (value) => Number.isInteger(value) && value >= 0 ? value : null;
+      const createdCount = count(data?.created_count);
+      const updatedCount = count(data?.updated_count);
+      const skippedCount = count(data?.skipped_count);
+      const emailOmittedCount = count(data?.email_omitted_count);
+      if ([createdCount, updatedCount, skippedCount, emailOmittedCount].some((value) => value === null)) {
+        throw new Error("The server returned an invalid customer import summary.");
       }
-      if (importedCount > 0) {
-        setCurrentPage(1);
-        await loadBills();
-      }
-      if (failures.length) {
-        toast.error(
-          `Imported ${importedCount} of ${entries.length} bills. ${failures.slice(0, 3).join(" ")}${failures.length > 3 ? ` ${failures.length - 3} more row(s) failed.` : ""}`,
-          { duration: 8000 }
-        );
-      } else {
-        toast.success(`Imported ${importedCount} new bill${importedCount === 1 ? "" : "s"}.`);
-      }
+      toast.success(
+        `Created ${createdCount}; updated ${updatedCount}; skipped existing accounts ${skippedCount}.${emailOmittedCount ? ` Email omitted for ${emailOmittedCount} customer${emailOmittedCount === 1 ? "" : "s"} because it is already in use.` : ""}`,
+        { duration: 8000 }
+      );
     } catch (error) {
-      console.error("Failed to import billing Excel:", error);
-      toast.error(error.message || "Could not import the Excel file.");
+      console.error("Failed to import billing customers:", error);
+      toast.error(error.response?.data?.message || error.message || "Could not import the Excel file.");
     } finally {
       setImporting(false);
     }
@@ -1332,7 +1170,12 @@ export default function BillingManagement() {
       const searchableValues = [
         bill.invoice_no,
         bill.tack_order_no,
-        ...decodeArray(bill.customers).flatMap((customer) => [customer.name, customer.phone, customer.email]),
+        ...decodeArray(bill.customers).flatMap((customer) => [
+          customer.name,
+          customer.phone,
+          customer.alternate_phone,
+          customer.email
+        ]),
         ...decodeArray(bill.products).flatMap((product) => [product.product_name, product.sku, product.category]),
         ...decodeArray(bill.exchanges).flatMap((exchange) => [exchange.product_name, exchange.category, exchange.metal_type, exchange.purity])
       ];
@@ -1430,6 +1273,7 @@ export default function BillingManagement() {
           <div><span class="field-label">Date:</span><strong>${escapeHtml(date)}</strong></div>
           <div><span class="field-label">Cell:</span><strong>${escapeHtml(customer.phone || "—")}</strong></div>
         </div>
+        ${customer.alternate_phone ? `<div class="party-line"><span class="field-label">Alternate Cell:</span><strong>${escapeHtml(customer.alternate_phone)}</strong></div>` : ""}
         <div class="party-line"><span class="field-label">Party Name:</span><strong>${escapeHtml(customer.name || "Customer")}</strong></div>
         <div class="party-line"><span class="field-label">Party Address:</span><strong>${escapeHtml(customer.address || "—")}</strong></div>
         ${customer.email ? `<div class="party-email"><span class="field-label">Party Mail ID:</span><strong>${escapeHtml(customer.email)}</strong></div>` : ""}
@@ -1698,7 +1542,9 @@ export default function BillingManagement() {
     setMobileBillStep("products");
     clearCustomerLookups();
     setEditingBillId(bill.id);
-    setCustomers(billCustomers.length ? billCustomers : [{ ...EMPTY_CUSTOMER }]);
+    setCustomers(billCustomers.length
+      ? billCustomers.map((customer) => ({ ...EMPTY_CUSTOMER, ...customer }))
+      : [{ ...EMPTY_CUSTOMER }]);
     setProducts(billProducts.map((product) => ({
       ...product,
       product_id: String(product.product_id || "")
@@ -1779,6 +1625,7 @@ export default function BillingManagement() {
             return {
               ...row,
               name: savedCustomer.name || row.name,
+              alternate_phone: savedCustomer.alternate_phone || row.alternate_phone,
               email: savedCustomer.email || row.email,
               address: savedCustomer.address || row.address
             };
@@ -1886,8 +1733,8 @@ export default function BillingManagement() {
       (item) => String(item.id) === String(manualProduct.product_name_id)
     );
     const productName = selectedProductName?.name_en || manualProduct.product_name.trim();
-    if ((!selectedProductName && !productName) || !manualProduct.metal_type || !manualProduct.purity) {
-      toast.error("Enter a product name and select a metal and purity.");
+    if ((!selectedProductName && !productName) || !manualProduct.metal_type) {
+      toast.error("Enter a product name and select a metal.");
       return;
     }
     if (manualGrossWeight <= 0 || manualStoneWeight > manualGrossWeight || manualNetWeight <= 0) {
@@ -2155,23 +2002,22 @@ export default function BillingManagement() {
               </article>
             ))}
           </section>
-          <section aria-label="Search and filter bills" className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-2.5 sm:p-4">
-            <label className="relative min-w-[200px] flex-1">
-              <FiSearch aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                value={billSearch}
-                onChange={(event) => {
-                  setCurrentPage(1);
-                  setBillSearch(event.target.value);
-                }}
-                placeholder="Search bills by invoice, customer, phone..."
-                aria-label="Search bills"
-                className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
-              />
-            </label>
-            <div className="ml-auto flex shrink-0 flex-nowrap items-center justify-end gap-2">
-              <DateRangeFilter compact className="w-40 shrink-0" onApply={(range) => {
+          <section aria-label="Search and filter bills" className="grid grid-cols-2 items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex sm:flex-wrap sm:gap-2.5 sm:p-4">
+              <label className="relative col-span-2 min-w-0 sm:col-span-1 sm:min-w-[220px] sm:flex-[1_1_260px]">
+                <FiSearch aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={billSearch}
+                  onChange={(event) => {
+                    setCurrentPage(1);
+                    setBillSearch(event.target.value);
+                  }}
+                  placeholder="Search bills by invoice, customer, phone..."
+                  aria-label="Search bills"
+                  className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
+                />
+              </label>
+              <DateRangeFilter compact className="w-full min-w-0 sm:w-40 sm:shrink-0" onApply={(range) => {
                 setCurrentPage(1);
                 setDateRange(range);
               }} />
@@ -2182,7 +2028,7 @@ export default function BillingManagement() {
                   setPaymentFilter(event.target.value);
                 }}
                 aria-label="Filter bills by payment type"
-                className="h-[52px] min-w-[160px] shrink-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
+                className="h-[52px] w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100 sm:w-48 sm:min-w-[160px] sm:shrink-0"
               >
                 <option value="ALL">All Payment Types</option>
                 <option value="FULL_PAYMENT">Full Payment</option>
@@ -2195,59 +2041,49 @@ export default function BillingManagement() {
                   setDueFilter(event.target.value);
                 }}
                 aria-label="Filter bills by due status"
-                className="h-[52px] min-w-[150px] shrink-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100"
+                className="h-[52px] w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-semibold text-slate-600 outline-none focus:border-[#004069] focus:ring-2 focus:ring-emerald-100 sm:w-44 sm:min-w-[150px] sm:shrink-0"
               >
                 <option value="ALL">All Due Statuses</option>
                 <option value="DUE">Due Customers</option>
                 <option value="SETTLED">No Due</option>
               </CustomSelect>
-              <div role="group" aria-label="Bill view" className="flex h-[52px] items-center rounded-xl bg-slate-100 p-1">
-                <button
-                  type="button"
-                  onClick={() => setBillView("list")}
-                  aria-label="Show bills as a list"
-                  aria-pressed={billView === "list"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "list" ? "bg-[#0571BA] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
-                >
-                  <FiList size={19} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBillView("grid")}
-                  aria-label="Show bills as cards"
-                  aria-pressed={billView === "grid"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "grid" ? "bg-[#0571BA] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
-                >
-                  <FiGrid size={18} />
-                </button>
-              </div>
               <input
                 ref={importFileRef}
                 type="file"
                 accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 className="hidden"
-                onChange={importBillsFromExcel}
-                aria-label="Choose billing import workbook"
+                onChange={importBillingCustomersFromExcel}
+                aria-label="Choose customer import workbook"
               />
               <button
                 type="button"
                 onClick={() => importFileRef.current?.click()}
-                disabled={importing || catalogLoading}
-                title="Import new bills from the billing template. Imported bills start unpaid."
-                className="inline-flex h-[52px] shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={importing || exportingCustomers}
+                title="Import customer profiles. Existing active accounts will not be changed."
+                aria-label="Import customers"
+                className="inline-flex h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:shrink-0"
               >
-                <FiUpload size={17} /> {importing ? "Importing..." : "Import Excel"}
+                <FiUpload size={17} /> {importing ? "Importing..." : "Import"}
               </button>
               <button
                 type="button"
-                onClick={exportBills}
-                disabled={!visibleBills.length || importing}
-                title="Export all bills matching the current filters, not only this page."
-                className="inline-flex h-[52px] shrink-0 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={downloadCustomerTemplate}
+                disabled={importing || exportingCustomers}
+                title="Download the customer import template and field instructions."
+                className="inline-flex h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:shrink-0"
               >
-                <FiDownload size={17} /> Export Excel
+                <FiFileText size={17} /> Template
               </button>
-            </div>
+              <button
+                type="button"
+                onClick={exportCustomers}
+                disabled={importing || exportingCustomers}
+                title="Export customer details only."
+                aria-label="Export customers"
+                className="inline-flex h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#B8D9EE] bg-[#EAF5FC] px-3 text-sm font-bold text-[#0571BA] transition hover:bg-[#DCEFFA] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:shrink-0"
+              >
+                <FiDownload size={17} /> {exportingCustomers ? "Exporting..." : "Export"}
+              </button>
           </section>
           <section className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
@@ -2261,7 +2097,6 @@ export default function BillingManagement() {
                 {visibleBills.length} record{visibleBills.length === 1 ? "" : "s"}
               </span>
             </div>
-            {billView === "list" ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1050px] text-left">
                 <thead className="bg-[#004069] text-xs uppercase tracking-wide text-white">
@@ -2335,55 +2170,6 @@ export default function BillingManagement() {
                 </tbody>
               </table>
             </div>
-            ) : (
-              <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
-                {loading ? (
-                  <p className="col-span-full py-10 text-center text-sm text-slate-500">Loading bills...</p>
-                ) : visibleBills.length === 0 ? (
-                  <p className="col-span-full py-10 text-center text-sm text-slate-500">{bills.length === 0 ? "No bills yet. Create your first bill." : "No bills match your search or payment filter."}</p>
-                ) : paginatedBills.map((bill, index) => {
-                  const billCustomers = decodeArray(bill.customers);
-                  const billProducts = decodeArray(bill.products);
-                  return (
-                    <article key={bill.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium text-slate-400">Bill #{(activePage - 1) * billsPerPage + index + 1}</p>
-                          <h2 className="mt-1 truncate font-bold text-[#004069]">{bill.invoice_no}</h2>
-                          {bill.tack_order_no && <p className="mt-1 truncate text-xs font-semibold text-emerald-700">Take Order: {bill.tack_order_no}</p>}
-                        </div>
-                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${bill.payment_type === "EXCHANGE_GOLD" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>
-                          {bill.payment_type === "EXCHANGE_GOLD" ? "Exchange Gold" : "Full Payment"}
-                        </span>
-                      </div>
-                      <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-sm">
-                        <p className="truncate text-slate-700">{billCustomers.map((customer) => customer.name).join(", ") || "No customer name"}</p>
-                        <p className="text-slate-500">{billProducts.length} item{billProducts.length === 1 ? "" : "s"} · {bill.created_at ? new Date(bill.created_at).toLocaleDateString("en-IN") : "—"}</p>
-                        <p className="text-xs text-slate-600">Method: {bill.payment_method || "Not specified"}</p>
-                        <p className="text-lg font-extrabold text-slate-900">{currency(bill.total_amount)}</p>
-                        <p className="text-xs text-slate-600">Paid {currency(bill.paid_amount)}</p>
-                        {Number(bill.cash_refund_amount) > 0 && <p className="text-xs font-semibold text-amber-700">Cash payout {currency(bill.cash_refund_amount)}</p>}
-                        <p className={`text-xs font-semibold ${Number(bill.balance_due) > 0 ? "text-rose-700" : Number(bill.cash_refund_amount) > 0 ? "text-amber-700" : "text-emerald-700"}`}>
-                          {Number(bill.balance_due) > 0
-                            ? `Balance due ${currency(bill.balance_due)}`
-                            : Number(bill.cash_refund_amount) > 0 ? "Cash payout due" : `Fully paid ${currency(bill.balance_due)}`}
-                        </p>
-                      </div>
-                      <div className="mt-3 flex justify-end gap-1 border-t border-slate-100 pt-2">
-                        {Number(bill.balance_due) > 0 && (
-                          <>
-                            <button type="button" onClick={() => openCollectDue(bill)} className="inline-flex items-center gap-1 rounded-md px-2 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50" title="Collect due"><FiDollarSign /> Collect</button>
-                          </>
-                        )}
-                        <button type="button" onClick={() => setViewingBill(bill)} className="rounded-md p-2 text-sky-700 hover:bg-sky-50" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
-                        <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[#004069] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
-                        {bill.tack_order_id == null && <button type="button" onClick={() => deleteBill(bill)} className="rounded-md p-2 text-rose-600 hover:bg-rose-50" aria-label={`Delete bill ${bill.invoice_no}`} title="Delete"><FiTrash2 /></button>}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
             {!loading && visibleBills.length > 0 && (
               <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
                 <p className="text-xs font-medium text-slate-500">
@@ -2463,11 +2249,18 @@ export default function BillingManagement() {
 
           <div className="contents lg:grid lg:items-start lg:gap-5 lg:grid-cols-2">
             <section className={`${mobileStepVisibility("customer")} order-5 space-y-4 rounded-xl border border-slate-100 bg-white p-5 shadow-sm lg:order-none`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 className="font-bold text-slate-900">Customer Details</h2><p className="text-xs text-slate-500">{takeOrderBilling ? "Customer details from the take order." : "Add everyone associated with this invoice."}</p></div>
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800">
+                  <FiUser size={24} aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-700">Step 1 · Customer</p>
+                  <h2 className="mt-1 text-xl font-black text-[#0A3556]">Customer details</h2>
+                  <p className="mt-0.5 text-sm text-slate-500">{takeOrderBilling ? "Customer details from the take order." : "Add everyone associated with this invoice."}</p>
+                </div>
               </div>
               {customers.map((customer, index) => (
-                <div key={`customer-${index}`} className="space-y-3 rounded-lg border border-slate-100 p-4">
+                <div key={`customer-${index}`} className="space-y-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:p-5">
                   {!takeOrderBilling && customers.length > 1 && <div className="flex justify-end"><button type="button" onClick={() => {
                     const timer = customerLookupTimers.current.get(index);
                     if (timer) clearTimeout(timer);
@@ -2516,8 +2309,9 @@ export default function BillingManagement() {
                         </div>
                       )}
                     </div>
+                    <TextField label="Alternate Mobile" value={customer.alternate_phone || ""} onChange={(value) => updateRow(setCustomers, index, "alternate_phone", value)} type="tel" placeholder="Enter alternate mobile" maxLength={32} readOnly={Boolean(takeOrderBilling)} />
                     <TextField label="Email Address" value={customer.email} onChange={(value) => updateRow(setCustomers, index, "email", value)} type="email" placeholder="Enter email address" readOnly={Boolean(takeOrderBilling)} />
-                    <label className={labelClass}>
+                    <label className={`${labelClass} md:col-span-2`}>
                       Address
                       <textarea
                         className={`${inputClass} min-h-20`}
@@ -2630,7 +2424,7 @@ export default function BillingManagement() {
                           </CustomSelect>
                         </label>
                         <label className={labelClass}>
-                          Purity<span className="ml-1 text-rose-500">*</span>
+                          Purity
                           <CustomSelect
                             className={inputClass}
                             value={manualProduct.purity}
@@ -2643,8 +2437,8 @@ export default function BillingManagement() {
                                 rate_per_gram: rate ? String(rate.rate_per_unit ?? rate.rate_per_gram ?? "") : current.rate_per_gram
                               }));
                             }}
-                            disabled={manualPurityOptions.length === 0}
                           >
+                            <option value="">Select purity (optional)</option>
                             {manualPurityOptions.map((purity) => <option key={purity} value={purity}>{purity}</option>)}
                           </CustomSelect>
                         </label>
@@ -3186,6 +2980,7 @@ export default function BillingManagement() {
                   <div key={`${customer.email || customer.name}-${index}`} className="mb-3 text-sm text-slate-600 last:mb-0">
                     <p className="font-semibold text-slate-800">{customer.name}</p>
                     {customer.phone && <p>{customer.phone}</p>}
+                    {customer.alternate_phone && <p>Alternate: {customer.alternate_phone}</p>}
                     {customer.email && <p>{customer.email}</p>}
                     {customer.address && <p>{customer.address}</p>}
                   </div>

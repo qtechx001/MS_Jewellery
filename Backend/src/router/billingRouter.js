@@ -2,9 +2,11 @@ const express = require('express');
 const {
   getBillingFollowUps,
   getBillingCustomer,
+  getBillingCustomers,
   getBillings,
   patchBillingFollowUp,
   postBilling,
+  postBillingCustomersImport,
   postBillingFollowUp,
   postBillingPayment,
   putBilling,
@@ -16,6 +18,8 @@ const router = express.Router();
 
 router.use(requireAdmin);
 router.get('/customers/lookup', getBillingCustomer);
+router.get('/customers', getBillingCustomers);
+router.post('/customers/import', postBillingCustomersImport);
 router.get('/', getBillings);
 router.post('/', postBilling);
 router.get('/:id/follow-ups', getBillingFollowUps);
