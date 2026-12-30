@@ -63,7 +63,6 @@ const ReceiptSettings = React.lazy(() => import("./Admin/Pages/ReceiptSettings.j
 const LoanTerms = React.lazy(() => import("./Admin/Pages/LoanTerms.jsx"));
 const HomeSections = React.lazy(() => import("./Admin/Pages/HomeSections.jsx"));
 const Profile = React.lazy(() => import("./Admin/Pages/Profile.jsx"));
-const Dealers = React.lazy(() => import("./Admin/Dealers/Dealers.jsx"));
 const CustomerKyc = React.lazy(() => import("./Components/Account/CustomerKyc.jsx"));
 const UserProfile  = React.lazy(() => import("./Components/Account/UserProfile.jsx"));
 
@@ -133,7 +132,7 @@ const router = createHashRouter([
       {
         path: "/profile",
         element: (
-          <PrivateRoute allowedRoles={["user", "admin", "manager", "dealer"]}>
+          <PrivateRoute allowedRoles={["user", "admin", "manager"]}>
             <UserProfile />
           </PrivateRoute>
         )
@@ -208,8 +207,6 @@ const router = createHashRouter([
       { path: "enquiries/new", element: <Enquiries /> },
       { path: "enquiries/edit/:id", element: <Enquiries /> },
       { path: "reports", element: <Reports /> },
-      { path: "dealers", element: <Dealers /> },
-      { path: "dealers/*", element: <Dealers /> },
       { path: "settings", element: <Settings /> },
       { path: "funds", element: <FundManagement /> },
       { path: "settings/daily-gold-rate", element: <DailyGoldRate /> },

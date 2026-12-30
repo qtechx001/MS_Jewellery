@@ -4,6 +4,7 @@ const {
   getBillingCustomer,
   getBillingCustomers,
   getBillings,
+  getBillingPaymentHistory,
   patchBillingFollowUp,
   postBilling,
   postBillingCustomersImport,
@@ -22,6 +23,7 @@ router.get('/customers', getBillingCustomers);
 router.post('/customers/import', postBillingCustomersImport);
 router.get('/', getBillings);
 router.post('/', postBilling);
+router.get('/:id/payments', getBillingPaymentHistory);
 router.get('/:id/follow-ups', getBillingFollowUps);
 router.post('/:id/follow-ups', postBillingFollowUp);
 router.patch('/:id/follow-ups/:followUpId', patchBillingFollowUp);

@@ -22,10 +22,15 @@ function calculateProductPricing(product, ratePerGram) {
   const makingValue = String(product.making_charge_type).toLowerCase() === 'percentage'
     ? money(goldValue * makingCharge / 100)
     : money(makingCharge);
-  const wastageWeight = String(product.wastage_type).toLowerCase() === 'percentage'
-    ? netGoldWeight * wastage / 100
-    : wastage;
-  const wastageValue = money(wastageWeight * rate);
+  const wastageType = String(product.wastage_type || 'Percentage');
+  let wastageValue;
+  if (wastageType.toLowerCase() === 'percentage') {
+    wastageValue = money(netGoldWeight * wastage / 100 * rate);
+  } else if (wastageType.toLowerCase() === 'fixed amount') {
+    wastageValue = money(wastage);
+  } else {
+    wastageValue = money(wastage * rate);
+  }
   const preTaxSubtotal = money(goldValue + makingValue + wastageValue + stoneCharges + otherCharges);
   const priceIncludesGst = Boolean(product.price_includes_gst);
   const initialTax = money(priceIncludesGst

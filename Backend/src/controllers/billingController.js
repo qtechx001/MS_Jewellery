@@ -6,6 +6,7 @@ const {
   getBillingById,
   getBillingOutstandingBillsForCustomer,
   getBillingProductsByIds,
+  listBillingPaymentHistory,
   listBillingFollowUps,
   listBillings,
   recordBillingPayment,
@@ -310,7 +311,7 @@ function normalizeItems(value, field, withCredit = false, productNamesById = new
       : item.product_name;
     const productName = normalizeText(rawProductName, `${field} ${index + 1} product name`, 150, true);
     const category = normalizeText(item.category, `${field} ${index + 1} category`, 100, !withCredit);
-    const purity = normalizeText(item.purity, `${field} ${index + 1} purity`, 30, withCredit);
+    const purity = normalizeText(item.purity, `${field} ${index + 1} purity`, 30);
     const metalType = withCredit
       ? normalizeText(item.metal_type == null ? 'Gold' : item.metal_type, `${field} ${index + 1} metal type`, 30, true)
       : { value: '' };
@@ -363,20 +364,26 @@ function normalizeExchangeItems(value, currentRateSet) {
     const tamilName = normalizeText(item.product_name_ta, `exchange item ${index + 1} Tamil name`, 150);
     if (tamilName.error) return tamilName;
     const exchange = { ...details.value[0], product_name_ta: tamilName.value };
-    const rate = findGoldRateForPurity(currentRateSet, exchange.purity, exchange.metal_type);
+    const rate = exchange.purity
+      ? findGoldRateForPurity(currentRateSet, exchange.purity, exchange.metal_type)
+      : null;
     const enteredRate = item.rate_per_unit == null || item.rate_per_unit === ''
       ? null
       : normalizeMoney(item.rate_per_unit, `exchange item ${index + 1} rate`);
     if (enteredRate?.error) return enteredRate;
-    if (!rate && !enteredRate) {
-      return { error: `No active daily rate exists for exchange item ${index + 1} (${exchange.metal_type} ${exchange.purity})` };
+    if (enteredRate && enteredRate.value <= 0) {
+      return { error: `The rate for exchange item ${index + 1} is invalid` };
     }
     if (weight.value <= 0) return { error: `Exchange item ${index + 1} weight must be greater than zero` };
     const netWeight = Math.round((weight.value - wastageWeight.value) * 1000) / 1000;
-    const ratePerUnit = enteredRate?.value ?? Number(rate.rate_per_unit ?? rate.rate_per_gram);
-    if (!Number.isFinite(ratePerUnit) || ratePerUnit <= 0) {
-      return { error: `The rate for exchange item ${index + 1} is invalid` };
+    const creditAmount = normalizeMoney(item.credit_amount, `exchange item ${index + 1} exchange amount`);
+    if (creditAmount.error) return creditAmount;
+    if (creditAmount.value <= 0) {
+      return { error: `Exchange item ${index + 1} amount must be greater than zero` };
     }
+    const ratePerUnit = netWeight > 0
+      ? Math.round((creditAmount.value / netWeight + Number.EPSILON) * 100) / 100
+      : null;
     const rateUnit = rate?.rate_unit || (exchange.metal_type === 'Diamond' ? 'carat' : 'gram');
     entries.push({
       ...exchange,
@@ -386,7 +393,7 @@ function normalizeExchangeItems(value, currentRateSet) {
       weight_unit: rateUnit === 'carat' ? 'carat' : 'gram',
       rate_per_unit: ratePerUnit,
       rate_unit: rateUnit,
-      credit_amount: Math.round((netWeight * ratePerUnit + Number.EPSILON) * 100) / 100
+      credit_amount: creditAmount.value
     });
   }
   return { value: entries };
@@ -402,6 +409,11 @@ function normalizeBilling(body, currentRateSet = null, productNamesById = new Ma
     ? 'Cash'
     : typeof body.payment_method === 'string' ? body.payment_method.trim() : '';
   if (!PAYMENT_METHODS.has(paymentMethod)) return { error: 'Select a valid payment method' };
+  if (body.manual_bill_no != null && typeof body.manual_bill_no !== 'string') {
+    return { error: 'Manual Bill No. must be text' };
+  }
+  const manualBillNo = normalizeText(body.manual_bill_no ?? '', 'Manual Bill No.', 100);
+  if (manualBillNo.error) return manualBillNo;
   const customers = normalizePeople(body.customers, 'customers');
   if (customers.error) return customers;
   const products = normalizeItems(body.products, 'products', false, productNamesById);
@@ -459,6 +471,7 @@ function normalizeBilling(body, currentRateSet = null, productNamesById = new Ma
       exchanges,
       payment_type: paymentType,
       payment_method: paymentMethod,
+      ...(Object.hasOwn(body, 'manual_bill_no') ? { manual_bill_no: manualBillNo.value || null } : {}),
       tax_mode: taxMode,
       sub_total: subTotal,
       discount_amount: discount.value,
@@ -649,6 +662,9 @@ async function postBilling(req, res, next) {
     if (error) return res.status(400).json({ message: error });
     return res.status(201).json(await createBilling(billing));
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY' && error.message?.includes('uq_billings_manual_bill_no')) {
+      return res.status(409).json({ message: 'Manual Bill No. already exists. Enter a unique value.' });
+    }
     return next(error);
   }
 }
@@ -756,19 +772,41 @@ async function putBilling(req, res, next) {
     if (existing.tack_order_id != null) {
       return res.status(409).json({ message: 'A bill created from a take order cannot be edited.' });
     }
-    if (Number(existing.paid_amount) > 0) {
-      return res.status(409).json({ message: 'A bill with recorded payments cannot be edited.' });
+    if (req.body?.paid_amount != null && req.body.paid_amount !== '') {
+      const submittedPaid = Number(req.body.paid_amount);
+      if (!Number.isFinite(submittedPaid)
+        || Math.round((submittedPaid + Number.EPSILON) * 100) / 100
+          !== Math.round((Number(existing.paid_amount) + Number.EPSILON) * 100) / 100) {
+        return res.status(409).json({ message: 'Collected payments cannot be changed while editing a bill.' });
+      }
     }
     const { products, productNamesById, error: productsError } = await resolveSelectedProducts(req.body?.products);
     if (productsError) return res.status(400).json({ message: productsError });
     const currentRateSet = req.body?.payment_type === 'EXCHANGE_GOLD' ? await getCurrentGoldRates() : null;
-    const { billing, error } = normalizeBilling({ ...req.body, products }, currentRateSet, productNamesById);
-    if (error) return res.status(400).json({ message: error });
+    const { billing, error } = normalizeBilling({
+      ...req.body,
+      products,
+      paid_amount: existing.paid_amount
+    }, currentRateSet, productNamesById);
+    if (error) {
+      const status = error === 'Cash collected cannot exceed the total bill' ? 409 : 400;
+      return res.status(status).json({ message: error });
+    }
     billing.invoice_no = existing.invoice_no;
+    if (!Object.hasOwn(billing, 'manual_bill_no')) {
+      billing.manual_bill_no = existing.manual_bill_no || null;
+    }
     const updated = await updateBilling(id, billing);
     if (!updated) return res.status(404).json({ message: 'Bill not found' });
     return res.json(updated);
   } catch (error) {
+    if (['BILL_PAYMENT_CHANGED', 'BILL_TOTAL_BELOW_COLLECTED_HISTORY', 'TACK_ORDER_BILL_PROTECTED'].includes(error.code)) {
+      return res.status(409).json({ message: error.message });
+    }
+    if (error.code === 'ER_DUP_ENTRY' && error.message?.includes('uq_billings_manual_bill_no')) {
+      return res.status(409).json({ message: 'Manual Bill No. already exists. Enter a unique value.' });
+    }
+    if (error.code === 'BILL_NOT_FOUND') return res.status(404).json({ message: error.message });
     return next(error);
   }
 }
@@ -846,6 +884,18 @@ async function getBillingFollowUps(req, res, next) {
   }
 }
 
+async function getBillingPaymentHistory(req, res, next) {
+  const id = validBillingId(req.params.id);
+  if (!id) return res.status(400).json({ message: 'Invalid bill ID' });
+  try {
+    const payments = await listBillingPaymentHistory(id);
+    if (payments === null) return res.status(404).json({ message: 'Bill not found' });
+    return res.json(payments);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function postBillingFollowUp(req, res, next) {
   const id = validBillingId(req.params.id);
   if (!id) return res.status(400).json({ message: 'Invalid bill ID' });
@@ -887,6 +937,7 @@ module.exports = {
   getBillingCustomer,
   getBillingCustomers,
   getBillings,
+  getBillingPaymentHistory,
   getBillingFollowUps,
   mapSelectedProducts,
   normalizeExchangeItems,

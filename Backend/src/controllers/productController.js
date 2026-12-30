@@ -12,8 +12,8 @@ const { calculateProductPricing, recalculateProductPrices } = require('../servic
 const { pool } = require('../config/db');
 const { addDateRangeCondition, parseDateRange } = require('../utils/dateRange');
 
-const JSON_FIELDS = new Set(['available_sizes', 'highlights', 'images', 'variants']);
-const BOOLEAN_FIELDS = new Set(['price_includes_gst', 'featured', 'new_arrival', 'best_seller']);
+const JSON_FIELDS = new Set(['available_sizes', 'highlights', 'images', 'variants', 'product_tags']);
+const BOOLEAN_FIELDS = new Set(['price_includes_gst', 'show_making_charge_note', 'featured', 'new_arrival', 'best_seller']);
 const NUMBER_FIELDS = new Set([
   'mrp', 'offer', 'offer_price', 'rating', 'total_stock', 'gross_weight',
   'net_gold_weight', 'gold_rate_per_gram', 'making_charge', 'wastage',
@@ -23,6 +23,8 @@ const NUMBER_FIELDS = new Set([
 const ALLOWED_FIELDS = new Set([
   'product_code', 'name', 'brand', 'category', 'subcategory', 'metal_type', 'product_type',
   'description', 'full_description', 'purity', 'gross_weight', 'net_gold_weight',
+  'seo_title', 'url_slug', 'meta_description', 'image_alt_text', 'product_tags',
+  'show_making_charge_note',
   'gold_rate_per_gram', 'making_charge_type', 'making_charge', 'wastage_type',
   'wastage', 'stone_weight', 'stone_charges', 'other_charges', 'stone_type', 'huid', 'available_sizes',
   'product_size', 'length', 'width', 'height', 'ring_size', 'bangle_size',
@@ -80,11 +82,29 @@ function normalizeProduct(body) {
   if (product.name.length > 255 || product.product_code.length > 100) {
     return { error: 'Product name or SKU is too long' };
   }
+  if (product.seo_title && product.seo_title.length > 255) {
+    return { error: 'SEO title is too long' };
+  }
+  if (product.url_slug) {
+    product.url_slug = product.url_slug
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+  if (product.url_slug && product.url_slug.length > 255) {
+    return { error: 'URL slug is too long' };
+  }
+  if (product.image_alt_text && product.image_alt_text.length > 255) {
+    return { error: 'Image alt text is too long' };
+  }
   if (!['Active', 'Draft', 'Inactive'].includes(product.status || 'Active')) {
     return { error: 'Product status must be Active, Draft, or Inactive' };
   }
   if (product.offer_type && !['None', 'Percentage', 'Fixed Amount'].includes(product.offer_type)) {
     return { error: 'Offer type must be None, Percentage, or Fixed Amount' };
+  }
+  if (product.wastage_type && !['Percentage', 'Grams', 'Fixed Amount'].includes(product.wastage_type)) {
+    return { error: 'Wastage type must be Percentage, Grams, or Fixed Amount' };
   }
   if (Number(product.offer) > 100) return { error: 'Offer percentage cannot exceed 100' };
   product.status = product.status || 'Active';
@@ -92,6 +112,7 @@ function normalizeProduct(body) {
   product.variants = product.variants || [];
   product.available_sizes = product.available_sizes || [];
   product.highlights = product.highlights || [];
+  product.product_tags = product.product_tags || [];
   product.total_stock = Math.floor(product.total_stock || 0);
   product.rating = product.rating ?? 0;
   product.offer = product.offer ?? 0;
@@ -364,5 +385,6 @@ module.exports = {
   receiveProductFiles,
   removeProduct,
   uploadProductImages,
-  uploadProductMedia
+  uploadProductMedia,
+  normalizeProduct
 };

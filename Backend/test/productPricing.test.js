@@ -53,6 +53,28 @@ test('does not apply a discount when offer type is None', () => {
   assert.equal(result.applied_discount, 0);
 });
 
+test('adds fixed amount wastage directly instead of multiplying by the metal rate', () => {
+  const result = calculateProductPricing({
+    ...baseProduct,
+    wastage_type: 'Fixed Amount',
+    wastage: 500
+  }, 8000);
+  assert.equal(result.pre_discount_price, 84563);
+});
+
+test('uses only the net metal value when no making charge or wastage is entered', () => {
+  const result = calculateProductPricing({
+    ...baseProduct,
+    making_charge: 0,
+    wastage: 0,
+    stone_charges: 0,
+    other_charges: 0,
+    gst_rate: 0
+  }, 8000);
+  assert.equal(result.pre_discount_price, 80000);
+  assert.equal(result.final_selling_price, 80000);
+});
+
 test('tax-inclusive prices extract the tax component without adding tax twice', () => {
   const result = calculateProductPricing({
     ...baseProduct,

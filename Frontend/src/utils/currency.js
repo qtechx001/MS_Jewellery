@@ -1,8 +1,8 @@
 const inrCurrencyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
 });
 
 const inrCompactCurrencyFormatter = new Intl.NumberFormat("en-IN", {
@@ -32,7 +32,7 @@ export function roundCurrency(value) {
 
 export function formatCurrency(value) {
   const number = numericValue(value);
-  return number == null ? "—" : inrCurrencyFormatter.format(number);
+  return number == null ? "—" : inrCurrencyFormatter.format(roundCurrency(number));
 }
 
 export function formatCurrencyRounded(value) {

@@ -17,6 +17,9 @@ async function initializeEnquiryModule() {
       product_id INT UNSIGNED NULL,
       product_name VARCHAR(200) NULL,
       purity VARCHAR(20) NULL,
+      metal_type VARCHAR(100) NULL,
+      daily_rate DECIMAL(14,2) NULL,
+      rate_unit VARCHAR(20) NULL,
       quantity DECIMAL(12,3) NULL,
       weight DECIMAL(12,3) NULL,
       approx_budget DECIMAL(14,2) NULL,
@@ -36,6 +39,18 @@ async function initializeEnquiryModule() {
       INDEX idx_enquiries_product (product_id)
     )
   `);
+  const [columns] = await pool.query('SHOW COLUMNS FROM enquiries');
+  const existingColumns = new Set(columns.map((column) => column.Field));
+  const migrations = {
+    metal_type: 'VARCHAR(100) NULL AFTER purity',
+    daily_rate: 'DECIMAL(14,2) NULL AFTER metal_type',
+    rate_unit: 'VARCHAR(20) NULL AFTER daily_rate'
+  };
+  for (const [column, definition] of Object.entries(migrations)) {
+    if (!existingColumns.has(column)) {
+      await pool.query(`ALTER TABLE enquiries ADD COLUMN \`${column}\` ${definition}`);
+    }
+  }
 }
 
 async function listEnquiries({ search, status, product, startDate, endDate, page, limit }) {
@@ -89,7 +104,8 @@ async function listEnquiries({ search, status, product, startDate, endDate, page
 async function createEnquiry(enquiry) {
   const fields = [
     'customer_name', 'phone', 'alternate_phone', 'email', 'address', 'city', 'state', 'pincode',
-    'enquiry_type', 'product_category', 'product_id', 'product_name', 'purity', 'quantity', 'weight',
+    'enquiry_type', 'product_category', 'product_id', 'product_name', 'purity', 'metal_type',
+    'daily_rate', 'rate_unit', 'quantity', 'weight',
     'approx_budget', 'preferred_design', 'message', 'status', 'follow_up_date', 'follow_up_time',
     'assigned_to', 'source', 'priority', 'whatsapp_confirmation'
   ];
@@ -115,7 +131,8 @@ async function updateEnquiryStatus(id, status) {
 async function updateEnquiry(id, enquiry) {
   const fields = [
     'customer_name', 'phone', 'alternate_phone', 'email', 'address', 'city', 'state', 'pincode',
-    'enquiry_type', 'product_category', 'product_id', 'product_name', 'purity', 'quantity', 'weight',
+    'enquiry_type', 'product_category', 'product_id', 'product_name', 'purity', 'metal_type',
+    'daily_rate', 'rate_unit', 'quantity', 'weight',
     'approx_budget', 'preferred_design', 'message', 'status', 'follow_up_date', 'follow_up_time',
     'assigned_to', 'source', 'priority', 'whatsapp_confirmation'
   ];

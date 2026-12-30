@@ -3,6 +3,7 @@ const test = require('node:test');
 const { pool } = require('../src/config/db');
 const {
   getBillingCustomer,
+  getBillingPaymentHistory,
   mapSelectedProducts,
   normalizeBilling,
   normalizeBillingCustomerImport,
@@ -51,6 +52,50 @@ test('billing customer lookup includes outstanding bills and total balance', asy
       'MS-20261207-009',
       'MS-20261206-008'
     ]);
+  } finally {
+    pool.execute = originalExecute;
+  }
+});
+
+test('returns the saved payment history for a bill', async () => {
+  const originalExecute = pool.execute;
+  pool.execute = async (query) => {
+    if (query.includes('SELECT id, total_amount, initial_paid_amount')) {
+      return [[{
+        id: 42,
+        total_amount: 150000,
+        initial_paid_amount: 50000,
+        payment_method: 'Cash',
+        created_at: '2026-12-01 09:00:00'
+      }]];
+    }
+    if (query.includes('FROM billing_payments')) {
+      return [[{
+        id: 3,
+        payment_kind: 'PAYMENT',
+        amount: '25000.00',
+        payment_method: 'UPI',
+        payment_date: '2026-12-02',
+        created_at: '2026-12-02 10:00:00'
+      }]];
+    }
+    throw new Error(`Unexpected payment history query: ${query}`);
+  };
+
+  try {
+    const response = {
+      status(statusCode) { this.statusCode = statusCode; return this; },
+      json(body) { this.body = body; return this; }
+    };
+    let forwardedError;
+    await getBillingPaymentHistory(
+      { params: { id: '42' } },
+      response,
+      (error) => { forwardedError = error; }
+    );
+    assert.equal(forwardedError, undefined);
+    assert.equal(response.body[0].balance_after, 100000);
+    assert.equal(response.body[1].balance_after, 75000);
   } finally {
     pool.execute = originalExecute;
   }
@@ -161,7 +206,7 @@ const exchangeItem = (overrides = {}) => ({
   purity: '22K',
   weight: 4,
   wastage_weight: 2,
-  credit_amount: 1,
+  credit_amount: 2000,
   ...overrides
 });
 
@@ -192,7 +237,18 @@ test('defaults GST to 0% for full-payment billing totals', () => {
   assert.equal(result.billing.gst_amount, 0);
   assert.equal(result.billing.total_amount, 15000);
   assert.equal(result.billing.payment_method, 'Cash');
-  assert.equal(Object.hasOwn(result.billing, 'invoice_no'), false);
+  assert.equal(Object.hasOwn(result.billing, 'manual_bill_no'), false);
+});
+
+test('accepts a trimmed unique manual bill number and rejects invalid values', () => {
+  const result = normalizeBilling(billingInput({ manual_bill_no: '  SHOP-2026-001  ' }));
+  assert.equal(result.error, undefined);
+  assert.equal(result.billing.manual_bill_no, 'SHOP-2026-001');
+  assert.equal(normalizeBilling(billingInput({ manual_bill_no: null })).billing.manual_bill_no, null);
+
+  const invalid = normalizeBilling(billingInput({ manual_bill_no: 'x'.repeat(101) }));
+  assert.match(invalid.error, /manual bill no\. must be 100 characters or fewer/i);
+  assert.match(normalizeBilling(billingInput({ manual_bill_no: 123 })).error, /manual bill no\. must be text/i);
 });
 
 test('stores a valid payment method and rejects unsupported methods', () => {
@@ -282,7 +338,7 @@ test('calculates GST on products before applying exchange credit', () => {
   assert.equal(result.billing.total_amount, 13450);
 });
 
-test('values exchange credit using active daily rate and rejects wastage above weight', () => {
+test('rejects wastage above exchange weight', () => {
   const invalid = normalizeBilling(billingInput({
     payment_type: 'EXCHANGE_GOLD',
     exchanges: [exchangeItem({ weight: 2, wastage_weight: 3 })]
@@ -292,7 +348,6 @@ test('values exchange credit using active daily rate and rejects wastage above w
 
 test('generates an exchange item name when none is provided', () => {
   const unnamedItem = exchangeItem({ product_name: '' });
-  delete unnamedItem.credit_amount;
   const result = normalizeBilling(billingInput({
     payment_type: 'EXCHANGE_GOLD',
     exchanges: [unnamedItem]
@@ -317,10 +372,10 @@ test('accepts a custom exchange product name without a category and preserves it
   assert.equal(result.billing.exchanges[0].category, '');
 });
 
-test('uses the selected metal purity daily rate for exchange credit', () => {
+test('preserves manual exchange credit with a selected metal purity', () => {
   const result = normalizeBilling(billingInput({
     payment_type: 'EXCHANGE_GOLD',
-    exchanges: [exchangeItem({ metal_type: 'Silver', purity: '999', weight: 5, wastage_weight: 1 })]
+    exchanges: [exchangeItem({ metal_type: 'Silver', purity: '999', weight: 5, wastage_weight: 1, credit_amount: 320 })]
   }), currentRates);
   assert.equal(result.error, undefined);
   assert.equal(result.billing.exchanges[0].net_weight, 4);
@@ -328,23 +383,33 @@ test('uses the selected metal purity daily rate for exchange credit', () => {
   assert.equal(result.billing.exchanges[0].weight_unit, 'gram');
 });
 
-test('allows a manually entered exchange rate and calculates the exchange amount from it', () => {
+test('derives exchange rate from the manual amount and net weight', () => {
   const result = normalizeBilling(billingInput({
     payment_type: 'EXCHANGE_GOLD',
-    exchanges: [exchangeItem({ rate_per_unit: 1250 })]
+    exchanges: [exchangeItem({ rate_per_unit: 1250, credit_amount: 1750 })]
   }), currentRates);
   assert.equal(result.error, undefined);
-  assert.equal(result.billing.exchanges[0].rate_per_unit, 1250);
-  assert.equal(result.billing.exchanges[0].credit_amount, 2500);
+  assert.equal(result.billing.exchanges[0].rate_per_unit, 875);
+  assert.equal(result.billing.exchanges[0].credit_amount, 1750);
 });
 
-test('accepts a manual exchange rate when no daily rate is available', () => {
+test('accepts a manual exchange amount without purity or rate', () => {
   const result = normalizeBilling(billingInput({
     payment_type: 'EXCHANGE_GOLD',
-    exchanges: [exchangeItem({ rate_per_unit: 900 })]
-  }));
+    exchanges: [exchangeItem({ purity: '', rate_per_unit: null, credit_amount: 900 })]
+  }), currentRates);
   assert.equal(result.error, undefined);
-  assert.equal(result.billing.exchanges[0].credit_amount, 1800);
+  assert.equal(result.billing.exchanges[0].purity, '');
+  assert.equal(result.billing.exchanges[0].rate_per_unit, 450);
+  assert.equal(result.billing.exchanges[0].credit_amount, 900);
+});
+
+test('requires a positive manual exchange amount', () => {
+  const result = normalizeBilling(billingInput({
+    payment_type: 'EXCHANGE_GOLD',
+    exchanges: [exchangeItem({ credit_amount: '' })]
+  }), currentRates);
+  assert.match(result.error, /exchange amount is required/i);
 });
 
 test('rejects invalid manually entered exchange rates', () => {
@@ -401,7 +466,7 @@ test('rejects discounts above subtotal but returns cash for excess exchange cred
   const result = normalizeBilling(billingInput({
     discount_amount: 14000,
     payment_type: 'EXCHANGE_GOLD',
-    exchanges: [exchangeItem({ weight: 10, wastage_weight: 2 })]
+    exchanges: [exchangeItem({ weight: 10, wastage_weight: 2, credit_amount: 8000 })]
   }), currentRates);
   assert.equal(result.error, undefined);
   assert.equal(result.billing.cash_refund_amount, 7000);
@@ -413,7 +478,7 @@ test('records exchange value above the full bill subtotal as a cash refund', () 
     products: [{ product_name: 'Gold chain', category: 'Chain', purity: '22K', price: 10000 }],
     payment_type: 'EXCHANGE_GOLD',
     gst_rate: 3,
-    exchanges: [exchangeItem({ weight: 50, wastage_weight: 0 })]
+    exchanges: [exchangeItem({ weight: 50, wastage_weight: 0, credit_amount: 50000 })]
   }), currentRates);
 
   assert.equal(result.error, undefined);
@@ -431,7 +496,7 @@ test('calculates GST on discounted product value when exchange credit exceeds th
     discount_amount: 316,
     payment_type: 'EXCHANGE_GOLD',
     gst_rate: 6,
-    exchanges: [exchangeItem({ weight: 700, wastage_weight: 0 })]
+    exchanges: [exchangeItem({ weight: 700, wastage_weight: 0, credit_amount: 700000 })]
   }), currentRates);
 
   assert.equal(result.error, undefined);
@@ -462,7 +527,7 @@ test('rejects invalid GST rates', () => {
 test('accepts exchange equal to subtotal and still requires an exchange item', () => {
   const exact = normalizeBilling(billingInput({
     payment_type: 'EXCHANGE_GOLD',
-    exchanges: [exchangeItem({ weight: 15, wastage_weight: 0 })]
+    exchanges: [exchangeItem({ weight: 15, wastage_weight: 0, credit_amount: 15000 })]
   }), currentRates);
   assert.equal(exact.error, undefined);
   assert.equal(exact.billing.cash_refund_amount, 0);

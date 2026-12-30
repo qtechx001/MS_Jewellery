@@ -43,7 +43,6 @@ const TABS = [
   { id: "pending-loans", label: "Pending Loans" },
   { id: "overdue-loans", label: "Overdue Loans" },
   { id: "billing", label: "Billing Reports" },
-  { id: "dealers", label: "Dealers" },
   { id: "completed-loans", label: "Completed Loans" }
 ];
 
@@ -198,60 +197,6 @@ const REPORT_CONFIG = {
       { key: "balance_due", label: "Balance Due", type: "currency" }
     ]
   },
-  dealers: {
-    title: "Dealer Reports",
-    description: "Dealer account balances, purchases, payments, and overdue invoices.",
-    metrics: [
-      ["dealer_count", "Total Dealers", "count", "FileText"],
-      ["active_count", "Active Dealers", "count", "Check"],
-      ["payable_balance", "Total Payables", "currency", "Wallet"],
-      ["overdue_amount", "Overdue Invoices", "currency", "ShieldAlert"]
-    ],
-    columns: [
-      { key: "dealer_code", label: "Dealer Code" },
-      { key: "name", label: "Dealer Name" },
-      { key: "category_name", label: "Category" },
-      { key: "contact_person", label: "Contact Person" },
-      { key: "phone", label: "Phone" },
-      { key: "status", label: "Status" },
-      { key: "credit_limit", label: "Credit Limit", type: "currency" },
-      { key: "payable_balance", label: "Payable Balance", type: "currency" },
-      { key: "receivable_balance", label: "Receivable Balance", type: "currency" },
-      { key: "purchase_count", label: "Invoices", type: "count" },
-      { key: "purchase_total", label: "Purchases", type: "currency" },
-      { key: "payment_total", label: "Payments", type: "currency" },
-      { key: "outstanding_amount", label: "Outstanding", type: "currency" },
-      { key: "overdue_amount", label: "Overdue", type: "currency" }
-    ],
-    exportColumns: [
-      { key: "dealer_code", label: "Dealer Code" },
-      { key: "name", label: "Dealer Name" },
-      { key: "category_name", label: "Category" },
-      { key: "contact_person", label: "Contact Person" },
-      { key: "phone", label: "Phone" },
-      { key: "alternate_phone", label: "Alternate Phone" },
-      { key: "email", label: "Email" },
-      { key: "gstin", label: "GSTIN" },
-      { key: "status", label: "Status" },
-      { key: "opening_balance_side", label: "Opening Balance Side" },
-      { key: "credit_limit", label: "Credit Limit", type: "currency" },
-      { key: "payment_terms_days", label: "Payment Terms (Days)", type: "count" },
-      { key: "payable_balance", label: "Payable Balance", type: "currency" },
-      { key: "receivable_balance", label: "Receivable Balance", type: "currency" },
-      { key: "purchase_count", label: "Invoice Count", type: "count" },
-      { key: "purchase_total", label: "Purchase Total", type: "currency" },
-      { key: "payment_count", label: "Payment Count", type: "count" },
-      { key: "payment_total", label: "Payment Total", type: "currency" },
-      { key: "outstanding_amount", label: "Outstanding Amount", type: "currency" },
-      { key: "overdue_invoice_count", label: "Overdue Invoice Count", type: "count" },
-      { key: "overdue_amount", label: "Overdue Amount", type: "currency" },
-      { key: "last_purchase_date", label: "Last Purchase Date", type: "date" },
-      { key: "last_payment_date", label: "Last Payment Date", type: "date" },
-      { key: "notes", label: "Notes" },
-      { key: "created_at", label: "Dealer Created", type: "date" },
-      { key: "updated_at", label: "Last Updated", type: "date" }
-    ]
-  },
   "completed-loans": {
     title: "Completed Loans",
     description: "Loans settled and completed through the recorded gold-release workflow.",
@@ -276,7 +221,6 @@ const REPORT_CONFIG = {
 
 const ICONS = { FileText, Wallet, CircleDollarSign, ShieldAlert, Check };
 const LOAN_STATUS_OPTIONS = ["Active", "Pending", "Processing", "Suspended", "Inactive", "Completed"];
-const DEALER_STATUS_OPTIONS = ["Active", "Inactive", "On Hold"];
 const BILLING_STATUS_OPTIONS = ["Received", "Refunded", "Pending"];
 const PAYMENT_METHODS = ["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"];
 
@@ -742,10 +686,6 @@ export default function Reports() {
       navigate(`/admin/billings?billId=${encodeURIComponent(row.bill_id)}`);
       return;
     }
-    if (activeTab === "dealers") {
-      navigate("/admin/dealers");
-      return;
-    }
     navigate(`/admin/loans/details/${row.id}`);
   };
 
@@ -809,7 +749,7 @@ export default function Reports() {
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200">Business Overview</p>
             <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Reports</h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/75">
-              Review loan, billing and dealer activity, then export or share your reports.
+              Review loan and billing activity, then export or share your reports.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -843,9 +783,9 @@ export default function Reports() {
           </div>
         </div>
         <label className="relative w-full xl:w-64 xl:shrink-0">
-          <span className="sr-only">{activeTab === "dealers" ? "Search dealer name, contact, phone, or code" : "Search customer name, mobile, or loan ID"}</span>
+          <span className="sr-only">Search customer name, mobile, or loan ID</span>
           <Search aria-hidden="true" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder={activeTab === "dealers" ? "Dealer, contact, phone or code" : "Customer, mobile, loan or bill ID"} className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+          <input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Customer, mobile, loan or bill ID" className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
         </label>
         <div className="grid w-full min-w-0 gap-3 sm:grid-cols-2 xl:flex-1 xl:flex xl:flex-wrap xl:items-center">
           <DateRangeFilter
@@ -862,21 +802,12 @@ export default function Reports() {
             }}
             className="min-w-0 sm:col-span-2 xl:min-w-[360px] xl:flex-1"
           />
-          {activeTab !== "billing" && activeTab !== "dealers" && (
+          {activeTab !== "billing" && (
             <label>
               <span className="sr-only">Loan status</span>
               <CustomSelect value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
                 <option value="">All statuses</option>
                 {LOAN_STATUS_OPTIONS.map((status) => <option key={status} value={status}>{status}</option>)}
-              </CustomSelect>
-            </label>
-          )}
-          {activeTab === "dealers" && (
-            <label>
-              <span className="sr-only">Dealer status</span>
-              <CustomSelect value={filters.status} onChange={(event) => updateFilter("status", event.target.value)} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100">
-                <option value="">All dealer statuses</option>
-                {DEALER_STATUS_OPTIONS.map((status) => <option key={status} value={status}>{status}</option>)}
               </CustomSelect>
             </label>
           )}

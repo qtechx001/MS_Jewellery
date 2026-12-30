@@ -45,7 +45,7 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
             loading={eager ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
         </Link>
         <span className="absolute left-2.5 top-2.5 max-w-[70%] truncate rounded-full bg-surface-card px-3 py-1 text-[9px] font-bold uppercase tracking-wide text-brand-blue-dark shadow-sm sm:text-[10px]">
@@ -116,6 +116,13 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
                 {discount}% OFF
               </span>
             </>
+          )}
+        </div>
+        <div className="mt-1.5 flex h-7 items-start">
+          {product.show_making_charge_note && (
+            <p className="line-clamp-2 w-fit rounded-md bg-brand-orange-light/20 px-2 py-1 text-[9px] font-semibold leading-tight text-brand-blue-dark sm:text-[10px]">
+              Making charges start from 3% to 5%
+            </p>
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiAlertCircle, FiCheck, FiCheckCircle, FiChevronLeft, FiChevronRight, FiCreditCard, FiEdit2, FiEye, FiGrid, FiLayers, FiList, FiPlus, FiPrinter, FiRefreshCw, FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { FiAlertCircle, FiCheck, FiCheckCircle, FiChevronLeft, FiChevronRight, FiCreditCard, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiLayers, FiList, FiPlus, FiPrinter, FiRefreshCw, FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import { printLoanAgreement } from "./loanPrint";
@@ -13,6 +13,7 @@ import useAdminCachedList, { invalidateAdminListCache } from "../useAdminCachedL
 import LoanStickerPrintModal from "./LoanStickerPrintModal";
 import { LoanPaymentModal } from "./LoanRenewal";
 import { GoldReleaseModal } from "./GoldRelease";
+import { downloadLoansExcel, downloadLoansPdf } from "./loanExport";
 
 const rateText = (value) => {
   if (value == null || value === "") return "—";
@@ -260,6 +261,21 @@ export default function AllLoans() {
   const totalPages = Math.max(1, Math.ceil(filteredLoans.length / pageSize));
   const activePage = Math.min(currentPage, totalPages);
   const paginatedLoans = filteredLoans.slice((activePage - 1) * pageSize, activePage * pageSize);
+  const exportFilters = { dateRange, statusFilter, searchTerm };
+  const handleLoanExport = (format) => {
+    if (filteredLoans.length === 0) {
+      toast.error("There are no matching loans to export.");
+      return;
+    }
+    try {
+      const exportLoans = filteredLoans.map((loan) => ({ ...loan, export_status: displayStatus(loan) }));
+      if (format === "excel") downloadLoansExcel(exportLoans, exportFilters);
+      else downloadLoansPdf(exportLoans, exportFilters);
+    } catch (error) {
+      console.error(`Failed to export loans as ${format}:`, error);
+      toast.error(error.message || `Could not export loans as ${format.toUpperCase()}.`);
+    }
+  };
   const payableLoans = loans.filter((loan) => loan.loan_status === "Active"
     && loan.release_status !== "Released");
   const selectedCustomerLoans = payableLoans.filter((loan) => customerKey(loan) === selectedPayCustomerId);
@@ -381,7 +397,13 @@ export default function AllLoans() {
             <option value="All">All Statuses</option>
             {["Active", "Incomplete Loan", "Suspended", "Awaiting Gold Release", "Inactive", "Completed", "Pending"].map((status) => <option key={status} value={status}>{status}</option>)}
           </CustomSelect>
-        <div className="col-span-2 flex justify-end sm:ml-auto sm:col-span-1">
+        <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:ml-auto sm:col-span-1">
+          <button type="button" disabled={loading || filteredLoans.length === 0} onClick={() => handleLoanExport("excel")} aria-label={`Export ${filteredLoans.length} matching loans to Excel`} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50">
+            <FiDownload size={14} /> Excel
+          </button>
+          <button type="button" disabled={loading || filteredLoans.length === 0} onClick={() => handleLoanExport("pdf")} aria-label={`Export ${filteredLoans.length} matching loans to PDF`} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50">
+            <FiFileText size={14} /> PDF
+          </button>
           <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1">
             <button type="button" onClick={() => setViewMode("table")} aria-label="List view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2.5 transition-all ${viewMode === "table" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiList size={17} /></button>
             <button type="button" onClick={() => setViewMode("grid")} aria-label="Card view" aria-pressed={viewMode === "grid"} className={`rounded-lg p-2.5 transition-all ${viewMode === "grid" ? "bg-[#0A416E] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><FiGrid size={17} /></button>

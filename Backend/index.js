@@ -14,7 +14,6 @@ const { initializeBannerModule } = require('./src/modules/bannerModule');
 const { initializeGoldRateModule } = require('./src/modules/goldRateModule');
 const { initializeVideoModule } = require('./src/modules/videoModule');
 const { initializeReviewModule } = require('./src/modules/reviewModule');
-const { initializeDealerModule } = require('./src/modules/dealerModule');
 const { initializeStoreModule } = require('./src/modules/storeModule');
 const { initializeBillingModule } = require('./src/modules/billingModule');
 const { initializeReceiptSettingsModule } = require('./src/modules/receiptSettingsModule');
@@ -98,7 +97,6 @@ async function startServer() {
   await initializeGoldRateModule();
   await initializeVideoModule();
   await initializeReviewModule();
-  await initializeDealerModule();
   await initializeStoreModule();
   await initializeTackOrderModule();
   await initializeBillingModule();

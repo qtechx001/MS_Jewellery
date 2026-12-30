@@ -592,7 +592,6 @@ const Users = () => {
                                 <CustomSelect name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#1687C8]">
                                     <option value="user">Customer</option>
                                     <option value="manager">Manager</option>
-                                    <option value="dealer">Dealer</option>
                                     <option value="admin">Admin</option>
                                 </CustomSelect>
                             </label>

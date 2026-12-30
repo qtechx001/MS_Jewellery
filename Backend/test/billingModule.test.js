@@ -6,8 +6,10 @@ const {
   createBillingFromTackOrder,
   getBillingOutstandingBillsForCustomer,
   initializeBillingModule,
+  listBillingPaymentHistory,
   markExistingBillsCollectedOnce,
   renumberInvoicesGloballyOnce,
+  separateManualBillNumbersOnce,
   recordBillingPayment,
   repairTakeOrderAdvanceBalancesOnce,
   updateBilling
@@ -44,18 +46,22 @@ test('billing startup adds the missing take-order link column and index', async 
   const originalQuery = pool.query;
   const originalGetConnection = pool.getConnection;
   const queries = [];
+  const migrationQueries = [];
   pool.query = async (query) => {
     queries.push(query);
     if (query.startsWith('SHOW COLUMNS FROM billings LIKE')) {
       const [, column] = query.match(/LIKE '([^']+)'/);
-      return [['tack_order_id', 'cash_refund_amount'].includes(column) ? [] : [{ Field: column }]];
+      return [['tack_order_id', 'cash_refund_amount', 'initial_paid_amount', 'manual_bill_no'].includes(column) ? [] : [{ Field: column }]];
     }
     if (query.startsWith('SHOW INDEX FROM billings')) return [[]];
     return [[]];
   };
   pool.getConnection = async () => ({
     beginTransaction: async () => {},
-    execute: async () => [{ affectedRows: 0 }],
+    execute: async (query, values = []) => {
+      migrationQueries.push(query);
+      return [{ affectedRows: values[0] === 'backfill-billing-initial-paid-amount-v1' ? 1 : 0 }];
+    },
     commit: async () => {},
     rollback: async () => {},
     release: () => {}
@@ -64,9 +70,13 @@ test('billing startup adds the missing take-order link column and index', async 
   try {
     await initializeBillingModule();
     assert.ok(queries.some((query) => query.includes('CREATE TABLE IF NOT EXISTS billing_invoice_global_sequence')));
+    assert.ok(queries.some((query) => query.includes('ALTER TABLE billings ADD COLUMN initial_paid_amount')));
     assert.ok(queries.some((query) => query.includes('tack_order_id BIGINT UNSIGNED NULL')));
     assert.ok(queries.some((query) => query.includes('cash_refund_amount DECIMAL(12,2)')));
     assert.ok(queries.some((query) => query.includes('CREATE INDEX idx_billings_tack_order_id')));
+    assert.ok(queries.some((query) => query.includes('ALTER TABLE billings ADD COLUMN manual_bill_no VARCHAR(100)')));
+    assert.ok(queries.some((query) => query.includes('CREATE UNIQUE INDEX uq_billings_manual_bill_no')));
+    assert.ok(migrationQueries.some((query) => query.includes('SET b.initial_paid_amount = LEAST')));
   } finally {
     pool.query = originalQuery;
     pool.getConnection = originalGetConnection;
@@ -143,7 +153,53 @@ test('all invoice numbers share a global sequence across dates', async () => {
   }
 });
 
-test('new bills are saved as fully collected without creating payment entries', async () => {
+test('legacy manual invoice values move to the separate manual bill number field', async () => {
+  const originalGetConnection = pool.getConnection;
+  const updates = [];
+  const references = [];
+  let sequence = 8;
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    execute: async (query, values = []) => {
+      if (query.includes('INSERT IGNORE INTO billing_migrations')) return [{ affectedRows: 1 }];
+      if (query.includes('SELECT id, invoice_no FROM billings')) {
+        return [[{ id: 82, invoice_no: '001' }]];
+      }
+      if (query.includes('INSERT INTO billing_invoice_global_sequence')) {
+        sequence += 1;
+        return [{ affectedRows: 1 }];
+      }
+      if (query.includes('SELECT last_sequence FROM billing_invoice_global_sequence')) {
+        return [[{ last_sequence: sequence }]];
+      }
+      if (query.includes('SELECT id FROM billings WHERE invoice_no = ?')) return [[]];
+      if (query.startsWith('UPDATE billings SET manual_bill_no')) {
+        updates.push(values);
+        return [{ affectedRows: 1 }];
+      }
+      if (query.startsWith('UPDATE fund_transactions SET related_reference')) {
+        references.push(values);
+        return [{ affectedRows: 1 }];
+      }
+      throw new Error(`Unexpected manual bill number migration query: ${query}`);
+    },
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {}
+  });
+
+  try {
+    await separateManualBillNumbersOnce();
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0][0], '001');
+    assert.match(updates[0][1], /^MS-\d{8}-009$/);
+    assert.deepEqual(references, [[updates[0][1], '001']]);
+  } finally {
+    pool.getConnection = originalGetConnection;
+  }
+});
+
+test('new bills retain their initial collected amount without requiring a payment account', async () => {
   const originalGetConnection = pool.getConnection;
   const originalExecute = pool.execute;
   const insertedBills = [];
@@ -161,7 +217,7 @@ test('new bills are saved as fully collected without creating payment entries', 
       if (query.includes('SELECT last_sequence FROM billing_invoice_global_sequence')) {
         return [[{ last_sequence: invoiceSequence }]];
       }
-      if (query.includes('SELECT user_id, name, phone, email, address, role')) {
+      if (query.includes('SELECT user_id, name, phone, alternate_phone, email, address, role')) {
         return [savedCustomer ? [savedCustomer] : []];
       }
       if (query.includes('SELECT user_id FROM users WHERE email = ? LIMIT 1')) return [[]];
@@ -172,18 +228,20 @@ test('new bills are saved as fully collected without creating payment entries', 
           name: values[1],
           email: values[2],
           phone: values[3],
-          address: values[5],
+          alternate_phone: values[4],
+          address: values[6],
           role: 'user',
           status: 'Inactive'
         };
         return [{ insertId: 17 }];
       }
-      if (query.includes('UPDATE users SET name = ?, email = ?, address = ?')) {
+      if (query.includes('UPDATE users SET name = ?, alternate_phone = ?, email = ?, address = ?')) {
         savedCustomer = {
           ...savedCustomer,
           name: values[0],
-          email: values[1],
-          address: values[2]
+          alternate_phone: values[1],
+          email: values[2],
+          address: values[3]
         };
         return [{ affectedRows: 1 }];
       }
@@ -205,10 +263,12 @@ test('new bills are saved as fully collected without creating payment entries', 
       return [[{
         id,
         invoice_no: insertedValues[0],
+        manual_bill_no: insertedValues[16],
         user_id: insertedValues[14],
         payment_method: insertedValues[5],
         total_amount: insertedValues[10],
         paid_amount: insertedValues[11],
+        initial_paid_amount: insertedValues[15],
         balance_due: insertedValues[12],
         cash_refund_amount: insertedValues[13]
       }]];
@@ -235,11 +295,16 @@ test('new bills are saved as fully collected without creating payment entries', 
     };
     const bill = await createBilling(billInput);
     const secondBill = await createBilling(billInput);
+    const manualBill = await createBilling({ ...billInput, manual_bill_no: 'SHOP-2026-001' });
 
     assert.match(insertedBills[0][0], /^MS-\d{8}-001$/);
     assert.match(insertedBills[1][0], /^MS-\d{8}-002$/);
+    assert.match(insertedBills[2][0], /^MS-\d{8}-003$/);
+    assert.equal(insertedBills[2][16], 'SHOP-2026-001');
     assert.equal(bill.invoice_no, insertedBills[0][0]);
     assert.equal(secondBill.invoice_no, insertedBills[1][0]);
+    assert.equal(manualBill.invoice_no, insertedBills[2][0]);
+    assert.equal(manualBill.manual_bill_no, 'SHOP-2026-001');
     assert.equal(insertedBills[0][5], 'UPI');
     assert.equal(insertedBills[0][6], 'exclusive');
     assert.equal(insertedBills[0][10], 250);
@@ -247,6 +312,7 @@ test('new bills are saved as fully collected without creating payment entries', 
     assert.equal(insertedBills[0][12], 0);
     assert.equal(insertedBills[0][13], 0);
     assert.equal(insertedBills[0][14], 17);
+    assert.equal(insertedBills[0][15], 250);
     assert.equal(insertedUsers.length, 1);
     assert.equal(savedCustomer.name, 'New Customer');
     assert.equal(savedCustomer.phone, '9876543210');
@@ -255,6 +321,7 @@ test('new bills are saved as fully collected without creating payment entries', 
     assert.equal(bill.user_id, 17);
     assert.equal(bill.payment_method, 'UPI');
     assert.equal(bill.paid_amount, 250);
+    assert.equal(bill.initial_paid_amount, 250);
     assert.equal(bill.balance_due, 0);
     assert.equal(bill.cash_refund_amount, 0);
   } finally {
@@ -263,15 +330,66 @@ test('new bills are saved as fully collected without creating payment entries', 
   }
 });
 
-test('bill edits persist the selected payment method', async () => {
+test('payment history shows the initial payment and each collection balance', async () => {
   const originalExecute = pool.execute;
-  let updateValues;
   pool.execute = async (query, values) => {
-    if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
-    if (query.startsWith('UPDATE billings')) {
-      updateValues = values;
-      return [{ affectedRows: 1 }];
+    if (query.includes('SELECT id, total_amount, initial_paid_amount')) {
+      assert.deepEqual(values, [42]);
+      return [[{
+        id: 42,
+        total_amount: 150000,
+        initial_paid_amount: 50000,
+        payment_method: 'UPI',
+        created_at: '2026-12-01 09:00:00'
+      }]];
     }
+    if (query.includes('FROM billing_payments')) {
+      assert.deepEqual(values, [42]);
+      return [[
+        { id: 1, payment_kind: 'PAYMENT', amount: '25000.00', payment_method: 'Cash', payment_date: '2026-12-02 10:00:00' },
+        { id: 2, payment_kind: 'PAYMENT', amount: '50000.00', payment_method: 'Card', payment_date: '2026-12-03 11:00:00' }
+      ]];
+    }
+    throw new Error(`Unexpected payment history query: ${query}`);
+  };
+
+  try {
+    const history = await listBillingPaymentHistory(42);
+    assert.deepEqual(history.map(({ source, amount, balance_after }) => ({ source, amount, balance_after })), [
+      { source: 'INITIAL', amount: 50000, balance_after: 100000 },
+      { source: 'RECORDED', amount: 25000, balance_after: 75000 },
+      { source: 'RECORDED', amount: 50000, balance_after: 25000 }
+    ]);
+  } finally {
+    pool.execute = originalExecute;
+  }
+});
+
+test('bill edits persist the selected payment method', async () => {
+  const originalGetConnection = pool.getConnection;
+  const originalExecute = pool.execute;
+  let updateQuery;
+  let updateValues;
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    execute: async (query, values) => {
+      if (query.includes('FROM billings WHERE id = ? FOR UPDATE')) {
+        return [[{ id: 42, paid_amount: 0, initial_paid_amount: 0, tack_order_id: null }]];
+      }
+      if (query.includes('FROM billing_payments')) return [[]];
+      if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
+      if (query.startsWith('UPDATE billings')) {
+        updateQuery = query;
+        updateValues = values;
+        return [{ affectedRows: 1 }];
+      }
+      throw new Error(`Unexpected edit transaction query: ${query}`);
+    },
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {}
+  });
+  pool.execute = async (query) => {
     if (query.includes('FROM billings b') && query.includes('WHERE b.id = ?')) {
       return [[{ id: 42, payment_method: 'Card' }]];
     }
@@ -290,14 +408,123 @@ test('bill edits persist the selected payment method', async () => {
       discount_amount: 0,
       gst_amount: 0,
       total_amount: 250,
-      cash_refund_amount: 100
+      cash_refund_amount: 100,
+      paid_amount: 0
     });
-    assert.equal(updateValues[4], 'Card');
-    assert.equal(updateValues[5], 'inclusive');
-    assert.equal(updateValues[12], 100);
+    assert.equal(updateValues[5], 'Card');
+    assert.equal(updateValues[6], 'inclusive');
+    assert.equal(updateValues[14], 100);
+    assert.match(updateQuery, /initial_paid_amount > 0 THEN payment_method/);
+    assert.doesNotMatch(updateQuery, /initial_paid_amount = \?/);
     assert.equal(bill.payment_method, 'Card');
   } finally {
+    pool.getConnection = originalGetConnection;
     pool.execute = originalExecute;
+  }
+});
+
+test('editing a paid bill preserves payment history and recalculates its due', async () => {
+  const originalGetConnection = pool.getConnection;
+  const originalExecute = pool.execute;
+  let updateValues;
+  let updateQuery;
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    execute: async (query, values) => {
+      if (query.includes('FROM billings WHERE id = ? FOR UPDATE')) {
+        return [[{ id: 42, paid_amount: 125000, initial_paid_amount: 50000, tack_order_id: null }]];
+      }
+      if (query.includes('FROM billing_payments')) {
+        return [[
+          { payment_kind: 'PAYMENT', amount: 25000 },
+          { payment_kind: 'PAYMENT', amount: 50000 }
+        ]];
+      }
+      if (query.includes('FROM loan_customers')) return [[{ user_id: 17 }]];
+      if (query.startsWith('UPDATE billings')) {
+        updateQuery = query;
+        updateValues = values;
+        return [{ affectedRows: 1 }];
+      }
+      throw new Error(`Unexpected paid bill edit query: ${query}`);
+    },
+    commit: async () => {},
+    rollback: async () => {},
+    release: () => {}
+  });
+  pool.execute = async (query) => {
+    if (query.includes('FROM billings b') && query.includes('WHERE b.id = ?')) {
+      return [[{ id: 42, total_amount: 180000, paid_amount: 125000, initial_paid_amount: 50000, balance_due: 55000 }]];
+    }
+    throw new Error(`Unexpected paid bill result query: ${query}`);
+  };
+
+  try {
+    const bill = await updateBilling(42, {
+      customers: [],
+      products: [],
+      exchanges: [],
+      payment_type: 'FULL_PAYMENT',
+      payment_method: 'Card',
+      tax_mode: 'exclusive',
+      sub_total: 180000,
+      discount_amount: 0,
+      gst_amount: 0,
+      total_amount: 180000,
+      cash_refund_amount: 0,
+      paid_amount: 125000
+    });
+
+    assert.equal(updateValues[11], 125000);
+    assert.equal(updateValues[12], 180000);
+    assert.equal(updateValues[13], 125000);
+    assert.match(updateQuery, /initial_paid_amount > 0 THEN payment_method/);
+    assert.doesNotMatch(updateQuery, /initial_paid_amount = \?/);
+    assert.equal(bill.paid_amount, 125000);
+    assert.equal(bill.balance_due, 55000);
+    assert.equal(bill.initial_paid_amount, 50000);
+  } finally {
+    pool.getConnection = originalGetConnection;
+    pool.execute = originalExecute;
+  }
+});
+
+test('paid bill edits cannot reduce the total below an amount already collected', async () => {
+  const originalGetConnection = pool.getConnection;
+  let rolledBack = false;
+  let billUpdated = false;
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    execute: async (query) => {
+      if (query.includes('FROM billings WHERE id = ? FOR UPDATE')) {
+        return [[{ id: 42, paid_amount: 125000, initial_paid_amount: 50000, tack_order_id: null }]];
+      }
+      if (query.includes('FROM billing_payments')) {
+        return [[
+          { payment_kind: 'PAYMENT', amount: 25000 },
+          { payment_kind: 'PAYMENT', amount: 50000 }
+        ]];
+      }
+      if (query.startsWith('UPDATE billings')) {
+        billUpdated = true;
+        return [{ affectedRows: 1 }];
+      }
+      throw new Error(`Unexpected paid bill edit query: ${query}`);
+    },
+    commit: async () => {},
+    rollback: async () => { rolledBack = true; },
+    release: () => {}
+  });
+
+  try {
+    await assert.rejects(
+      updateBilling(42, { total_amount: 100000, paid_amount: 125000, customers: [] }),
+      (error) => error.code === 'BILL_TOTAL_BELOW_COLLECTED_HISTORY'
+    );
+    assert.equal(rolledBack, true);
+    assert.equal(billUpdated, false);
+  } finally {
+    pool.getConnection = originalGetConnection;
   }
 });
 

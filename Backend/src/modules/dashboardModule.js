@@ -1,6 +1,28 @@
 const { pool } = require('../config/db');
 const { addDateRangeCondition } = require('../utils/dateRange');
 
+function firstProductImage(images) {
+  let candidates = images;
+  if (typeof candidates === 'string') {
+    try {
+      candidates = JSON.parse(candidates);
+    } catch {
+      candidates = [candidates];
+    }
+  }
+  if (!Array.isArray(candidates)) candidates = candidates ? [candidates] : [];
+  const image = candidates
+    .map((candidate) => (
+      typeof candidate === 'string'
+        ? candidate
+        : candidate && typeof candidate === 'object'
+          ? candidate.url || candidate.path || candidate.src
+          : ''
+    ))
+    .find((candidate) => typeof candidate === 'string' && candidate.trim());
+  return image ? image.trim() : null;
+}
+
 async function getDashboardData(range = 'month', dateRange = null) {
   try {
     const dateFilter = (column) => {
@@ -178,21 +200,12 @@ async function getDashboardData(range = 'month', dateRange = null) {
     });
 
     const formattedTopProducts = productRows.map((p) => {
-      let img = "/images/categories/necklacecat.png";
-      if (p.images) {
-        try {
-          const parsed = JSON.parse(p.images);
-          if (Array.isArray(parsed) && parsed[0]) img = parsed[0];
-        } catch {
-          if (typeof p.images === 'string' && p.images.length > 2) img = p.images;
-        }
-      }
       return {
         id: p.id,
         name: p.name,
         cat: p.category || "Jewellery",
         price: p.offer_price ?? p.mrp ?? null,
-        img
+        img: firstProductImage(p.images) || "/images/categories/necklacecat.png"
       };
     });
 

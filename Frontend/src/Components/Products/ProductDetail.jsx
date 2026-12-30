@@ -261,12 +261,12 @@ const ProductDetail = () => {
     ["Offer", product.offer != null ? `${product.offer}%` : ""],
     ["Discount", discount ? `${discount}%` : ""],
     ["GST", product.gst_rate != null ? `${product.gst_rate}%` : ""],
-    ["Making charge", product.making_charge != null
+    ["Making charge", Number(product.making_charge) > 0
       ? String(product.making_charge_type).toLowerCase() === "percentage"
         ? `${product.making_charge}%`
         : money(product.making_charge)
       : ""],
-    ["Wastage", product.wastage != null
+    ["Wastage", Number(product.wastage) > 0
       ? String(product.wastage_type).toLowerCase() === "percentage"
         ? `${product.wastage}%`
         : `${product.wastage} g`
@@ -419,9 +419,13 @@ const ProductDetail = () => {
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
               {product.purity && <span>{product.metal_type || "Gold"} ({product.purity})</span>}
               {product.gross_weight != null && <><span>|</span><span>Weight: {product.gross_weight} g</span></>}
-              {product.making_charge != null && <><span>|</span><span>Making Charges: {Number(product.making_charge) === 0 ? "Included" : "Available"}</span></>}
             </div>
             <p className="mt-1 text-xs text-text-muted">Inclusive of applicable taxes</p>
+            {product.show_making_charge_note && (
+              <p className="mt-2 text-sm font-semibold text-brand-orange-dark">
+                Making charges start from 3% to 5%.
+              </p>
+            )}
 
             {variants.length > 0 && (
               <div className="mt-4 space-y-4">

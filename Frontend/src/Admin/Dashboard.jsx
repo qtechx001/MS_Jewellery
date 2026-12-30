@@ -4,6 +4,7 @@ import { formatRateDate } from "../PrivateRouter/goldRateUtils";
 import useGoldRates from "../PrivateRouter/useGoldRates";
 import api from "../api";
 import DateRangeFilter from "./Components/DateRangeFilter";
+import { resolveBackendImageUrl } from "../Components/Home/productDisplay";
 import { formatCurrency } from "../utils/currency";
 import { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -46,12 +47,8 @@ ChartJS.register(
   Filler
 );
 
-const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
-
 const getDashboardImageUrl = (image) => {
-  if (!image) return "/images/categories/necklacecat.png";
-  if (/^(https?:|data:|blob:|\/images\/)/i.test(image)) return image;
-  return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+  return resolveBackendImageUrl(image || "/images/categories/necklacecat.png");
 };
 
 const DEFAULT_DASHBOARD_DATA = {

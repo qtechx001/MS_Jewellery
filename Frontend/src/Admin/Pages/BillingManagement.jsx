@@ -1,6 +1,6 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FiArrowLeft, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiCheckCircle, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiImage, FiPlus, FiPrinter, FiRepeat, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiCheckCircle, FiClock, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiImage, FiPlus, FiPrinter, FiRepeat, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../../api";
@@ -41,13 +41,14 @@ const EMPTY_MANUAL_PRODUCT = {
   stone_weight: "0",
   coolie_charge: "0",
   price_override: "",
+  price_override_touched: false,
   making_charge_type: "Fixed Amount",
   making_charge: "0",
   wastage_type: "Fixed Amount",
   wastage: "0",
   rate_per_gram: ""
 };
-const EMPTY_EXCHANGE = { product_name: "", product_name_ta: "", category: "", metal_type: "Gold", purity: "22K", weight: "", wastage_weight: "", rate_per_unit: "" };
+const EMPTY_EXCHANGE = { product_name: "", product_name_ta: "", category: "", metal_type: "Gold", purity: "22K", weight: "", wastage_weight: "", rate_per_unit: "", credit_amount: "" };
 const PURITY_LABELS = { "999": "24K", "916": "22K", "833": "20K", "750": "18K", "585": "14K" };
 const PAYMENT_METHODS = ["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"];
 const MOBILE_BILL_STEPS = [
@@ -176,6 +177,16 @@ function findItemRate(metalRates, metalType, purity) {
   ));
 }
 
+function getExchangeRate(item) {
+  const weight = Math.round((Number(item.weight) || 0) * 1000) / 1000;
+  const wastageWeight = Math.round((Number(item.wastage_weight) || 0) * 1000) / 1000;
+  const netWeight = Math.round(Math.max(0, weight - wastageWeight) * 1000) / 1000;
+  const amount = Number(item.credit_amount);
+  return netWeight > 0 && Number.isFinite(amount) && amount > 0
+    ? roundCurrency(amount / netWeight)
+    : null;
+}
+
 function createManualProductDraft(metalRates = []) {
   const rate = metalRates.find((item) => item.metal_type === "Gold") || metalRates[0];
   if (!rate) return { ...EMPTY_MANUAL_PRODUCT };
@@ -240,12 +251,9 @@ function ItemFields({ item, onChange, onMetalSelect, metalRates, productNames = 
   ));
   const weightUnit = selectedMetalRate?.rate_unit === "carat" ? "carat" : "g";
   const rateUnit = selectedMetalRate?.rate_unit || "gram";
-  const dailyRate = Number(selectedMetalRate?.rate_per_unit ?? selectedMetalRate?.rate_per_gram) || 0;
-  const enteredRate = Number(item.rate_per_unit) || 0;
   const weight = Math.round((Number(item.weight) || 0) * 1000) / 1000;
   const wastageWeight = Math.round((Number(item.wastage_weight) || 0) * 1000) / 1000;
   const netWeight = Math.round(Math.max(0, weight - wastageWeight) * 1000) / 1000;
-  const exchangeAmount = roundCurrency(netWeight * enteredRate);
 
   return (
     <div className={`grid gap-3 md:grid-cols-2 ${exchange ? "xl:grid-cols-4" : "xl:grid-cols-4"}`}>
@@ -285,12 +293,12 @@ function ItemFields({ item, onChange, onMetalSelect, metalRates, productNames = 
         </label>
       )}
       <label className={labelClass}>
-        {item.metal_type || "Gold"} Purity<span className="ml-1 text-rose-500">*</span>
-        <CustomSelect className={inputClass} value={item.purity} onChange={(event) => {
+        {item.metal_type || "Gold"} Purity
+        <CustomSelect className={inputClass} value={item.purity || ""} onChange={(event) => {
           onChange("purity", event.target.value);
           if (exchange) onChange("rate_per_unit", "");
-        }} required disabled={exchange && purityOptions.length === 0}>
-          {purityOptions.length === 0 && <option value="">No active purity rates</option>}
+        }}>
+          {exchange && <option value="">{purityOptions.length ? "Select purity (optional)" : "No active purity rates"}</option>}
           {purityOptions.map((purity) => <option key={purity}>{purity}</option>)}
         </CustomSelect>
       </label>
@@ -302,14 +310,12 @@ function ItemFields({ item, onChange, onMetalSelect, metalRates, productNames = 
           <TextField
             label={`Rate (₹ / ${rateUnit})`}
             type="number"
-            value={item.rate_per_unit ?? ""}
-            onChange={(value) => onChange("rate_per_unit", value)}
-            required
-            min="1"
-            step="1"
-            placeholder={dailyRate ? `Daily rate: ${dailyRate} (editable)` : "Enter rate manually"}
+            value={getExchangeRate(item) ?? ""}
+            onChange={() => {}}
+            readOnly
+            placeholder="Calculated from amount and net weight"
           />
-          <TextField label="Exchange Amount (₹)" type="number" value={weight > 0 && enteredRate > 0 ? String(exchangeAmount) : ""} onChange={() => {}} readOnly placeholder="Calculated from rate" />
+          <TextField label="Exchange Amount (₹)" type="number" value={item.credit_amount ?? ""} onChange={(value) => onChange("credit_amount", value)} required min="0.01" step="0.01" placeholder="Enter amount manually" />
         </>
       ) : (
         <TextField label="Unit Price (₹)" type="number" value={item.price} onChange={(value) => onChange("price", value)} required min="0" step="1" placeholder="0" />
@@ -668,10 +674,17 @@ export default function BillingManagement() {
     || new URLSearchParams(window.location.search).get("new") === "1");
   const [mobileBillStep, setMobileBillStep] = useState("products");
   const billingFormRef = useRef(null);
+  const productEntrySectionRef = useRef(null);
   const paymentSectionRef = useRef(null);
   const [takeOrderBilling, setTakeOrderBilling] = useState(() => initialTakeOrderBill);
   const [editingBillId, setEditingBillId] = useState(null);
+  const [manualBillNo, setManualBillNo] = useState("");
+  const [editingInitialPaidAmount, setEditingInitialPaidAmount] = useState(0);
   const [viewingBill, setViewingBill] = useState(() => createdTakeOrderBill || null);
+  const [paymentHistoryBill, setPaymentHistoryBill] = useState(null);
+  const [paymentHistory, setPaymentHistory] = useState([]);
+  const [paymentHistoryLoading, setPaymentHistoryLoading] = useState(false);
+  const [paymentHistoryError, setPaymentHistoryError] = useState("");
   const [collectingBill, setCollectingBill] = useState(null);
   const [paymentSaving, setPaymentSaving] = useState(false);
   const [paymentForm, setPaymentForm] = useState({
@@ -852,6 +865,25 @@ export default function BillingManagement() {
       setLoading(false);
     }
   }, [dateRange.startDate, dateRange.endDate, reportBillId]);
+
+  const openPaymentHistory = async (bill) => {
+    setPaymentHistoryBill(normalizeBillPayment(bill));
+    setPaymentHistory([]);
+    setPaymentHistoryError("");
+    setPaymentHistoryLoading(true);
+    try {
+      const { data } = await api.get(`/billings/${bill.id}/payments`);
+      if (!Array.isArray(data)) throw new Error("The server returned an invalid payment history.");
+      setPaymentHistory(data);
+    } catch (error) {
+      console.error("Failed to load billing payment history:", error);
+      const message = error.response?.data?.message || error.message || "Could not load payment history.";
+      setPaymentHistoryError(message);
+      toast.error(message);
+    } finally {
+      setPaymentHistoryLoading(false);
+    }
+  };
 
   const openCollectDue = async (bill) => {
     if (Number(bill.balance_due) <= 0) {
@@ -1076,7 +1108,9 @@ export default function BillingManagement() {
     : manualWastage);
   const manualEstimateReady = manualNetWeight > 0 && manualRate > 0;
   const manualProductPrice = roundCurrency(manualGoldValue + manualCoolieCharge + manualMakingValue + manualWastageValue);
-  const manualPriceOverride = manualProduct.price_override === "" ? null : Number(manualProduct.price_override);
+  const manualPriceOverride = !manualProduct.price_override_touched || manualProduct.price_override === ""
+    ? null
+    : Number(manualProduct.price_override);
   const manualPriceOverrideValid = manualPriceOverride === null
     || (Number.isFinite(manualPriceOverride) && manualPriceOverride >= 0);
   const manualFinalItemTotal = manualPriceOverride === null || !manualPriceOverrideValid
@@ -1085,11 +1119,7 @@ export default function BillingManagement() {
   const exchangeCredit = useMemo(
     () => paymentType === "EXCHANGE_GOLD"
       ? roundCurrency(exchanges.reduce((sum, exchange) => {
-        const weight = Math.round((Number(exchange.weight) || 0) * 1000) / 1000;
-        const wastageWeight = Math.round((Number(exchange.wastage_weight) || 0) * 1000) / 1000;
-        const netWeight = Math.round(Math.max(0, weight - wastageWeight) * 1000) / 1000;
-        const ratePerUnit = Number(exchange.rate_per_unit) || 0;
-        const credit = netWeight * ratePerUnit;
+        const credit = Number(exchange.credit_amount) || 0;
         return sum + (Number.isFinite(credit) ? roundCurrency(credit) : 0);
       }, 0))
       : 0,
@@ -1169,6 +1199,7 @@ export default function BillingManagement() {
       if (!query) return true;
       const searchableValues = [
         bill.invoice_no,
+        bill.manual_bill_no,
         bill.tack_order_no,
         ...decodeArray(bill.customers).flatMap((customer) => [
           customer.name,
@@ -1425,7 +1456,8 @@ export default function BillingManagement() {
                 <div class="shop-meta">
                   ${shopPhone ? `<div><strong>Cell:</strong> ${shopPhone}</div>` : ""}
                   ${shopEmail ? `<div>${shopEmail}</div>` : ""}
-                  <div class="invoice-number">Bill No. ${escapeHtml(bill.invoice_no || "—")}</div>
+                  <div class="invoice-number">Invoice No. ${escapeHtml(bill.invoice_no || "—")}</div>
+                  ${bill.manual_bill_no ? `<div class="invoice-number">Manual Bill No. ${escapeHtml(bill.manual_bill_no)}</div>` : ""}
                 </div>
               </header>
               <div class="document-heading">
@@ -1506,6 +1538,8 @@ export default function BillingManagement() {
     setMobileBillStep("products");
     setTakeOrderBilling(null);
     setEditingBillId(null);
+    setManualBillNo("");
+    setEditingInitialPaidAmount(0);
     clearCustomerLookups();
     setCustomers([{ ...EMPTY_CUSTOMER }]);
     setProducts([]);
@@ -1542,6 +1576,8 @@ export default function BillingManagement() {
     setMobileBillStep("products");
     clearCustomerLookups();
     setEditingBillId(bill.id);
+    setManualBillNo(bill.manual_bill_no || "");
+    setEditingInitialPaidAmount(Number(bill.initial_paid_amount) || 0);
     setCustomers(billCustomers.length
       ? billCustomers.map((customer) => ({ ...EMPTY_CUSTOMER, ...customer }))
       : [{ ...EMPTY_CUSTOMER }]);
@@ -1558,7 +1594,8 @@ export default function BillingManagement() {
       ...exchange,
       weight: String(exchange.weight ?? ""),
       wastage_weight: String(exchange.wastage_weight ?? ""),
-      rate_per_unit: String(exchange.rate_per_unit ?? "")
+      rate_per_unit: exchange.rate_per_unit == null ? "" : String(exchange.rate_per_unit),
+      credit_amount: String(exchange.credit_amount ?? "")
     })));
     setPaymentType(bill.payment_type);
     setPaymentMethod(PAYMENT_METHODS.includes(bill.payment_method) ? bill.payment_method : "Cash");
@@ -1708,6 +1745,7 @@ export default function BillingManagement() {
       stone_weight: String(product.stone_weight ?? "0"),
       coolie_charge: String(product.coolie_charge ?? "0"),
       price_override: product.price_override == null ? "" : String(product.price_override),
+      price_override_touched: product.price_override != null,
       making_charge_type: product.making_charge_type || "Fixed Amount",
       making_charge: String(product.making_charge ?? "0"),
       wastage_type: product.wastage_type || "Fixed Amount",
@@ -1716,6 +1754,8 @@ export default function BillingManagement() {
     });
     setEditingManualProductIndex(index);
     setProductEntryMode("manual");
+    setMobileBillStep("products");
+    productEntrySectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const removeProduct = (index) => {
@@ -1786,7 +1826,8 @@ export default function BillingManagement() {
       price_override: manualPriceOverride,
       price: manualFinalItemTotal
     };
-    if (editingManualProductIndex === null) {
+    const isEditingProduct = editingManualProductIndex !== null;
+    if (!isEditingProduct) {
       setProducts((rows) => [...rows, item]);
     } else {
       setProducts((rows) => rows.map((row, index) => (
@@ -1800,7 +1841,9 @@ export default function BillingManagement() {
       purity: current.purity,
       rate_per_gram: current.rate_per_gram
     }));
-    toast.success(`${item.product_name} added to bill.`);
+    toast.success(isEditingProduct
+      ? `${item.product_name} updated in bill.`
+      : `${item.product_name} added to bill.`);
   };
 
   const saveBill = async (event) => {
@@ -1827,14 +1870,11 @@ export default function BillingManagement() {
       toast.error("Enter a valid weight and wastage weight for each exchange item.");
       return;
     }
-    if (paymentType === "EXCHANGE_GOLD" && exchanges.some((exchange) => {
-      const currentRate = findItemRate(metalRates, exchange.metal_type, exchange.purity);
-      const rate = exchange.rate_per_unit === "" || exchange.rate_per_unit == null
-        ? Number(currentRate?.rate_per_unit ?? currentRate?.rate_per_gram)
-        : Number(exchange.rate_per_unit);
-      return !Number.isFinite(rate) || rate <= 0;
-    })) {
-      toast.error("Enter a valid rate for each exchange item.");
+    if (paymentType === "EXCHANGE_GOLD" && exchanges.some((exchange) => (
+      !Number.isFinite(Number(exchange.credit_amount))
+      || Number(exchange.credit_amount) <= 0
+    ))) {
+      toast.error("Enter a valid exchange amount for each exchange item.");
       return;
     }
     if (takeOrderBilling && exchangeCredit > subtotal) {
@@ -1891,14 +1931,13 @@ export default function BillingManagement() {
             purity: exchange.purity,
             weight: Number(exchange.weight),
             wastage_weight: Number(exchange.wastage_weight || 0),
-            rate_per_unit: Number(exchange.rate_per_unit === "" || exchange.rate_per_unit == null
-              ? findItemRate(metalRates, exchange.metal_type, exchange.purity)?.rate_per_unit
-                ?? findItemRate(metalRates, exchange.metal_type, exchange.purity)?.rate_per_gram
-              : exchange.rate_per_unit)
+            rate_per_unit: getExchangeRate(exchange),
+            credit_amount: Number(exchange.credit_amount)
           }))
           : [],
         payment_type: paymentType,
         payment_method: paymentMethod,
+        ...(!takeOrderBilling ? { manual_bill_no: manualBillNo.trim() || null } : {}),
         gst_rate: gstRate,
         tax_mode: taxMode,
         discount_amount: discountAmount,
@@ -2102,21 +2141,22 @@ export default function BillingManagement() {
                 <thead className="bg-[#004069] text-xs uppercase tracking-wide text-white">
                   <tr>
                     <th className="px-4 py-4">S.No.</th>
-                    <th className="px-4 py-4">Invoice</th>
+                    <th className="px-4 py-4">Invoice No.</th>
+                    <th className="px-4 py-4">Manual Bill No.</th>
                     <th className="px-4 py-4">Customer(s)</th>
                     <th className="px-4 py-4">Items</th>
                     <th className="px-4 py-4">Payment Type</th>
                     <th className="px-4 py-4">Date</th>
                     <th className="text-right px-4 py-4">Total</th>
                     <th className="text-right px-4 py-4">Paid / Due</th>
-                    <th className="text-right px-4 py-4">Actions</th>
+                    <th className="min-w-[160px] text-right px-4 py-4">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {loading ? (
-                    <tr><td colSpan="9" className="text-center text-sm text-slate-500 px-4 py-4">Loading bills...</td></tr>
+                    <tr><td colSpan="10" className="text-center text-sm text-slate-500 px-4 py-4">Loading bills...</td></tr>
                   ) : visibleBills.length === 0 ? (
-                    <tr><td colSpan="9" className="text-center text-sm text-slate-500 px-4 py-4">{bills.length === 0 ? "No bills yet. Create your first bill." : "No bills match your search or payment filter."}</td></tr>
+                    <tr><td colSpan="10" className="text-center text-sm text-slate-500 px-4 py-4">{bills.length === 0 ? "No bills yet. Create your first bill." : "No bills match your search or payment filter."}</td></tr>
                   ) : paginatedBills.map((bill, index) => {
                     const billCustomers = decodeArray(bill.customers);
                     const billProducts = decodeArray(bill.products);
@@ -2128,6 +2168,9 @@ export default function BillingManagement() {
                           {bill.tack_order_no && (
                             <p className="mt-1 text-xs font-semibold text-emerald-700">Take Order: {bill.tack_order_no}</p>
                           )}
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className="font-semibold text-slate-700">{bill.manual_bill_no || "—"}</span>
                         </td>
                         <td className="text-slate-700 px-4 py-4">
                           {billCustomers.map((customer) => customer.name).filter(Boolean).join(", ") || "Guest Customer"}
@@ -2157,9 +2200,13 @@ export default function BillingManagement() {
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-4">
-                          <div className="flex justify-end gap-1">
+                        <td className="min-w-[160px] whitespace-nowrap px-4 py-4">
+                          <div className="flex flex-nowrap justify-end gap-0.5">
                             <button type="button" onClick={() => setViewingBill(bill)} className="rounded-md p-2 text-sky-700 hover:bg-sky-50" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
+                            <button type="button" onClick={() => openPaymentHistory(bill)} className="rounded-md p-2 text-emerald-700 hover:bg-emerald-50" aria-label={`View payment history for ${bill.invoice_no}`} title="Payment history"><FiClock /></button>
+                            {bill.tack_order_id == null && (
+                              <button type="button" onClick={() => editBill(bill)} className="rounded-md p-2 text-[#004069] hover:bg-sky-50" aria-label={`Edit bill ${bill.invoice_no}`} title="Edit bill"><FiEdit2 /></button>
+                            )}
                             <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[#004069] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
                             {bill.tack_order_id == null && <button type="button" onClick={() => deleteBill(bill)} className="rounded-md p-2 text-rose-600 hover:bg-rose-50" aria-label={`Delete bill ${bill.invoice_no}`} title="Delete"><FiTrash2 /></button>}
                           </div>
@@ -2247,6 +2294,19 @@ export default function BillingManagement() {
             })}
           </ol>
 
+          {!takeOrderBilling && (
+            <section className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+              <TextField
+                label="Manual Bill No. (optional and unique)"
+                value={manualBillNo}
+                onChange={setManualBillNo}
+                maxLength={100}
+                placeholder="Enter your unique manual bill number"
+              />
+              <p className="mt-1 text-xs text-slate-500">This is stored separately from the automatically generated Invoice No. Leave blank if you do not use a manual number.</p>
+            </section>
+          )}
+
           <div className="contents lg:grid lg:items-start lg:gap-5 lg:grid-cols-2">
             <section className={`${mobileStepVisibility("customer")} order-5 space-y-4 rounded-xl border border-slate-100 bg-white p-5 shadow-sm lg:order-none`}>
               <div className="flex items-center gap-4">
@@ -2297,7 +2357,7 @@ export default function BillingManagement() {
                           <ul className="mt-1 space-y-0.5">
                             {customerOutstandingBalances[phoneDigits(customer.phone)].bills.slice(0, 3).map((bill) => (
                               <li key={bill.invoice_no}>
-                                {bill.invoice_no}: {currency(bill.balance_due)} due
+                                {bill.invoice_no}{bill.manual_bill_no ? ` · Manual Bill No. ${bill.manual_bill_no}` : ""}: {currency(bill.balance_due)} due
                               </li>
                             ))}
                           </ul>
@@ -2352,10 +2412,14 @@ export default function BillingManagement() {
               </section>
             ) : (
               <div className={`${mobileStepVisibility("products")} order-1 space-y-4 lg:order-none`}>
-                <section className="flex min-h-[300px] flex-col space-y-4 rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+                <section ref={productEntrySectionRef} className="scroll-mt-24 flex min-h-[300px] flex-col space-y-4 rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
                   <div>
-                    <h2 className="font-bold text-slate-900">Add Product</h2>
-                    <p className="text-xs text-slate-500">Choose a catalog product or enter an item manually for this bill.</p>
+                    <h2 className="font-bold text-slate-900">{editingManualProductIndex === null ? "Add Product" : "Edit Product"}</h2>
+                    <p className="text-xs text-slate-500">
+                      {editingManualProductIndex === null
+                        ? "Choose a catalog product or enter an item manually for this bill."
+                        : "Update the product details, then save your changes to this bill."}
+                    </p>
                   </div>
                   <div className="flex w-full rounded-lg border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Product entry mode">
                     {[["catalog", "Catalog Product"], ["manual", "Manual Entry"]].map(([value, label]) => (
@@ -2533,87 +2597,66 @@ export default function BillingManagement() {
                           placeholder="Enter coolie charge"
                         />
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-50 px-4 py-3">
-                        <div className="text-xs text-slate-600">
-                          {manualEstimateReady ? (
-                            <>
-                              <p>Gold value: <strong>{currency(manualGoldValue)}</strong></p>
-                              <p className="mt-1">Coolie {currency(manualCoolieCharge)} · Making {currency(manualMakingValue)} · Wastage {currency(manualWastageValue)}</p>
-                            </>
-                          ) : (
-                            <p>
-                              {manualNetWeight <= 0
-                                ? "Enter a gross weight greater than the stone weight to calculate the total."
-                                : "Enter a rate per gram to calculate the total."}
-                            </p>
-                          )}
-                        </div>
-                        <div className="text-right text-xs text-slate-600">
-                          <div className="flex items-center justify-end gap-2">
-                            <span>Estimated item total:</span>
-                            {manualProduct.price_override === "" ? (
-                              <button
-                                type="button"
-                                disabled={!manualEstimateReady}
-                                onClick={() => setManualProduct((current) => ({
-                                  ...current,
-                                  price_override: manualProductPrice.toFixed(2)
-                                }))}
-                                className="font-semibold text-[#004069] underline disabled:cursor-not-allowed disabled:text-slate-400"
-                                aria-label="Edit estimated item total"
-                              >
-                                Edit
-                              </button>
+                      <div className="space-y-3 rounded-lg bg-sky-50 px-4 py-3">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                          <div className="text-sm text-slate-600">
+                            {manualEstimateReady ? (
+                              <>
+                                <p>Gold value: <strong>{currency(manualGoldValue)}</strong></p>
+                                <p className="mt-1">Making {currency(manualMakingValue)} · Wastage {currency(manualWastageValue)}</p>
+                              </>
                             ) : (
-                              <button
-                                type="button"
-                                onClick={() => setManualProduct((current) => ({ ...current, price_override: "" }))}
-                                className="font-semibold text-[#004069] underline"
-                              >
-                                Use calculated
-                              </button>
+                              <p>
+                                {manualNetWeight <= 0
+                                  ? "Enter a gross weight greater than the stone weight to calculate the total."
+                                  : "Enter a rate per gram to calculate the total."}
+                              </p>
                             )}
                           </div>
-                          {manualProduct.price_override === "" ? (
-                            <strong className="text-base text-[#004069]">
-                              {manualEstimateReady ? currency(manualProductPrice) : "—"}
-                            </strong>
-                          ) : (
+                          <label className="block w-full text-sm text-slate-600 sm:w-44">
+                            <span className="mb-1 block">Estimated item total</span>
                             <input
                               type="number"
                               min="0"
                               step="0.01"
-                              value={manualProduct.price_override}
+                              value={!manualProduct.price_override_touched
+                                ? manualEstimateReady ? manualProductPrice.toFixed(2) : ""
+                                : manualProduct.price_override}
                               onChange={(event) => setManualProduct((current) => ({
                                 ...current,
-                                price_override: event.target.value
+                                price_override: event.target.value,
+                                price_override_touched: true
                               }))}
-                              className="mt-1 w-36 rounded-md border border-slate-200 bg-white px-2 py-1 text-right text-base font-bold text-[#004069] outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100"
-                              aria-label="Override estimated item total"
+                              disabled={!manualEstimateReady}
+                              placeholder="0.00"
+                              className="h-14 w-full rounded-xl border border-slate-200 bg-white px-4 text-right text-xl font-bold text-slate-900 outline-none focus:border-[#1687C8] focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-100 disabled:text-slate-400"
+                              aria-label="Estimated item total"
                             />
-                          )}
+                          </label>
                         </div>
-                        <button
-                          type="button"
-                          onClick={addManualProduct}
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#004069] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1687C8]"
-                        >
-                          {editingManualProductIndex === null
-                            ? <><FiPlus aria-hidden="true" /> Add Manual Product</>
-                            : <><FiSave aria-hidden="true" /> Update Manual Product</>}
-                        </button>
-                        {editingManualProductIndex !== null && (
+                        <div className="flex justify-end gap-3">
                           <button
                             type="button"
-                            onClick={() => {
-                              setEditingManualProductIndex(null);
-                              setManualProduct(createManualProductDraft(metalRates));
-                            }}
-                            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white"
+                            onClick={addManualProduct}
+                            className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800"
                           >
-                            Cancel
+                            {editingManualProductIndex === null
+                              ? <><FiPlus aria-hidden="true" /> Add Product</>
+                              : <><FiSave aria-hidden="true" /> Update Product</>}
                           </button>
-                        )}
+                          {editingManualProductIndex !== null && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingManualProductIndex(null);
+                                setManualProduct(createManualProductDraft(metalRates));
+                              }}
+                              className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -2750,7 +2793,7 @@ export default function BillingManagement() {
             {paymentType === "EXCHANGE_GOLD" && (
               <div className="space-y-4 rounded-lg border border-amber-200 bg-amber-50/40 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div><h3 className="font-bold text-slate-800">Exchange Gold Items</h3><p className="text-xs text-slate-500">Enter each rate manually; today&apos;s rate is shown as a hint.</p></div>
+                  <div><h3 className="font-bold text-slate-800">Exchange Gold Items</h3><p className="text-xs text-slate-500">Enter the exchange amount manually; rate is calculated from net weight.</p></div>
                   <button type="button" onClick={() => setExchanges((rows) => [...rows, { ...EMPTY_EXCHANGE }])} className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100"><FiPlus /> Add Multiple Exchange Items</button>
                 </div>
                 {exchanges.map((exchange, index) => (
@@ -2858,9 +2901,12 @@ export default function BillingManagement() {
               {!takeOrderBilling && (
                 <label className={labelClass}>
                   Payment Method
-                  <CustomSelect required value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className={inputClass}>
+                  <CustomSelect required value={paymentMethod} disabled={Boolean(editingBillId && editingInitialPaidAmount > 0)} onChange={(event) => setPaymentMethod(event.target.value)} className={inputClass}>
                     {PAYMENT_METHODS.map((method) => <option key={method} value={method}>{method}</option>)}
                   </CustomSelect>
+                  {editingBillId && editingInitialPaidAmount > 0 && (
+                    <span className="mt-1 block text-[11px] font-normal text-slate-500">Original payment method is retained in payment history.</span>
+                  )}
                 </label>
               )}
               {takeOrderBilling ? (
@@ -2903,6 +2949,7 @@ export default function BillingManagement() {
                           max={total}
                           step="1"
                           value={cashCollectedInput}
+                          readOnly={Boolean(editingBillId)}
                           onChange={(event) => {
                             setCashCollectedManuallyEdited(true);
                             setCashCollectedInput(event.target.value);
@@ -2911,6 +2958,7 @@ export default function BillingManagement() {
                           aria-invalid={!validCashCollected}
                         />
                       </label>
+                      {editingBillId && <p className="text-xs text-slate-500">Recorded payments stay unchanged. The balance due updates when you save; the bill total cannot be reduced below amounts already collected.</p>}
                       {!validCashCollected && <p className="text-xs font-semibold text-rose-600">Cash collected cannot exceed the total bill.</p>}
                     </>
                   )}
@@ -2968,7 +3016,8 @@ export default function BillingManagement() {
             <header className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-medium text-slate-500">Bill Details</p>
-                <h2 id="bill-view-title" className="mt-1 text-xl font-extrabold text-slate-900">{viewingBill.invoice_no}</h2>
+                <h2 id="bill-view-title" className="mt-1 text-xl font-extrabold text-slate-900">Invoice No. {viewingBill.invoice_no}</h2>
+                {viewingBill.manual_bill_no && <p className="mt-1 text-sm font-semibold text-slate-600">Manual Bill No. {viewingBill.manual_bill_no}</p>}
                 {viewingBill.tack_order_no && <p className="mt-1 text-sm font-semibold text-emerald-700">Take Order No: {viewingBill.tack_order_no}</p>}
               </div>
               <button type="button" onClick={() => setViewingBill(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close bill details"><FiX /></button>
@@ -3111,7 +3160,11 @@ export default function BillingManagement() {
             <header className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-xl font-black text-slate-900">Collect Due Payment</h2>
-                <p className="mt-1 text-sm text-slate-500">{collectingBill.invoice_no} · {decodeArray(collectingBill.customers).map((customer) => customer.name).filter(Boolean).join(", ") || "Guest customer"}</p>
+                <p className="mt-1 text-sm text-slate-500">
+                  Invoice No. {collectingBill.invoice_no}
+                  {collectingBill.manual_bill_no ? ` · Manual Bill No. ${collectingBill.manual_bill_no}` : ""}
+                  {" · "}{decodeArray(collectingBill.customers).map((customer) => customer.name).filter(Boolean).join(", ") || "Guest customer"}
+                </p>
               </div>
               <button type="button" onClick={() => setCollectingBill(null)} disabled={paymentSaving} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close payment dialog"><FiX /></button>
             </header>
@@ -3173,6 +3226,83 @@ export default function BillingManagement() {
               </button>
             </footer>
           </form>
+        </div>
+      )}
+      {paymentHistoryBill && (
+        <div className="fixed inset-0 z-[125] flex items-center justify-center bg-slate-950/60 p-4" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !paymentHistoryLoading) setPaymentHistoryBill(null);
+        }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="payment-history-title" className="max-h-[90vh] w-full max-w-4xl space-y-5 overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+            <header className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-slate-500">Payment History</p>
+                <h2 id="payment-history-title" className="mt-1 text-xl font-extrabold text-slate-900">{paymentHistoryBill.invoice_no}</h2>
+                {paymentHistoryBill.manual_bill_no && <p className="mt-1 text-sm font-semibold text-slate-600">Manual Bill No. {paymentHistoryBill.manual_bill_no}</p>}
+                <p className="mt-1 text-sm text-slate-500">{decodeArray(paymentHistoryBill.customers).map((customer) => customer.name).filter(Boolean).join(", ") || "Guest customer"}</p>
+              </div>
+              <button type="button" onClick={() => setPaymentHistoryBill(null)} disabled={paymentHistoryLoading} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50" aria-label="Close payment history"><FiX /></button>
+            </header>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-slate-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Bill amount</p>
+                <p className="mt-1 text-lg font-black text-slate-900">{currency(paymentHistoryBill.total_amount)}</p>
+              </div>
+              <div className="rounded-xl bg-emerald-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Paid</p>
+                <p className="mt-1 text-lg font-black text-emerald-800">{currency(paymentHistoryBill.paid_amount)}</p>
+              </div>
+              <div className="rounded-xl bg-rose-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-rose-700">Balance due</p>
+                <p className="mt-1 text-lg font-black text-rose-800">{currency(paymentHistoryBill.balance_due)}</p>
+              </div>
+            </div>
+            {paymentHistoryError ? (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                <p>{paymentHistoryError}</p>
+                <button type="button" onClick={() => openPaymentHistory(paymentHistoryBill)} className="mt-2 font-bold underline">Try again</button>
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
+                <table className="w-full min-w-[720px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3">Payment</th>
+                      <th className="px-4 py-3">Method</th>
+                      <th className="px-4 py-3">Reference</th>
+                      <th className="px-4 py-3 text-right">Amount</th>
+                      <th className="px-4 py-3 text-right">Balance after</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {paymentHistoryLoading ? (
+                      <tr><td colSpan="6" className="px-4 py-6 text-center text-slate-500">Loading payment history...</td></tr>
+                    ) : paymentHistory.length === 0 ? (
+                      <tr><td colSpan="6" className="px-4 py-6 text-center text-slate-500">No payments have been recorded for this bill.</td></tr>
+                    ) : paymentHistory.map((payment, index) => {
+                      const isRefund = payment.payment_kind === "REFUND";
+                      return (
+                        <tr key={payment.id || `initial-${index}`} className="text-slate-700">
+                          <td className="whitespace-nowrap px-4 py-3">{payment.payment_date ? new Date(payment.payment_date).toLocaleString("en-IN") : "—"}</td>
+                          <td className="px-4 py-3 font-semibold">{payment.source === "INITIAL" ? "Initial payment" : isRefund ? "Refund" : "Payment"}</td>
+                          <td className="px-4 py-3">{payment.payment_method || "—"}</td>
+                          <td className="px-4 py-3">{payment.reference_number || "—"}</td>
+                          <td className={`px-4 py-3 text-right font-bold ${isRefund ? "text-rose-700" : "text-emerald-700"}`}>
+                            {isRefund ? `−${currency(payment.amount)}` : currency(payment.amount)}
+                          </td>
+                          <td className="px-4 py-3 text-right font-semibold">{currency(payment.balance_after)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <footer className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <p className="text-xs text-slate-500">{paymentHistory.length} payment record{paymentHistory.length === 1 ? "" : "s"}</p>
+              <button type="button" onClick={() => setPaymentHistoryBill(null)} disabled={paymentHistoryLoading} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">Close</button>
+            </footer>
+          </section>
         </div>
       )}
     </main>

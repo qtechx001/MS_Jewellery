@@ -43,6 +43,7 @@ const EMPTY_PRODUCT = {
   gold_rate_per_gram: "",
   making_charge_type: "Percentage",
   making_charge: "",
+  show_making_charge_note: false,
   wastage_type: "Percentage",
   wastage: "",
   stone_weight: "0",
@@ -70,6 +71,11 @@ const EMPTY_PRODUCT = {
   price_includes_gst: true,
   description: "",
   full_description: "",
+  seo_title: "",
+  url_slug: "",
+  meta_description: "",
+  image_alt_text: "",
+  product_tags: [],
   highlights: [],
   specifications: "",
   care_instructions: "",
@@ -93,8 +99,8 @@ const inputClass = "mt-1.5 w-full rounded-xl border border-gray-200 bg-gray-50 p
 const labelClass = "block text-xs font-bold uppercase tracking-wide text-gray-500";
 
 const Section = ({ title, children }) => (
-  <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-    <div className="border-b border-gray-100 bg-[#0A3556]/5 px-5 py-4">
+  <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div className="rounded-t-2xl border-b border-gray-100 bg-[#0A3556]/5 px-5 py-4">
       <h2 className="text-sm font-extrabold text-[#0A3556]">{title}</h2>
     </div>
     <div className="p-5">{children}</div>
@@ -143,6 +149,7 @@ const AddProducts = () => {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEdit);
   const [uploading, setUploading] = useState(false);
+  const [makingChargeTypeChanged, setMakingChargeTypeChanged] = useState(false);
   const { current: activeRateSet, loading: ratesLoading, error: ratesError } = useGoldRates();
 
   useEffect(() => {
@@ -174,6 +181,7 @@ const AddProducts = () => {
             product_code: product.product_code || "",
             available_sizes: Array.isArray(product.available_sizes) ? product.available_sizes : [],
             highlights: Array.isArray(product.highlights) ? product.highlights : [],
+            product_tags: Array.isArray(product.product_tags) ? product.product_tags : [],
             images: Array.isArray(product.images) ? product.images : [],
             offer: String(product.offer ?? "0"),
             offer_type: product.offer_type || (Number(product.offer) > 0 ? "Percentage" : "None"),
@@ -185,14 +193,15 @@ const AddProducts = () => {
           });
         } else {
           const category = categoryList.find((item) => item.name === "Gold Jewellery") || categoryList[0];
-          setFormData((current) => ({
-            ...current,
+          setMakingChargeTypeChanged(false);
+          setFormData({
+            ...EMPTY_PRODUCT,
             category: category?.name || "",
             subcategory: Array.isArray(category?.subcategory) ? category.subcategory[0] || "" : "",
             metal_type: metalList.find((metal) => metal.status === "Active" && metal.name.toLowerCase() === "gold")?.name
               || metalList.find((metal) => metal.status === "Active")?.name || "",
             product_code: productResponse.data.latestCode || "GOLD-PRD-001"
-          }));
+          });
         }
       } catch (error) {
         console.error("Failed to load product form data:", error);
@@ -222,18 +231,12 @@ const AddProducts = () => {
   const effectiveGoldRate = (!isEdit || purityChanged) && activePurityRate
     ? Number(activePurityRate.rate_per_gram)
     : Number(formData.gold_rate_per_gram) || 0;
-  const effectiveMakingChargeType = !isEdit && !formData.making_charge && activeRateSet
+  const effectiveMakingChargeType = !isEdit && !makingChargeTypeChanged && activeRateSet
     ? activeRateSet.making_charge_type
     : formData.making_charge_type;
-  const effectiveMakingCharge = !isEdit && !formData.making_charge && activeRateSet
-    ? String(activeRateSet.making_charge_value)
-    : formData.making_charge;
-  const effectiveWastage = !isEdit && !formData.wastage && activeRateSet
-    ? String(activeRateSet.wastage_percentage)
-    : formData.wastage;
-  const effectiveWastageType = !isEdit && !formData.wastage && activeRateSet
-    ? "Percentage"
-    : formData.wastage_type;
+  const effectiveMakingCharge = formData.making_charge;
+  const effectiveWastage = formData.wastage;
+  const effectiveWastageType = formData.wastage_type || "Percentage";
 
   const selectedCategory = categories.find((category) => category.name === formData.category);
   const subcategories = Array.isArray(selectedCategory?.subcategory) ? selectedCategory.subcategory : [];
@@ -248,10 +251,9 @@ const AddProducts = () => {
     const makingCharge = effectiveMakingChargeType === "Percentage"
       ? metalValue * (Number(effectiveMakingCharge) || 0) / 100
       : Number(effectiveMakingCharge) || 0;
-    const wastageWeight = effectiveWastageType === "Percentage"
-      ? effectiveNetMetalWeight * (Number(effectiveWastage) || 0) / 100
+    const wastageCharge = effectiveWastageType === "Percentage"
+      ? effectiveNetMetalWeight * (Number(effectiveWastage) || 0) / 100 * effectiveGoldRate
       : Number(effectiveWastage) || 0;
-    const wastageCharge = wastageWeight * effectiveGoldRate;
     const subtotal = metalValue + makingCharge + wastageCharge + (Number(formData.stone_charges) || 0) + (Number(formData.other_charges) || 0);
     const tax = subtotal * (Number(formData.gst_rate) || 0) / 100;
     return {
@@ -276,7 +278,21 @@ const AddProducts = () => {
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
     const nextValue = type === "checkbox" ? checked : value;
+    if (name === "making_charge_type") setMakingChargeTypeChanged(true);
     setFormData((current) => {
+      if (name === "name") {
+        return {
+          ...current,
+          name: nextValue,
+          url_slug: current.url_slug
+            ? current.url_slug
+            : nextValue
+              .toLowerCase()
+              .trim()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-+|-+$/g, "")
+        };
+      }
       if (name === "category") {
         const category = categories.find((item) => item.name === value);
         const categorySubcategories = Array.isArray(category?.subcategory) ? category.subcategory : [];
@@ -377,6 +393,15 @@ const AddProducts = () => {
       ...formData,
       name: formData.name.trim(),
       product_code: formData.product_code.trim(),
+      seo_title: formData.seo_title.trim(),
+      url_slug: formData.url_slug
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, ""),
+      meta_description: formData.meta_description.trim(),
+      image_alt_text: formData.image_alt_text.trim(),
+      product_tags: Array.isArray(formData.product_tags) ? formData.product_tags : [],
       brand: formData.brand.trim() || GOLD_SHOP,
       total_stock: stock,
       stock_status: stock <= 0 ? "Out of Stock" : stock < 10 ? "Low Stock" : "In Stock",
@@ -403,6 +428,7 @@ const AddProducts = () => {
       rating: Number(formData.rating) || 0,
       total_reviews: Number(formData.total_reviews) || 0,
       price_includes_gst: Boolean(formData.price_includes_gst),
+      show_making_charge_note: Boolean(formData.show_making_charge_note),
       images: formData.images,
       variants: [{ images: formData.images }]
     };
@@ -510,8 +536,30 @@ const AddProducts = () => {
               <Field label={`Rate / ${rateUnit} (₹)`} name="gold_rate_per_gram" type="number" min="0" step="1" value={effectiveGoldRate ? roundCurrency(effectiveGoldRate) : ""} onChange={handleChange} placeholder={ratesLoading ? "Loading current rate..." : "No active rate"} readOnly />
               <SelectField label="Making Charge Type" name="making_charge_type" value={effectiveMakingChargeType} onChange={handleChange} options={["Percentage", "Fixed Amount"]} />
               <Field label={effectiveMakingChargeType === "Percentage" ? "Making Charge (%)" : "Making Charge (₹)"} name="making_charge" type="number" min="0" step={effectiveMakingChargeType === "Percentage" ? "0.01" : "1"} value={effectiveMakingCharge} onChange={handleChange} placeholder={effectiveMakingChargeType === "Percentage" ? "10" : "500"} />
-              <SelectField label="Wastage Type" name="wastage_type" value={effectiveWastageType} onChange={handleChange} options={["Percentage", "Grams"]} />
-              <Field label={effectiveWastageType === "Percentage" ? "Wastage (%)" : "Wastage (g)"} name="wastage" type="number" min="0" step="0.001" value={effectiveWastage} onChange={handleChange} placeholder={effectiveWastageType === "Percentage" ? "e.g. 5" : "e.g. 0.5"} />
+              <p className="text-[11px] font-medium text-gray-500 md:col-span-3">
+                Leave making charge blank to calculate the price from net metal weight × rate per gram only.
+              </p>
+              <label className="flex items-center gap-2 self-end rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-semibold text-amber-900">
+                <input
+                  type="checkbox"
+                  name="show_making_charge_note"
+                  checked={Boolean(formData.show_making_charge_note)}
+                  onChange={handleChange}
+                  className="h-4 w-4 accent-amber-700"
+                />
+                Show “Making charges start from 3% to 5%” on product page
+              </label>
+              <SelectField label="Wastage Type" name="wastage_type" value={effectiveWastageType} onChange={handleChange} options={["Percentage", "Grams", "Fixed Amount"]} />
+              <Field
+                label={effectiveWastageType === "Percentage" ? "Wastage (%)" : effectiveWastageType === "Fixed Amount" ? "Wastage (₹)" : "Wastage (g)"}
+                name="wastage"
+                type="number"
+                min="0"
+                step={effectiveWastageType === "Percentage" ? "0.01" : "1"}
+                value={effectiveWastage}
+                onChange={handleChange}
+                placeholder={effectiveWastageType === "Percentage" ? "e.g. 5" : effectiveWastageType === "Fixed Amount" ? "e.g. 500" : "e.g. 0.5"}
+              />
               <Field label="Stone Weight (g)" name="stone_weight" type="number" min="0" step="0.001" value={formData.stone_weight} onChange={handleChange} placeholder="0" />
               <Field label="Stone Charges (₹)" name="stone_charges" type="number" min="0" step="1" value={formData.stone_charges} onChange={handleChange} placeholder="0" />
               <SelectField label="Stone Type" name="stone_type" value={formData.stone_type} onChange={handleChange} options={["None", "Diamond", "Ruby", "Other"]} />
@@ -528,7 +576,14 @@ const AddProducts = () => {
             )}
             {goldValue > 0 && (
               <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                <p className="mt-1 text-xs">Metal {formatCurrency(estimatedPrice.metalValue)} + making {formatCurrency(estimatedPrice.makingCharge)} + wastage {formatCurrency(estimatedPrice.wastageCharge)} + stones {formatCurrency(estimatedPrice.stoneCharges)} + applicable tax {formatCurrency(estimatedPrice.tax)}{formData.price_includes_gst ? " (included)" : ""}.</p>
+                <p className="mt-1 text-xs">
+                  {Number(effectiveMakingCharge) === 0
+                    && Number(effectiveWastage) === 0
+                    && Number(formData.stone_charges) === 0
+                    && Number(formData.other_charges) === 0
+                    ? `Net metal value ${formatCurrency(estimatedPrice.metalValue)}${estimatedPrice.tax > 0 ? ` + applicable tax ${formatCurrency(estimatedPrice.tax)}` : ""}${formData.price_includes_gst ? " (included)" : ""}.`
+                    : `Metal ${formatCurrency(estimatedPrice.metalValue)} + making ${formatCurrency(estimatedPrice.makingCharge)} + wastage ${formatCurrency(estimatedPrice.wastageCharge)} + stones ${formatCurrency(estimatedPrice.stoneCharges)} + applicable tax ${formatCurrency(estimatedPrice.tax)}${formData.price_includes_gst ? " (included)" : ""}.`}
+                </p>
                 <p className="mt-1 text-xs">
                   {formData.mrp === ""
                     ? "MRP is estimated automatically. Enter a value in the MRP field to override it."
@@ -590,14 +645,18 @@ const AddProducts = () => {
                     name="mrp"
                     min="0"
                     step="1"
-                    value={formData.mrp ? String(roundCurrency(formData.mrp)) : estimatedPrice.total > 0 ? String(estimatedPrice.total) : ""}
+                    value={formData.mrp
+                      ? String(roundCurrency(formData.mrp))
+                      : estimatedPrice.total > 0
+                        ? String(roundCurrency(estimatedPrice.total))
+                        : ""}
                     onChange={handleChange}
                     placeholder="Enter MRP"
                     required
                   />
                 </div>
                 <p className="mt-1 text-[11px] font-medium text-gray-500">
-                  Estimated jewellery price: {formatCurrency(estimatedPrice.total)}. Edit the value above to set a different MRP.
+                  Estimated jewellery price: {formatCurrency(roundCurrency(estimatedPrice.total))}. Edit the value above to set a different MRP.
                 </p>
               </div>
               <label className={labelClass}>Offer Type
@@ -630,7 +689,36 @@ const AddProducts = () => {
             </div>
           </Section>
 
-          <Section title="6. Media & Uploads">
+          <Section title="6. SEO Information">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Field label="SEO Title" name="seo_title" value={formData.seo_title} onChange={handleChange} placeholder="Gold necklace for everyday wear" />
+              <Field label="URL Slug" name="url_slug" value={formData.url_slug} onChange={handleChange} placeholder="gold-necklace" />
+              <label className={`${labelClass} md:col-span-2`}>
+                Meta Description
+                <textarea
+                  className={inputClass}
+                  rows="3"
+                  name="meta_description"
+                  value={formData.meta_description}
+                  onChange={handleChange}
+                  placeholder="Write a short, search-friendly product summary..."
+                />
+              </label>
+              <Field label="Image Alt Text" name="image_alt_text" value={formData.image_alt_text} onChange={handleChange} placeholder="Describe the product image" />
+              <Field
+                label="Product Tags"
+                name="product_tags_text"
+                value={Array.isArray(formData.product_tags) ? formData.product_tags.join(", ") : ""}
+                onChange={(event) => updateFormField(
+                  "product_tags",
+                  event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean)
+                )}
+                placeholder="gold, necklace, bridal"
+              />
+            </div>
+          </Section>
+
+          <Section title="7. Media & Uploads">
             <div>
               <p className={`${labelClass} mb-2`}>Main Product Images</p>
               {formData.images.length > 0 && (
@@ -686,13 +774,13 @@ const AddProducts = () => {
             </div>
           </Section>
 
-          <Section title="7. Ratings & Reviews">
+          <Section title="8. Ratings & Reviews">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Average Rating (1–5)" name="rating" type="number" min="0" step="0.1" value={formData.rating} onChange={handleChange} placeholder="0" />
             </div>
           </Section>
 
-          <Section title="8. Inventory & Publishing">
+          <Section title="9. Inventory & Publishing">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Stock Quantity" name="total_stock" type="number" min="0" step="1" value={formData.total_stock} onChange={handleChange} placeholder="5" />
               <SelectField label="Stock Status" name="stock_status" value={formData.stock_status} onChange={handleChange} options={["In Stock", "Out of Stock", "Low Stock"]} />

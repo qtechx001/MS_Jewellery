@@ -803,7 +803,6 @@ export default function UserManagement() {
                 >
                   <option value="user">Customer</option>
                   <option value="manager">Manager</option>
-                  <option value="dealer">Dealer</option>
                   <option value="admin">Admin</option>
                 </select>
               </label>

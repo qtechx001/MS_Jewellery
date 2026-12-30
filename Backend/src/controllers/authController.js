@@ -226,8 +226,8 @@ async function createManagedUser(req, res, next) {
       message: 'Username, name, email, and a password of at least 8 characters are required'
     });
   }
-  if (!['admin', 'manager', 'dealer', 'user'].includes(role)) {
-    return res.status(400).json({ message: 'Role must be admin, manager, dealer, or user' });
+  if (!['admin', 'manager', 'user'].includes(role)) {
+    return res.status(400).json({ message: 'Role must be admin, manager, or user' });
   }
 
   try {
@@ -255,8 +255,8 @@ async function updateManagedUser(req, res, next) {
   if (!username || !name || !email) {
     return res.status(400).json({ message: 'Username, name, and email are required' });
   }
-  if (!['admin', 'manager', 'dealer', 'user'].includes(role)) {
-    return res.status(400).json({ message: 'Role must be admin, manager, dealer, or user' });
+  if (!['admin', 'manager', 'user'].includes(role)) {
+    return res.status(400).json({ message: 'Role must be admin, manager, or user' });
   }
   if (userId === req.adminUser.user_id && role !== req.adminUser.role) {
     return res.status(400).json({ message: 'You cannot change your own administrator role' });

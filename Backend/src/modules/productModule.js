@@ -4,6 +4,8 @@ const { addDateRangeCondition } = require('../utils/dateRange');
 const PRODUCT_COLUMNS = `
   id, product_code, name, brand, category, subcategory, metal_type, product_type,
   description, full_description, purity, gross_weight, net_gold_weight,
+  seo_title, url_slug, meta_description, image_alt_text, product_tags,
+  show_making_charge_note,
   gold_rate_per_gram, DATE_FORMAT(gold_rate_date, '%Y-%m-%d') AS gold_rate_date,
   gold_value, pre_discount_price, tax_amount, applied_discount,
   price_updated_at, making_charge_type, making_charge, wastage_type, wastage,
@@ -21,11 +23,12 @@ const PRODUCT_COLUMNS = `
 const PRODUCT_SUMMARY_COLUMNS = `
   id, product_code, name, brand, category, subcategory, metal_type, product_type,
   purity, gross_weight, mrp, offer, offer_price, discount, final_selling_price,
+  show_making_charge_note,
   rating, total_reviews, total_stock, stock_status, images, status, featured,
   new_arrival, best_seller, created_at
 `;
 
-const JSON_COLUMNS = new Set(['available_sizes', 'highlights', 'images', 'variants']);
+const JSON_COLUMNS = new Set(['available_sizes', 'highlights', 'images', 'variants', 'product_tags']);
 
 function parseProduct(product) {
   const parsed = { ...product };
@@ -35,6 +38,7 @@ function parseProduct(product) {
     }
   }
   parsed.price_includes_gst = Boolean(parsed.price_includes_gst);
+  parsed.show_making_charge_note = Boolean(parsed.show_making_charge_note);
   parsed.featured = Boolean(parsed.featured);
   parsed.new_arrival = Boolean(parsed.new_arrival);
   parsed.best_seller = Boolean(parsed.best_seller);
@@ -43,6 +47,12 @@ function parseProduct(product) {
 
 const columnDefinitions = {
   brand: "VARCHAR(150) NULL",
+  show_making_charge_note: "BOOLEAN NOT NULL DEFAULT FALSE",
+  seo_title: "VARCHAR(255) NULL",
+  url_slug: "VARCHAR(255) NULL",
+  meta_description: "TEXT NULL",
+  image_alt_text: "VARCHAR(255) NULL",
+  product_tags: "JSON NULL",
   metal_type: "VARCHAR(150) NULL",
   product_type: "VARCHAR(100) NULL",
   full_description: "TEXT NULL",
