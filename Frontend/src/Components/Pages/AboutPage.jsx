@@ -49,25 +49,24 @@ export default function AboutPage() {
               <div className="col-span-2 flex min-w-0 items-center gap-3 rounded-xl border border-brand-blue/20 bg-brand-blue/5 px-3 py-3 sm:px-4">
                 <Heart size={22} className="shrink-0 text-brand-orange" aria-hidden="true" />
                 <p className="min-w-0 text-justify text-xs leading-5 text-brand-blue-dark/75 sm:text-sm">
-                  Jewellery made to celebrate life&apos;s milestones and become part of your story.
+                  More than jewellery, a reflection of your beautiful moments.
                 </p>
               </div>
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-brand-orange">About MS Jewellery</p>
-              <h2 className="mt-2 font-serif text-2xl font-bold leading-tight text-brand-blue-dark sm:text-3xl lg:text-4xl">Crafting Brighter Moments</h2>
+              <h2 className="mt-2 font-serif text-2xl font-bold leading-tight text-brand-blue-dark sm:text-3xl lg:text-4xl">Where Elegance Meets Eternity</h2>
               <p className="mt-4 text-justify text-sm leading-7 text-brand-blue-dark/75">
-                MS Jewellery is a trusted jewellery brand dedicated to offering gold, diamond and silver jewellery for every occasion. We bring together thoughtful designs and a tradition of craftsmanship to help you find pieces worth treasuring.
-              </p>
+                At MS Jewellery, every creation is a celebration of beauty, tradition and timeless elegance. Discover exquisite gold, diamond and silver jewellery thoughtfully crafted to make your precious moments unforgettable.</p>
               <p className="mt-3 text-justify text-sm leading-7 text-brand-blue-dark/75">
-                From everyday favourites to pieces for life&apos;s biggest celebrations, we welcome you to discover jewellery chosen with care and a personal touch.
+                From everyday sophistication to grand celebrations, we bring you beautiful designs that reflect your style, cherish your memories and become part of your story.
               </p>
               <div className="mt-5 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 sm:mt-6 sm:gap-3">
                 {[
-                  { icon: Gem, label: "Exquisite Designs" },
-                  { icon: Award, label: "Skilled Craftsmanship" },
-                  { icon: ShieldCheck, label: "Quality Focused" },
-                  { icon: Heart, label: "Customer First" }
+                  { icon: Gem, label: "Exquisite Collections" },
+                  { icon: Award, label: "Timeless Craftsmanship" },
+                  { icon: ShieldCheck, label: "Quality & Trust" },
+                  { icon: Heart, label: "Moments to Treasure" }
                 ].map(({ icon: Icon, label }) => (
                   <div key={label} className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] px-3 py-3">
                     <Icon size={19} className="shrink-0 text-brand-orange" aria-hidden="true" />
@@ -104,15 +103,14 @@ export default function AboutPage() {
               </div>
 
               <h2 className="font-serif text-2xl font-bold leading-tight sm:text-3xl lg:text-4xl">
-                Tradition Meets
+                The Beauty of
                 <span className="block text-brand-orange">
-                  Modern Elegance
+                  Timeless Luxury
                 </span>
               </h2>
 
               <p className="mt-3 max-w-md text-justify text-xs leading-6 text-[color-mix(in_srgb,var(--surface-card)_90%,transparent)] sm:text-sm sm:leading-7">
-                From classic inspiration to contemporary design, we celebrate
-                the artistry and meaning behind every piece.
+               Celebrate timeless beauty with exquisite jewellery, where traditional craftsmanship meets modern elegance.
               </p>
 
               <Link
