@@ -23,10 +23,10 @@ export default function AboutPage() {
         <PageContainer>
           <div className="grid grid-cols-2 divide-y divide-[var(--surface-border)] py-2 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {[
-              { icon: Gem, value: "Since 2006", label: "A tradition of trust" },
-              { icon: Sparkles, value: "Thoughtful", label: "Designs for every moment" },
-              { icon: ShieldCheck, value: "Quality First", label: "Care in every detail" },
-              { icon: Store, value: "Tirupattur", label: "Visit our showroom" }
+              { icon: Gem, value: "Since 2006", label: "Celebrating a Legacy of Trust" },
+              { icon: Sparkles, value: "Exquisite Designs", label: "Jewellery for Every Beautiful Moment" },
+              { icon: ShieldCheck, value: "Uncompromised Quality", label: "Crafted with Care, Chosen with Confidence" },
+              { icon: Store, value: "Visit our Shop", label: "Experience MS Jewellery in Tirupattur" }
             ].map(({ icon: Icon, value, label }) => (
               <div key={value} className="flex min-w-0 items-center gap-2 px-2 py-3 sm:gap-3 sm:px-4 sm:py-5">
                 <Icon size={23} className="shrink-0 text-brand-orange sm:h-[25px] sm:w-[25px]" strokeWidth={1.7} aria-hidden="true" />
