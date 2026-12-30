@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../../api";
+import { useAuth } from "../../PrivateRouter/AuthContext";
 import useGoldRates from "../../PrivateRouter/useGoldRates";
 import { formatRateDate, getRateForPurity } from "../../PrivateRouter/goldRateUtils";
 import { formatCurrency } from "../../utils/currency";
@@ -47,6 +48,13 @@ const formForProduct = (product) => {
     approx_budget: String(product.offer_price ?? product.final_selling_price ?? product.mrp ?? "")
   };
 };
+
+const fillContactFromUser = (form, user) => ({
+  ...form,
+  customer_name: form.customer_name || user?.name || user?.username || "",
+  phone: form.phone || user?.phone || user?.mobile_number || user?.mobile || "",
+  email: form.email || user?.email || ""
+});
 
 const statusStyle = {
   "New Enquiry": "bg-sky-100 text-sky-800",
@@ -108,6 +116,7 @@ const Field = ({ label, children, className = "" }) => (
 const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEnquiry = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { id: routeId } = useParams();
   const editId = location.pathname.startsWith("/admin/enquiries/edit/")
     ? routeId
@@ -131,9 +140,18 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
   const [loadedEditId, setLoadedEditId] = useState(null);
   const editLoading = Boolean(editId && loadedEditId !== editId);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState(() => initialProduct ? formForProduct(initialProduct) : EMPTY_FORM);
+  const [form, setForm] = useState(() => fillContactFromUser(
+    initialProduct ? formForProduct(initialProduct) : EMPTY_FORM,
+    isPublicEnquiry ? user : null
+  ));
   const [customCategory, setCustomCategory] = useState(false);
   const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    if (!isPublicEnquiry || !user) return;
+
+    setForm((current) => fillContactFromUser(current, user));
+  }, [isPublicEnquiry, user]);
 
   const fetchEnquiries = useCallback(async () => {
     setLoading(true);
@@ -221,12 +239,14 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
     let active = true;
     const loadProducts = async () => {
       try {
-        const firstResponse = await api.get("/products/admin", { params: { page: 1, limit: 100, status: "Active" } });
+        const productsEndpoint = isPublicEnquiry ? "/products" : "/products/admin";
+        const params = { page: 1, limit: 100, status: "Active" };
+        const firstResponse = await api.get(productsEndpoint, { params });
         const firstPage = firstResponse.data;
         if (!Array.isArray(firstPage.products)) throw new Error("The server returned an invalid product list.");
         const pages = Array.from({ length: Math.max(0, (firstPage.pagination?.totalPages || 1) - 1) }, (_, index) => index + 2);
         const additionalPages = await Promise.all(pages.map((pageNumber) =>
-          api.get("/products/admin", { params: { page: pageNumber, limit: 100, status: "Active" } })
+          api.get(productsEndpoint, { params: { ...params, page: pageNumber } })
         ));
         if (active) setProducts([
           ...firstPage.products,
@@ -239,10 +259,10 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
     };
     void loadProducts();
     return () => { active = false; };
-  }, []);
+  }, [isPublicEnquiry]);
 
   const categoryProducts = products.filter((product) =>
-    product.status === "Active"
+    (isPublicEnquiry || product.status === "Active")
     && (!form.product_category || product.category === form.product_category)
   );
   const isCustomCategory = customCategory || Boolean(form.product_category && categories.length > 0 && (
@@ -402,10 +422,10 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
           <section className="rounded-2xl border border-surface-border bg-surface-card p-4 shadow-sm">
             <div className="mb-4 flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-orange/30 bg-brand-orange-light/25 text-brand-orange-dark"><UserRound size={17} /></span><span><h2 className="text-xs font-extrabold text-brand-blue-dark">Customer Information</h2><p className="text-[10px] text-text-muted">Enter customer personal details.</p></span></div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-              <Field label={<>Customer Name <b className="text-rose-600">*</b></>} className="xl:col-span-3"><input required maxLength={150} value={form.customer_name} onChange={(event) => setField("customer_name", event.target.value)} placeholder="Enter customer name" className={inputClass} /></Field>
-              <Field label={<>Mobile Number <b className="text-rose-600">*</b></>} className="xl:col-span-2"><input required maxLength={32} type="tel" value={form.phone} onChange={(event) => setField("phone", event.target.value)} placeholder="Enter mobile number" className={inputClass} /></Field>
+              <Field label={<>Customer Name <b className="text-rose-600">*</b></>} className="xl:col-span-3"><input required maxLength={150} autoComplete="name" value={form.customer_name} onChange={(event) => setField("customer_name", event.target.value)} placeholder="Enter customer name" className={inputClass} /></Field>
+              <Field label={<>Mobile Number <b className="text-rose-600">*</b></>} className="xl:col-span-2"><input required maxLength={32} type="tel" autoComplete="tel" value={form.phone} onChange={(event) => setField("phone", event.target.value)} placeholder="Enter mobile number" className={inputClass} /></Field>
               <a href={`https://wa.me/${whatsAppNumber(form.phone)}`} target="_blank" rel="noreferrer" className={`mt-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-white xl:col-span-1 ${form.phone ? "bg-[#1687C8] hover:bg-[#004069]" : "pointer-events-none bg-slate-300"}`}><MessageCircle size={15} />WhatsApp</a>
-              <Field label="Email Address" className="xl:col-span-2"><input type="email" maxLength={254} value={form.email} onChange={(event) => setField("email", event.target.value)} placeholder="Enter email address" className={inputClass} /></Field>
+              <Field label="Email Address" className="xl:col-span-2"><input type="email" maxLength={254} autoComplete="email" value={form.email} onChange={(event) => setField("email", event.target.value)} placeholder="Enter email address" className={inputClass} /></Field>
               <Field label="Alternate Number" className="xl:col-span-2"><input type="tel" maxLength={32} value={form.alternate_phone} onChange={(event) => setField("alternate_phone", event.target.value)} placeholder="Enter alternate number" className={inputClass} /></Field>
               <Field label="Address" className="sm:col-span-2 xl:col-span-2"><textarea maxLength={2000} value={form.address} onChange={(event) => setField("address", event.target.value)} placeholder="Enter address" className={`${inputClass} min-h-[58px] resize-y`} /></Field>
               <Field label="City" className="xl:col-span-2"><input value={form.city} onChange={(event) => setField("city", event.target.value)} placeholder="City" className={inputClass} /></Field>

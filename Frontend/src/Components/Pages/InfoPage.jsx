@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { SHOP_EMAIL } from "../../utils/shopContact";
 
 const sections = [
   { id: "information-we-collect", label: "Information we collect", icon: UserRound },
@@ -125,7 +126,7 @@ export default function InfoPage() {
             <p className="text-xs leading-6 text-[var(--text-muted)] sm:text-sm">
               This policy applies to information handled through the MS Jewellery website and related shop services. It explains our current practices in plain language; the information requested depends on the service you use.
             </p>
-            <p className="shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">Last updated: 10 November 2026</p>
+            <p className="shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">Last updated: 30 December 2026</p>
           </div>
         </div>
 
@@ -185,7 +186,9 @@ export default function InfoPage() {
 
             <div className="rounded-2xl border border-brand-blue/20 bg-brand-blue/5 p-5 sm:p-6">
               <p className="text-sm leading-6 text-[var(--text-primary)]">
-                To ask a privacy question or make a request about your information, use our <Link to="/contactus" className="font-semibold text-brand-blue underline decoration-brand-orange underline-offset-4 hover:text-brand-blue-dark">Contact Us page</Link>.
+                For privacy questions or requests about your information, email us at{" "}
+                <a href={`mailto:${SHOP_EMAIL}`} className="font-semibold text-brand-blue underline decoration-brand-orange underline-offset-4 hover:text-brand-blue-dark">{SHOP_EMAIL}</a>
+                {" "}or use our <Link to="/contactus" className="font-semibold text-brand-blue underline decoration-brand-orange underline-offset-4 hover:text-brand-blue-dark">Contact Us page</Link>.
               </p>
             </div>
           </div>

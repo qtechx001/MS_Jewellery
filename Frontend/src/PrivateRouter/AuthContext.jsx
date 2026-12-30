@@ -171,7 +171,7 @@ export const AuthProvider = ({ children }) => {
   }, [user]);
 
   // Map user data for Header/Sidebar compatibility
-  const profileName = user?.username || user?.name || "Admin";
+  const profileName = user?.name || user?.username || "Admin";
   const role = user?.role || "admin";
   const email = user?.email || "";
   const phone = user?.phone || "";

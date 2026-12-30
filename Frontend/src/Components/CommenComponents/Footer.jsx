@@ -331,7 +331,7 @@ const Footer = () => {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/60 text-brand-orange">
                   <Mail size={16} />
                 </span>
-                <span className="break-all pt-1">
+                <span className="whitespace-nowrap pt-1">
                   {SHOP_EMAIL}
                 </span>
               </a>

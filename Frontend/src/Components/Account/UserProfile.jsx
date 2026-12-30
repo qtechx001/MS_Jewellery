@@ -13,6 +13,7 @@ import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import api from "../../api";
 import { formatCurrency, formatAmount } from "../../utils/currency";
+import { getProductImageUrl } from "../Home/productDisplay";
 
 /* ── helpers ─────────────────────────────────── */
 const initials = (name = "") =>
@@ -23,25 +24,33 @@ const fmt = formatAmount;
 const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 
-const getWishlistImage = (item) => {
-  const parseStored = (value) => {
-    if (Array.isArray(value)) return value;
-    if (typeof value !== "string" || !value) return [];
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-  const variants = parseStored(item.variants);
-  const productImages = parseStored(item.product_images);
-  const variantImage = variants.flatMap((variant) => parseStored(variant.images))[0];
-  const image = item.image || variantImage || productImages[0];
-  if (!image || typeof image !== "string") return "";
-  if (/^(https?:|data:|blob:)/i.test(image)) return image;
-  const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
-  return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+const getWishlistImages = (item) => [
+  getProductImageUrl({ images: item.image ? [item.image] : [] }),
+  getProductImageUrl({ images: item.product_images, variants: item.variants })
+].filter((image, index, images) => image && images.indexOf(image) === index);
+
+const WishlistProductImage = ({ images, alt }) => {
+  const [imageIndex, setImageIndex] = useState(0);
+  const image = images[imageIndex];
+
+  if (!image) {
+    return (
+      <div className="flex h-full items-center justify-center text-sm text-brand-orange">
+        <FaRegGem size={30} />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={image}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className="h-full w-full object-cover transition duration-300 hover:scale-105"
+      onError={() => setImageIndex((current) => current + 1)}
+    />
+  );
 };
 
 const STATUS_STYLES = {
@@ -201,7 +210,7 @@ const UserProfile = () => {
     return null;
   }
 
-  const name       = user.username || user.name || "Guest";
+  const name       = user.name || user.username || "Guest";
   const email      = user.email    || "";
   const phone      = user.phone    || "";
   const role       = user.role     || "user";
@@ -357,14 +366,12 @@ const UserProfile = () => {
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {wishlist.map((item) => {
                     const productId = item.product_id ?? item.productId ?? item.id;
-                    const image = getWishlistImage(item);
+                    const images = getWishlistImages(item);
                     return (
                       <article key={item.id || productId} className="overflow-hidden rounded-xl border border-surface-border bg-white transition hover:border-brand-orange/60 hover:shadow-sm">
                         <Link to={`/product/${productId}`} className="block">
                           <div className="aspect-[1.35/1] overflow-hidden bg-surface-canvas">
-                            {image
-                              ? <img src={image} alt={item.name || "Wishlist product"} className="h-full w-full object-cover transition duration-300 hover:scale-105" />
-                              : <div className="flex h-full items-center justify-center text-sm text-brand-orange"><FaRegGem size={30} /></div>}
+                            <WishlistProductImage images={images} alt={item.name || "Wishlist product"} />
                           </div>
                           <div className="p-3">
                             <h3 className="truncate text-sm font-bold text-brand-blue-dark">{item.name || "Product details unavailable"}</h3>
