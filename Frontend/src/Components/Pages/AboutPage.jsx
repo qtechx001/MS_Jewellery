@@ -45,7 +45,7 @@ export default function AboutPage() {
           <div className="grid min-w-0 items-center gap-7 sm:gap-8 lg:grid-cols-2 lg:gap-12">
             <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3">
               <img src="/images/about_usimage.png" alt="Gold bangles from the MS Jewellery collection" className="h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:h-64 sm:rounded-2xl lg:h-72" loading="lazy" />
-              <img src="/images/goldproduct.png" alt="Gold jewellery crafted with care" className="mt-6 h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:mt-10 sm:h-64 sm:rounded-2xl lg:mt-12 lg:h-72" loading="lazy" />
+              <img src="/images/about.png" alt="Diamond necklace and earrings from the MS Jewellery collection" className="mt-6 h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:mt-10 sm:h-64 sm:rounded-2xl lg:mt-12 lg:h-72" loading="lazy" />
               <div className="col-span-2 flex min-w-0 items-center gap-3 rounded-xl border border-brand-blue/20 bg-brand-blue/5 px-3 py-3 sm:px-4">
                 <Heart size={22} className="shrink-0 text-brand-orange" aria-hidden="true" />
                 <p className="min-w-0 text-justify text-xs leading-5 text-brand-blue-dark/75 sm:text-sm">
