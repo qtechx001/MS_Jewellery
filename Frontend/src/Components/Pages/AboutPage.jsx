@@ -174,30 +174,30 @@ export default function AboutPage() {
               {
                 icon: ShieldCheck,
                 number: "01",
-                title: "Quality You Can Trust",
+                title: "Exceptional Quality",
                 description:
-                  "We focus on quality and clear product details to help you shop with confidence.",
+                  "Every piece reflects our commitment to purity, beauty and lasting value.",
               },
               {
                 icon: Gem,
                 number: "02",
-                title: "Beautiful Craftsmanship",
+                title: "Artistic Craftsmanship",
                 description:
-                  "Explore timeless designs that bring traditional inspiration and modern elegance together.",
+                  "Discover intricate designs crafted with passion and attention to detail.",
               },
               {
                 icon: Heart,
                 number: "03",
-                title: "Personal Attention",
+                title: "Personalised Elegance",
                 description:
-                  "Find jewellery suited to your style, preferences, and meaningful occasions.",
+                  "Find beautiful jewellery that perfectly reflects your style and personality.",
               },
               {
                 icon: Sparkles,
                 number: "04",
-                title: "For Every Occasion",
+                title: "Every Moment Special",
                 description:
-                  "Discover pieces for everyday elegance, celebrations, gifting, and special milestones.",
+                  "Celebrate life's precious occasions with jewellery made to cherish forever.",
               },
             ].map(({ icon: Icon, number, title, description }) => (
               <div
@@ -268,9 +268,9 @@ export default function AboutPage() {
             {[
               {
                 year: "Since 2006",
-                title: "The Beginning",
+                title: "The Beginning of a Legacy",
                 description:
-                  "MS Jewellery began its journey with a commitment to jewellery, personal service, and customer trust.",
+                  "MS Jewellery began its journey with a passion for beautiful jewellery, personal service and building lasting customer relationships.",
                 icon: Clock3,
                 image: "/images/timeline1.png",
                 imageAlt: "Gold necklace and earrings from the MS Jewellery collection",
@@ -278,10 +278,10 @@ export default function AboutPage() {
                 number: "01",
               },
               {
-                year: "Growing Together",
-                title: "Expanding Our Collections",
+                year: "2012",
+                title: "Bringing Beauty Closer",
                 description:
-                  "Discover jewellery inspired by tradition and contemporary style, with designs for everyday wear and special occasions.",
+                  "We stepped into retail with thoughtfully selected jewellery collections, welcoming customers to discover designs for every special occasion.",
                 icon: Gem,
                 image: "/images/timeline2.png",
                 imageAlt: "Diamond necklace and earrings from the MS Jewellery collection",
@@ -289,10 +289,10 @@ export default function AboutPage() {
                 number: "02",
               },
               {
-                year: "A Lasting Promise",
-                title: "Building Customer Trust",
+                year: "2020",
+                title: "A New Chapter of Growth",
                 description:
-                  "We focus on quality, thoughtful service, and helping customers find jewellery for life's most meaningful moments.",
+                  "MS Jewellery continued to expand its collections and strengthen customer relationships with beautiful designs and dedicated service.",
                 icon: Handshake,
                 image: "/images/timeline3.png",
                 imageAlt: "Diamond bracelet and ring from the MS Jewellery collection",
@@ -300,10 +300,10 @@ export default function AboutPage() {
                 number: "03",
               },
               {
-                year: "Looking Ahead",
-                title: "Our Future Journey",
+                year: "Today and Beyond",
+                title: "Growing with Trust",
                 description:
-                  "Our goal is to continue celebrating every generation with beautiful collections and a warm, personal experience.",
+                  "We continue our journey with timeless jewellery, personal attention and a commitment to making every celebration special.",
                 icon: TrendingUp,
                 image: "/images/timeline4.png",
                 imageAlt: "Diamond ring from the MS Jewellery collection",
