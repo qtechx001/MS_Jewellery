@@ -23,7 +23,7 @@ export default function AboutPage() {
         <PageContainer>
           <div className="grid grid-cols-2 divide-y divide-[var(--surface-border)] py-2 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {[
-              { icon: Gem, value: "Since 1984", label: "A tradition of trust" },
+              { icon: Gem, value: "Since 2006", label: "A tradition of trust" },
               { icon: Sparkles, value: "Thoughtful", label: "Designs for every moment" },
               { icon: ShieldCheck, value: "Quality First", label: "Care in every detail" },
               { icon: Store, value: "Tirupattur", label: "Visit our showroom" }
