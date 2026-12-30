@@ -48,7 +48,7 @@ export const AdminProvider = ({ children }) => {
         const cacheKey = JSON.stringify(params);
         if (!forceRefresh && productsCache[cacheKey]) return productsCache[cacheKey];
         try {
-            const res = await api.get("/products", { params });
+            const res = await api.get("/products/admin", { params });
             setProductsCached(prev => ({ ...prev, [cacheKey]: res.data }));
             return res.data;
         } catch (err) {

@@ -61,7 +61,7 @@ const StockDetails = () => {
         };
         const cacheKey = JSON.stringify(params);
         try {
-            const response = await api.get("/products", { params });
+            const response = await api.get("/products/admin", { params });
             const data = response.data;
             let finalData = {};
  
@@ -128,7 +128,7 @@ const StockDetails = () => {
         setFetchingDetail(true);
 
         try {
-            const res = await api.get(`/products/` + product.id);
+            const res = await api.get(`/products/admin/` + product.id);
             const fullP = res.data;
             let vars = [];
             if (fullP.variants) {

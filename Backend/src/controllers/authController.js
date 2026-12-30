@@ -1,8 +1,11 @@
+const { randomBytes } = require('node:crypto');
+const { OAuth2Client } = require('google-auth-library');
 const {
   createAccessToken,
   createUser,
   deleteUser,
   findUserForLogin,
+  findUserByEmail,
   getOwnProfile,
   getPasswordHash,
   invalidateUserSessions,
@@ -20,6 +23,8 @@ const { isValidProfileImage, removeProfileImage } = require('../middleware/profi
 const { parseDateRange } = require('../utils/dateRange');
 
 const VALID_STATUSES = new Set(['Active', 'Inactive']);
+const DEFAULT_GOOGLE_CLIENT_ID = '761802360390-0vbr6jndj5obq1o8llaca05tjd54b5a0.apps.googleusercontent.com';
+const googleOAuthClient = new OAuth2Client();
 
 function normalizeStatus(status) {
   if (status == null || status === '') return 'Active';
@@ -68,6 +73,60 @@ async function login(req, res, next) {
     if (!user || !(await verifyPassword(password, user.password_hash))) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
+    if (user.status !== 'Active') {
+      return res.status(403).json({ message: 'Your account is inactive. Please contact the administrator.' });
+    }
+
+    const publicUser = { ...user };
+    delete publicUser.password_hash;
+    delete publicUser.session_version;
+    return res.json({ user: publicUser, token: createAccessToken(user) });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function googleLogin(req, res, next) {
+  const credential = typeof req.body?.credential === 'string' ? req.body.credential : '';
+  if (!credential) return res.status(400).json({ message: 'A Google credential is required' });
+
+  const audience = process.env.GOOGLE_CLIENT_ID
+    || process.env.VITE_GOOGLE_CLIENT_ID
+    || DEFAULT_GOOGLE_CLIENT_ID;
+  let googleUser;
+  try {
+    const ticket = await googleOAuthClient.verifyIdToken({ idToken: credential, audience });
+    googleUser = ticket.getPayload();
+  } catch (error) {
+    if (error.response || error.code) return next(error);
+    return res.status(401).json({ message: 'Google credential is invalid or expired' });
+  }
+
+  const email = String(googleUser?.email || '').trim().toLowerCase();
+  const subject = String(googleUser?.sub || '').trim();
+  if (!email || !subject || googleUser.email_verified !== true) {
+    return res.status(401).json({ message: 'Google must provide a verified email address' });
+  }
+
+  try {
+    let user = await findUserByEmail(email);
+    if (!user) {
+      try {
+        await createUser({
+          username: `google_${subject}`,
+          name: String(googleUser.name || email.split('@')[0]).slice(0, 150),
+          email,
+          password: randomBytes(32).toString('hex'),
+          status: 'Active',
+          role: 'user'
+        });
+      } catch (error) {
+        if (error.code !== 'ER_DUP_ENTRY') throw error;
+      }
+      user = await findUserByEmail(email);
+    }
+
+    if (!user) throw new Error('Google user account could not be loaded after sign-in');
     if (user.status !== 'Active') {
       return res.status(403).json({ message: 'Your account is inactive. Please contact the administrator.' });
     }
@@ -231,7 +290,7 @@ async function createManagedUser(req, res, next) {
   }
 
   try {
-    const user = await createUser({ username, email, phone, password, status: 'Active', role });
+    const user = await createUser({ username, name, email, phone, password, status: 'Active', role });
     return res.status(201).json({ message: 'Customer created successfully', user });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
@@ -334,6 +393,7 @@ module.exports = {
   getMyProfile,
   logout,
   login,
+  googleLogin,
   register,
   removeManagedUser,
   removeMyProfileImage,

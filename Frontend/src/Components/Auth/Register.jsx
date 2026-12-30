@@ -1,13 +1,14 @@
-﻿import { useState } from "react";
+﻿import { useContext, useState } from "react";
 import api from "../../api";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
-import { jwtDecode } from "jwt-decode";
+import { AuthContext } from "../../PrivateRouter/AuthContext";
 
 function Register() {
   const navigate = useNavigate();
+  const { login } = useContext(AuthContext);
 
   const [form, setForm] = useState({
     username: "",
@@ -44,15 +45,16 @@ function Register() {
     }
   };
 
-  const handleSuccess = (credentialResponse) => {
+  const handleGoogleSuccess = async (credentialResponse) => {
     try {
-      const decoded = jwtDecode(credentialResponse.credential);
-      console.log(decoded);
-      toast.success("Google Sign up successful!");
-      navigate("/login");
+      const response = await api.post("/auth/google-login", {
+        credential: credentialResponse?.credential
+      });
+      login(response.data.user, response.data.token);
+      toast.success("Google sign-up successful!");
+      navigate(response.data.user.role === "admin" ? "/admin" : "/");
     } catch (error) {
-      console.error(error);
-      toast.error("Google Sign up failed");
+      toast.error(error.response?.data?.message || "Google sign-up failed");
     }
   };
 
@@ -198,8 +200,18 @@ function Register() {
                 <span className="text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">OR</span>
                 <div className="h-px flex-1 bg-brand-blue/15" />
               </div>
-
-         
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => toast.error("Google sign-up failed. Please try again.")}
+                  type="standard"
+                  theme="outline"
+                  size="large"
+                  shape="rectangular"
+                  width="320"
+                  logo_alignment="center"
+                />
+              </div>
 
               <p className="pt-1 text-center text-xs text-[var(--text-muted)]">
                 Already have an account?{" "}

@@ -221,8 +221,9 @@ const ProductDetail = () => {
   );
   const selectedVariantStock = currentVariant?.total_stock
     ?? currentVariant?.stock;
-  const stock = Number(selectedVariantStock ?? product.total_stock ?? 0);
-  const inStock = stock > 0;
+  const inStock = currentVariant?.is_available
+    ?? product.is_available
+    ?? Number(selectedVariantStock ?? product.total_stock ?? 0) > 0;
   const productDetails = [
     ["Product code", product.product_code],
     ["Brand", product.brand],
@@ -277,8 +278,7 @@ const ProductDetail = () => {
     ["Care instructions", product.care_instructions],
     ["Wash care", product.wash_care],
     ["Warranty", product.warranty],
-    ["Certificate", product.certificate ? "Available" : ""],
-    ["Product status", product.status]
+    ["Certificate", product.certificate ? "Available" : ""]
   ];
   const specsEntries = specs.map((item, index) => (
     Array.isArray(item) ? item : [`Specification ${index + 1}`, item]
@@ -333,6 +333,9 @@ const ProductDetail = () => {
                 <img
                   src={assetUrl(selectedImage)}
                   alt={product.name}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   className="h-full w-full object-contain"
                 />
               ) : (

@@ -54,7 +54,7 @@ const Home = () => {
 
     api
       .get("/products", {
-        params: { page: 1, limit: 100, status: "Active", view: "summary" },
+        params: { page: 1, limit: 24, status: "Active", view: "summary" },
         signal: controller.signal,
       })
       .then(({ data }) => {

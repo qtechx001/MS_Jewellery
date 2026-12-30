@@ -26,7 +26,8 @@ const ProductCard = ({ product, queryString = "", priority = false, eager = prio
   const purity = product.purity || "-";
   const rating = Number(product.rating) || 0;
   const totalReviews = Number(product.total_reviews) || 0;
-  const inStock = Number(product.total_stock ?? product.stock ?? 0) > 0;
+  const inStock = product.is_available
+    ?? Number(product.total_stock ?? product.stock ?? 0) > 0;
   const openEnquiry = () => {
     window.dispatchEvent(new CustomEvent("open-product-enquiry", { detail: product }));
   };

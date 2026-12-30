@@ -117,7 +117,7 @@ function ProductDetail() {
 
   useEffect(() => {
     let active = true;
-    api.get(`/products/${id}`)
+    api.get(`/products/admin/${id}`)
       .then(({ data }) => {
         if (!data || typeof data !== "object" || Array.isArray(data)) {
           throw new Error("The server returned invalid product details.");

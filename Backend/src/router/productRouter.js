@@ -1,9 +1,11 @@
 const express = require('express');
 const {
   getProduct,
+  getAdminProduct,
   getProductPricing,
   getProductPriceHistory,
   getProducts,
+  getPublicProducts,
   getTakeOrderProducts,
   latestProductCode,
   postProduct,
@@ -31,10 +33,12 @@ function receiveFiles(fields) {
   };
 }
 
-router.get('/', getProducts);
+router.get('/', getPublicProducts);
+router.get('/admin', requireAdmin, getProducts);
+router.get('/admin/:id', requireAdmin, getAdminProduct);
 router.get('/mine', requireAdmin, getTakeOrderProducts);
 router.post('/recalculate-prices', requireAdmin, postRecalculatePrices);
-router.get('/latest-code', latestProductCode);
+router.get('/latest-code', requireAdmin, latestProductCode);
 router.get('/:id/pricing', getProductPricing);
 router.get('/:id/price-history', requireAdmin, getProductPriceHistory);
 router.get('/:id', getProduct);

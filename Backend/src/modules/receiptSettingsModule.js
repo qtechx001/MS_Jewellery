@@ -6,7 +6,7 @@ const DEFAULT_RECEIPT_SETTINGS = {
   address: 'No. 84/A, Dharmaraja Koil Street, Tirupattur District, Tamil Nadu – 635601',
   gstNumber: '',
   phone: '+91 88707 00108',
-  email: 'somumgi@gmail.com',
+  email: 'msjewellery5786@gmail.com',
   footerMessage: 'Thank you for choosing us. We value your trust and look forward to serving you again.'
 };
 const LEGACY_RECEIPT_ADDRESSES = new Set([
@@ -19,6 +19,7 @@ const LEGACY_RECEIPT_PHONE_NUMBERS = new Set([
   '919659133504',
   '919876543210'
 ]);
+const LEGACY_RECEIPT_EMAILS = new Set(['somumgi@gmail.com']);
 
 function mergeReceiptSettings(savedSettings = {}) {
   const settings = { ...DEFAULT_RECEIPT_SETTINGS, ...savedSettings };
@@ -33,6 +34,8 @@ function mergeReceiptSettings(savedSettings = {}) {
     settings.phone = DEFAULT_RECEIPT_SETTINGS.phone;
   }
   if (typeof settings.email !== 'string' || !settings.email.trim()) {
+    settings.email = DEFAULT_RECEIPT_SETTINGS.email;
+  } else if (LEGACY_RECEIPT_EMAILS.has(settings.email.trim().toLowerCase())) {
     settings.email = DEFAULT_RECEIPT_SETTINGS.email;
   }
 

@@ -331,17 +331,10 @@ const ChatBot = ({ isOpen, onClose }) => {
     if (!query || query.trim().length < 2) return;
     setLoading(true);
     try {
-      const { data } = await api.get("/products");
-      const all = Array.isArray(data) ? data : data?.data || [];
-      const q = query.toLowerCase();
-      const results = all.filter(
-        (p) =>
-          p.name?.toLowerCase().includes(q) ||
-          p.product_code?.toLowerCase().includes(q) ||
-          p.category?.toLowerCase().includes(q) ||
-          p.brand?.toLowerCase().includes(q) ||
-          p.sku?.toLowerCase().includes(q)
-      ).slice(0, 8);
+      const { data } = await api.get("/products", {
+        params: { page: 1, limit: 8, search: query.trim() }
+      });
+      const results = Array.isArray(data?.products) ? data.products : [];
 
       if (results.length === 0) {
         addMessage({
@@ -658,8 +651,8 @@ const MessageBubble = ({ msg, onProductClick, onOrderClick, onActionClick, onSen
             <div className="products-grid">
               {msg.products.map((product) => {
                 const img = getProductImage(product);
-                const price = product.offer_price || product.price;
-                const originalPrice = product.offer_price ? product.price : null;
+                const price = product.offer_price || product.final_selling_price || product.mrp;
+                const originalPrice = Number(product.mrp) > Number(price) ? product.mrp : null;
                 const discount = originalPrice
                   ? getProductDiscountPercentage({ price: originalPrice, offer_price: price })
                   : null;
@@ -667,7 +660,13 @@ const MessageBubble = ({ msg, onProductClick, onOrderClick, onActionClick, onSen
                   <div key={product.id} className="product-card-chat" onClick={() => onProductClick(product)}>
                     <div className="product-img-wrap">
                       {img ? (
-                        <img src={img} alt={product.name} className="product-img-chat" />
+                        <img
+                          src={img}
+                          alt={product.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="product-img-chat"
+                        />
                       ) : (
                         <div className="product-img-placeholder">🛒</div>
                       )}
@@ -681,9 +680,9 @@ const MessageBubble = ({ msg, onProductClick, onOrderClick, onActionClick, onSen
                         <span className="product-price-chat">{formatCurrency(parseFloat(price || 0))}</span>
                         {originalPrice && <span className="product-original-chat">{formatCurrency(parseFloat(originalPrice))}</span>}
                       </div>
-                      {product.stock_quantity !== undefined && (
-                        <div className={`stock-status ${product.stock_quantity > 0 ? "in-stock" : "out-stock"}`}>
-                          {product.stock_quantity > 0 ? "✓ In Stock" : "✕ Out of Stock"}
+                      {product.is_available !== undefined && (
+                        <div className={`stock-status ${product.is_available ? "in-stock" : "out-stock"}`}>
+                          {product.is_available ? "✓ In Stock" : "✕ Out of Stock"}
                         </div>
                       )}
                     </div>

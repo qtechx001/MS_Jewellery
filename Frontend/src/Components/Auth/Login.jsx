@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { toast } from "react-hot-toast";
 import { GoogleLogin } from "@react-oauth/google";
-import { jwtDecode } from "jwt-decode";
 import { Eye, EyeOff, Home } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -41,17 +40,12 @@ function Login() {
 
   const handleSuccess = async (credentialResponse) => {
     try {
-      const decoded = jwtDecode(credentialResponse.credential);
-      const googleUser = {
-        name: decoded.name,
-        email: decoded.email,
-        picture: decoded.picture,
-        googleId: decoded.sub
-      };
-      const res = await api.post("/auth/google-login", googleUser);
+      const res = await api.post("/auth/google-login", {
+        credential: credentialResponse?.credential
+      });
       login(res.data.user, res.data.token);
       toast.success("Google Login Successful!");
-      navigate("/");
+      navigate(res.data.user.role === "admin" ? "/admin" : "/");
     } catch (error) {
       console.error("Google Login Error:", error);
       toast.error(error.response?.data?.message || error.message || "Google Login Failed");
@@ -212,7 +206,7 @@ function Login() {
             <div className="flex justify-center w-full [&>div]:w-full [&>div]:flex [&>div]:justify-center hover:scale-[1.02] transition-transform">
               <GoogleLogin
                 onSuccess={handleSuccess}
-                onError={() => console.log("Login Failed")}
+                onError={() => toast.error("Google sign-in failed. Please try again.")}
                 type="standard"
                 theme="outline"
                 size="large"

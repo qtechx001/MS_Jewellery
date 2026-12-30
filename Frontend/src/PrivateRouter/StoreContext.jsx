@@ -93,16 +93,26 @@ export const StoreProvider = ({ children }) => {
             ?? selectedVariant?.total_stock
             ?? selectedVariant?.stock
             ?? product.total_stock
-            ?? product.stock
-            ?? 0;
-        const availableStock = Math.max(0, Number.parseInt(stock, 10) || 0);
-        if (availableStock < 1) {
-            toast.error("This product is out of stock");
-            return;
-        }
-        if (qty > availableStock) {
-            toast.error(`Only ${availableStock} item${availableStock === 1 ? "" : "s"} available`);
-            return;
+            ?? product.stock;
+        if (stock != null) {
+            const availableStock = Math.max(0, Number.parseInt(stock, 10) || 0);
+            if (availableStock < 1) {
+                toast.error("This product is out of stock");
+                return;
+            }
+            if (qty > availableStock) {
+                toast.error(`Only ${availableStock} item${availableStock === 1 ? "" : "s"} available`);
+                return;
+            }
+        } else {
+            const isAvailable = selectedVariant?.sizes_available?.[selectedSize]
+                ?? selectedVariant?.is_available
+                ?? product.is_available
+                ?? false;
+            if (!isAvailable) {
+                toast.error("This product is out of stock");
+                return;
+            }
         }
         const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
         

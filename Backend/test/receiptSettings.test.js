@@ -17,7 +17,7 @@ test('normalizes receipt settings and fills omitted values with defaults', () =>
     'No. 84/A, Dharmaraja Koil Street, Tirupattur District, Tamil Nadu – 635601'
   );
   assert.equal(result.settings.phone, '+91 88707 00108');
-  assert.equal(result.settings.email, 'somumgi@gmail.com');
+  assert.equal(result.settings.email, 'msjewellery5786@gmail.com');
 });
 
 test('replaces known legacy receipt contact details while preserving custom settings', () => {
@@ -34,7 +34,12 @@ test('replaces known legacy receipt contact details while preserving custom sett
 
 test('fills a blank saved receipt email with the shop email', () => {
   const result = mergeReceiptSettings({ email: ' ' });
-  assert.equal(result.email, DEFAULT_RECEIPT_SETTINGS.email);
+  assert.equal(result.email, 'msjewellery5786@gmail.com');
+});
+
+test('replaces the previous shop email in saved receipt settings', () => {
+  const result = mergeReceiptSettings({ email: ' SOMUMGI@gmail.com ' });
+  assert.equal(result.email, 'msjewellery5786@gmail.com');
 });
 
 test('accepts supported receipt logo paths, URLs, and embedded images', () => {

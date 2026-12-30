@@ -1,6 +1,11 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { createManagedUser, updateManagedUser } = require('../src/controllers/authController');
+const authRouter = require('../src/router/authRouter');
+const {
+  createManagedUser,
+  googleLogin,
+  updateManagedUser
+} = require('../src/controllers/authController');
 
 function createResponse() {
   return {
@@ -41,4 +46,20 @@ test('rejects assigning the removed dealer role to existing accounts', async () 
 
   assert.equal(response.statusCode, 400);
   assert.equal(response.body.message, 'Role must be admin, manager, or user');
+});
+
+test('requires a Google credential before attempting OAuth sign-in', async () => {
+  const response = createResponse();
+  await googleLogin({ body: {} }, response, assert.fail);
+
+  assert.equal(response.statusCode, 400);
+  assert.equal(response.body.message, 'A Google credential is required');
+});
+
+test('exposes Google sign-in as a public POST route', () => {
+  const route = authRouter.stack.find((layer) => layer.route?.path === '/google-login');
+
+  assert.ok(route);
+  assert.equal(route.route.methods.post, true);
+  assert.equal(route.route.stack.length, 1);
 });

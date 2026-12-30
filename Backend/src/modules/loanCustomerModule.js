@@ -1,5 +1,4 @@
 const { pool } = require('../config/db');
-const { insertUser } = require('./authModule');
 const { addDateRangeCondition } = require('../utils/dateRange');
 
 const CUSTOMER_COLUMNS = `
@@ -81,7 +80,7 @@ async function assertUniqueCustomerContacts(connection, customer, {
 
   const userExclusion = excludeUserId == null ? '' : ' AND user_id <> ?';
   const [matchingUsers] = await connection.execute(
-    `SELECT user_id, phone, email
+    `SELECT user_id, phone, email, role
      FROM users
      WHERE (${userConditions.join(' OR ')})${userExclusion}
      LIMIT 1 FOR UPDATE`,
@@ -89,10 +88,14 @@ async function assertUniqueCustomerContacts(connection, customer, {
   );
   const matchingUser = matchingUsers[0];
   if (!matchingUser) return;
-  if (checkMobile && normalizeMobile(matchingUser.phone) === customer.mobile) {
+  const sameMobile = normalizeMobile(matchingUser.phone) === customer.mobile;
+  const sameEmail = Boolean(customer.email)
+    && normalizeEmail(matchingUser.email) === customer.email;
+  if (sameMobile && sameEmail && matchingUser.role === 'user') return;
+  if (sameMobile) {
     throw duplicateContactError('mobile', null);
   }
-  if (checkEmail && customer.email && normalizeEmail(matchingUser.email) === customer.email) {
+  if (sameEmail) {
     throw duplicateContactError('email', null);
   }
 }
@@ -107,13 +110,9 @@ async function linkExistingCustomerAccounts() {
   let linkedCount = 0;
 
   for (const customer of customers) {
-    const username = String(customer.full_name || '').trim();
     const email = String(customer.email || '').trim().toLowerCase();
-    const phone = String(customer.mobile || '').trim();
-    if (!username || username.length > 150 || !email || !phone) {
-      console.error(`Could not create a user account for loan customer ${customer.id}: name, email, or mobile is invalid.`);
-      continue;
-    }
+    const phone = normalizeMobile(customer.mobile);
+    if (!email || !phone) continue;
 
     const connection = await pool.getConnection();
     try {
@@ -121,38 +120,27 @@ async function linkExistingCustomerAccounts() {
       const [existingUsers] = await connection.execute(
         `SELECT user_id, email, phone
          FROM users
-         WHERE email = ? OR phone = ? OR username = ?
+         WHERE role = 'user'
+           AND (LOWER(TRIM(email)) = ?
+             OR REPLACE(REPLACE(REPLACE(REPLACE(TRIM(phone), ' ', ''), '-', ''), '(', ''), ')', '') = ?)
          FOR UPDATE`,
-        [email, phone, username]
+        [email, phone]
       );
       if (existingUsers.length > 0) {
         const matchingUser = existingUsers.find((user) =>
-          String(user.email || '').toLowerCase() === email && String(user.phone || '') === phone
+          String(user.email || '').trim().toLowerCase() === email
+          && normalizeMobile(user.phone) === phone
         );
         if (!matchingUser) {
-          throw new Error('an account already uses the customer name, email, or mobile');
+          throw new Error('an account already uses the customer email or mobile');
         }
         await connection.execute(
           'UPDATE loan_customers SET user_id = ? WHERE id = ? AND user_id IS NULL',
           [matchingUser.user_id, customer.id]
         );
-      } else {
-        const userId = await insertUser(connection, {
-          username,
-          name: username,
-          email,
-          phone,
-          password: phone,
-          status: 'Active',
-          role: 'user'
-        });
-        await connection.execute(
-          'UPDATE loan_customers SET user_id = ? WHERE id = ? AND user_id IS NULL',
-          [userId, customer.id]
-        );
+        linkedCount += 1;
       }
       await connection.commit();
-      linkedCount += 1;
     } catch (error) {
       await connection.rollback();
       console.error(`Could not link a user account to loan customer ${customer.id}: ${error.message}`);
@@ -269,30 +257,22 @@ async function getLoanCustomerById(id) {
   return rows[0] || null;
 }
 
-async function createLoanCustomer(customer, username, password = customer.mobile) {
+async function createLoanCustomer(customer) {
   const connection = await pool.getConnection();
   let id;
   try {
     await connection.beginTransaction();
     await assertUniqueCustomerContacts(connection, customer);
-    const [existingUsers] = await connection.execute(
-      'SELECT user_id FROM users WHERE username = ? LIMIT 1 FOR UPDATE',
-      [username]
-    );
-    if (existingUsers.length > 0) {
-      const error = new Error('Username is already registered');
-      error.code = 'ER_DUP_ENTRY';
-      throw error;
-    }
-    const userId = await insertUser(connection, {
-      username,
-      name: customer.full_name,
-      email: customer.email?.toLowerCase() || null,
-      phone: customer.mobile,
-      password,
-      status: 'Active',
-      role: 'user'
-    });
+    const [matchingUsers] = customer.email
+      ? await connection.execute(
+        `SELECT user_id FROM users
+        WHERE role = 'user'
+          AND LOWER(TRIM(email)) = ? AND ${normalizedPhoneSql('phone')} = ?
+         LIMIT 1 FOR UPDATE`,
+        [customer.email, customer.mobile]
+      )
+      : [[]];
+    const userId = matchingUsers[0]?.user_id || null;
     const fields = ['user_id', ...Object.keys(customer)];
     const [result] = await connection.execute(
       `INSERT INTO loan_customers (${fields.map((field) => `\`${field}\``).join(', ')})

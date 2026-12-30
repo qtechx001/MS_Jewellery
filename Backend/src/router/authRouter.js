@@ -5,6 +5,7 @@ const {
   deactivateMyAccount,
   getMyProfile,
   getUsers,
+  googleLogin,
   login,
   logout,
   register,
@@ -24,6 +25,7 @@ const router = express.Router();
 
 router.post('/register', register);
 router.post('/login', login);
+router.post('/google-login', googleLogin);
 router.post('/logout', requireUser, logout);
 router.get('/me', requireUser, getMyProfile);
 router.put('/me', requireUser, updateMyProfile);

@@ -28,6 +28,39 @@ const PRODUCT_SUMMARY_COLUMNS = `
   new_arrival, best_seller, created_at
 `;
 
+const PRODUCT_ADMIN_SUMMARY_COLUMNS = `
+  id, product_code, name, category, metal_type, purity, net_gold_weight, mrp,
+  applied_discount, final_selling_price, gold_rate_per_gram, gold_value, images, variants,
+  status, total_stock, offer_price, created_at, price_updated_at
+`;
+
+const PRODUCT_PUBLIC_COLUMNS = `
+  id, product_code, name, brand, category, subcategory, metal_type, product_type,
+  description, full_description, purity, gross_weight, net_gold_weight,
+  seo_title, url_slug, meta_description, image_alt_text, product_tags,
+  show_making_charge_note,
+  gold_rate_per_gram, DATE_FORMAT(gold_rate_date, '%Y-%m-%d') AS gold_rate_date,
+  gold_value, pre_discount_price, tax_amount, applied_discount, price_updated_at,
+  making_charge_type, making_charge, wastage_type, wastage, stone_weight,
+  stone_charges, other_charges, stone_type, available_sizes, product_size, length,
+  width, height, ring_size, bangle_size, chain_length, size_guide_chart, mrp,
+  offer, offer_type, fixed_discount_amount, offer_price, discount, gst_rate,
+  final_selling_price, price_includes_gst, highlights, specifications,
+  care_instructions, warranty, images, video, certificate, rating, total_reviews,
+  IF(total_stock > 0, 1, 0) AS is_available, stock_status, featured, new_arrival, best_seller,
+  variants, material, wash_care,
+  saree_length, blouse_length, top_length, bottom_length, dupatta_length,
+  gown_length, sleeve_type, neck_type, fit_type, work_type, zari_color, age
+`;
+
+const PRODUCT_PUBLIC_SUMMARY_COLUMNS = `
+  id, product_code, name, brand, category, subcategory, metal_type, product_type,
+  purity, gross_weight, mrp, offer, offer_type, fixed_discount_amount, offer_price,
+  discount, final_selling_price, show_making_charge_note, rating, total_reviews,
+  stock_status, IF(total_stock > 0, 1, 0) AS is_available, images, variants,
+  featured, new_arrival, best_seller, created_at
+`;
+
 const JSON_COLUMNS = new Set(['available_sizes', 'highlights', 'images', 'variants', 'product_tags']);
 
 function parseProduct(product) {
@@ -42,6 +75,39 @@ function parseProduct(product) {
   parsed.featured = Boolean(parsed.featured);
   parsed.new_arrival = Boolean(parsed.new_arrival);
   parsed.best_seller = Boolean(parsed.best_seller);
+  return parsed;
+}
+
+function parsePublicProduct(product) {
+  const parsed = parseProduct(product);
+  parsed.is_available = parsed.is_available === true || Number(parsed.is_available) > 0;
+  if (Array.isArray(parsed.variants)) {
+    parsed.variants = parsed.variants
+      .filter((variant) => variant && typeof variant === 'object' && !Array.isArray(variant))
+      .map((variant) => {
+        const sizeStocks = variant.sizesStock
+          && typeof variant.sizesStock === 'object'
+          && !Array.isArray(variant.sizesStock)
+          ? variant.sizesStock
+          : {};
+        const sizesAvailable = Object.fromEntries(
+          Object.entries(sizeStocks).map(([size, stock]) => [size, Number(stock) > 0])
+        );
+        const hasVariantStock = variant.total_stock != null || variant.stock != null;
+        const isAvailable = Object.keys(sizesAvailable).length
+          ? Object.values(sizesAvailable).some(Boolean)
+          : hasVariantStock
+            ? Number(variant.total_stock ?? variant.stock) > 0
+            : parsed.is_available;
+        const safeVariant = { is_available: isAvailable, sizes_available: sizesAvailable };
+        for (const field of ['colorName', 'color', 'images', 'selectedSizes', 'available_sizes']) {
+          if (variant[field] !== undefined) safeVariant[field] = variant[field];
+        }
+        return safeVariant;
+      });
+  } else {
+    parsed.variants = [];
+  }
   return parsed;
 }
 
@@ -168,20 +234,22 @@ async function initializeProductModule() {
 
 async function listProducts({
   page, limit, search, status, category, purity, offerStatus, stockStatus,
-  lastPriceUpdate, sortBy, sortOrder, dateRange = {}, summary = false
+  lastPriceUpdate, sortBy, sortOrder, dateRange = {}, summary = false, adminSummary = false,
+  publicView = false
 }) {
   const where = [];
   const params = [];
   addDateRangeCondition(where, params, 'created_at', dateRange);
+  if (publicView) where.push("status = 'Active'");
   if (search) {
-    where.push('(name LIKE ? OR product_code LIKE ? OR category LIKE ? OR purity LIKE ?)');
+    where.push('(name LIKE ? OR product_code LIKE ? OR category LIKE ? OR purity LIKE ? OR brand LIKE ?)');
     const term = `%${search}%`;
-    params.push(term, term, term, term);
+    params.push(term, term, term, term, term);
   }
-  if (status === 'Low Stock') where.push('total_stock > 0 AND total_stock < 10');
-  else if (status === 'Out of Stock') where.push('total_stock <= 0');
-  else if (status === 'In Stock') where.push('total_stock >= 10');
-  else if (status === 'Active' || status === 'Draft' || status === 'Inactive') {
+  if (!publicView && status === 'Low Stock') where.push('total_stock > 0 AND total_stock < 10');
+  else if (!publicView && status === 'Out of Stock') where.push('total_stock <= 0');
+  else if (!publicView && status === 'In Stock') where.push('total_stock >= 10');
+  else if (!publicView && (status === 'Active' || status === 'Draft' || status === 'Inactive')) {
     where.push('status = ?');
     params.push(status);
   }
@@ -198,12 +266,12 @@ async function listProducts({
   } else if (offerStatus === 'no-offer') {
     where.push("(offer_type = 'None' OR offer_type IS NULL) AND offer <= 0");
   }
-  if (stockStatus === 'in-stock') where.push('total_stock > 0');
-  else if (stockStatus === 'out-of-stock') where.push('total_stock <= 0');
-  else if (stockStatus === 'low-stock') where.push('total_stock > 0 AND total_stock < 10');
-  else if (stockStatus === 'normal-stock') where.push('total_stock >= 10');
-  if (lastPriceUpdate === 'updated') where.push('price_updated_at IS NOT NULL');
-  else if (lastPriceUpdate === 'not-updated') where.push('price_updated_at IS NULL');
+  if (!publicView && stockStatus === 'in-stock') where.push('total_stock > 0');
+  else if (!publicView && stockStatus === 'out-of-stock') where.push('total_stock <= 0');
+  else if (!publicView && stockStatus === 'low-stock') where.push('total_stock > 0 AND total_stock < 10');
+  else if (!publicView && stockStatus === 'normal-stock') where.push('total_stock >= 10');
+  if (!publicView && lastPriceUpdate === 'updated') where.push('price_updated_at IS NOT NULL');
+  else if (!publicView && lastPriceUpdate === 'not-updated') where.push('price_updated_at IS NULL');
   const sortColumns = {
     name: 'name',
     product_code: 'product_code',
@@ -214,31 +282,53 @@ async function listProducts({
     updated_at: 'updated_at',
     price_updated_at: 'price_updated_at'
   };
-  const orderBy = sortColumns[sortBy] || 'created_at';
+  const publicSortColumns = new Set(['name', 'product_code', 'category', 'purity', 'final_selling_price']);
+  const orderBy = publicView && !publicSortColumns.has(sortBy)
+    ? 'created_at'
+    : sortColumns[sortBy] || 'created_at';
   const direction = sortOrder === 'asc' ? 'ASC' : 'DESC';
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const [[{ total }]] = await pool.execute(`SELECT COUNT(*) AS total FROM products ${whereSql}`, params);
   const offset = (page - 1) * limit;
-  const [rows] = await pool.execute(
-    `SELECT ${summary ? PRODUCT_SUMMARY_COLUMNS : PRODUCT_COLUMNS} FROM products ${whereSql}
-     ORDER BY \`${orderBy}\` ${direction}, id DESC LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
-  );
+  const [countResult, productResult] = await Promise.all([
+    pool.execute(`SELECT COUNT(*) AS total FROM products ${whereSql}`, params),
+    pool.execute(
+      `SELECT ${publicView
+        ? PRODUCT_PUBLIC_SUMMARY_COLUMNS
+        : adminSummary
+          ? PRODUCT_ADMIN_SUMMARY_COLUMNS
+          : summary ? PRODUCT_SUMMARY_COLUMNS : PRODUCT_COLUMNS} FROM products ${whereSql}
+       ORDER BY \`${orderBy}\` ${direction}, id DESC LIMIT ? OFFSET ?`,
+      [...params, limit, offset]
+    )
+  ]);
+  const [[{ total }]] = countResult;
+  const [rows] = productResult;
   const pagination = { total, totalPages: Math.max(1, Math.ceil(total / limit)), page, limit };
-  if (summary) {
-    return { products: rows.map(parseProduct), pagination };
+  if (summary || publicView) {
+    return {
+      products: rows.map(publicView ? parsePublicProduct : parseProduct),
+      pagination
+    };
   }
 
   const dateConditions = [];
   const dateValues = [];
   addDateRangeCondition(dateConditions, dateValues, 'created_at', dateRange);
   const dateWhere = dateConditions.length ? `WHERE ${dateConditions.join(' AND ')}` : '';
-  const [[{ total: allTotal }]] = await pool.execute(`SELECT COUNT(*) AS total FROM products ${dateWhere}`, dateValues);
-  const [[{ active }]] = await pool.execute(`SELECT COUNT(*) AS active FROM products ${dateWhere ? `${dateWhere} AND` : 'WHERE'} status = 'Active'`, dateValues);
-  const [[{ lowStock }]] = await pool.execute(`SELECT COUNT(*) AS lowStock FROM products ${dateWhere ? `${dateWhere} AND` : 'WHERE'} total_stock > 0 AND total_stock < 10`, dateValues);
-  const [[{ outOfStock }]] = await pool.execute(`SELECT COUNT(*) AS outOfStock FROM products ${dateWhere ? `${dateWhere} AND` : 'WHERE'} total_stock <= 0`, dateValues);
-  const [categoryRows] = await pool.query('SELECT DISTINCT category FROM products WHERE category IS NOT NULL ORDER BY category');
-  const [purityRows] = await pool.query('SELECT DISTINCT purity FROM products WHERE purity IS NOT NULL ORDER BY purity');
+  const [statsResult, categoryResult, purityResult] = await Promise.all([
+    pool.execute(`
+      SELECT COUNT(*) AS allTotal,
+        COALESCE(SUM(status = 'Active'), 0) AS active,
+        COALESCE(SUM(total_stock > 0 AND total_stock < 10), 0) AS lowStock,
+        COALESCE(SUM(total_stock <= 0), 0) AS outOfStock
+      FROM products ${dateWhere}
+    `, dateValues),
+    pool.query('SELECT DISTINCT category FROM products WHERE category IS NOT NULL ORDER BY category'),
+    pool.query('SELECT DISTINCT purity FROM products WHERE purity IS NOT NULL ORDER BY purity')
+  ]);
+  const [[{ allTotal, active, lowStock, outOfStock }]] = statsResult;
+  const [categoryRows] = categoryResult;
+  const [purityRows] = purityResult;
   return {
     products: rows.map(parseProduct),
     pagination,
@@ -253,6 +343,14 @@ async function listProducts({
 async function getProductById(id) {
   const [rows] = await pool.execute(`SELECT ${PRODUCT_COLUMNS} FROM products WHERE id = ?`, [id]);
   return rows[0] ? parseProduct(rows[0]) : null;
+}
+
+async function getPublicProductById(id) {
+  const [rows] = await pool.execute(
+    `SELECT ${PRODUCT_PUBLIC_COLUMNS} FROM products WHERE id = ? AND status = 'Active'`,
+    [id]
+  );
+  return rows[0] ? parsePublicProduct(rows[0]) : null;
 }
 
 async function getLatestProductCode() {
@@ -296,6 +394,7 @@ module.exports = {
   deleteProduct,
   getLatestProductCode,
   getProductById,
+  getPublicProductById,
   initializeProductModule,
   listProducts,
   updateProduct

@@ -1,8 +1,10 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const bcrypt = require('bcryptjs');
-const { insertUser } = require('../src/modules/authModule');
-const { normalizeCustomer, normalizeCustomerUsername } = require('../src/controllers/loanCustomerController');
+const { pool } = require('../src/config/db');
+const { createUser, insertUser } = require('../src/modules/authModule');
+const { createLoanCustomer } = require('../src/modules/loanCustomerModule');
+const { normalizeCustomer } = require('../src/controllers/loanCustomerController');
 
 test('allows optional customer details and photos to be omitted', () => {
   const { customer, error } = normalizeCustomer({
@@ -110,22 +112,6 @@ test('validates numbers for every supported government document type', () => {
   }
 });
 
-test('requires a non-empty customer account username', () => {
-  assert.deepEqual(normalizeCustomerUsername('  '), { error: 'Username is required' });
-  assert.deepEqual(normalizeCustomerUsername(null), { error: 'Username is required' });
-});
-
-test('trims customer account usernames and enforces the full-name limit', () => {
-  assert.deepEqual(normalizeCustomerUsername('  gold.customer  '), { username: 'gold.customer' });
-  assert.deepEqual(normalizeCustomerUsername('u'.repeat(151)), {
-    error: 'Username must be 150 characters or fewer'
-  });
-});
-
-test('uses the customer full name as the login username', () => {
-  assert.deepEqual(normalizeCustomerUsername('  Full Name  '), { username: 'Full Name' });
-});
-
 test('creates an active customer user with a bcrypt-hashed password', async () => {
   let insertedValues;
   const connection = {
@@ -153,4 +139,88 @@ test('creates an active customer user with a bcrypt-hashed password', async () =
   assert.equal(await bcrypt.compare('customer-pass-123', insertedValues[4]), true);
   assert.equal(insertedValues[5], 'user');
   assert.equal(insertedValues[6], 'Active');
+});
+
+test('links a self-registered user only to a matching loan customer profile', async () => {
+  const originalGetConnection = pool.getConnection;
+  const originalExecute = pool.execute;
+  const queries = [];
+  const connection = {
+    async beginTransaction() {},
+    async commit() {},
+    async rollback() {},
+    release() {},
+    async execute(query) {
+      queries.push(query);
+      return [{ insertId: 25 }, []];
+    }
+  };
+  pool.getConnection = async () => connection;
+  pool.execute = async () => [[{
+    user_id: 25,
+    username: 'gold.customer',
+    role: 'user',
+    status: 'Active'
+  }], []];
+
+  try {
+    await createUser({
+      username: 'gold.customer',
+      email: 'customer@example.com',
+      phone: '+91 (98765) 43210',
+      password: 'customer-pass-123',
+      status: 'Active'
+    });
+
+    assert.match(queries[1], /UPDATE loan_customers/);
+    assert.match(queries[1], /LOWER\(TRIM\(email\)\) = \?/);
+    assert.match(queries[1], /TRIM\(mobile\)/);
+  } finally {
+    pool.getConnection = originalGetConnection;
+    pool.execute = originalExecute;
+  }
+});
+
+test('creates a loan customer without creating an account or using the mobile as a password', async () => {
+  const originalGetConnection = pool.getConnection;
+  const originalExecute = pool.execute;
+  const executedQueries = [];
+  let insertedCustomerValues;
+  const connection = {
+    async beginTransaction() {},
+    async commit() {},
+    async rollback() {},
+    release() {},
+    async execute(query, values) {
+      executedQueries.push(query);
+      if (query.includes('SELECT id, customer_code, full_name, mobile, email')) return [[], []];
+      if (query.includes('SELECT user_id, phone, email')) return [[], []];
+      if (query.includes('INSERT INTO loan_customers')) {
+        insertedCustomerValues = values;
+        return [{ insertId: 14 }, []];
+      }
+      return [{ affectedRows: 1 }, []];
+    }
+  };
+  pool.getConnection = async () => connection;
+  pool.execute = async (query) => {
+    assert.match(query, /FROM loan_customers WHERE id = \?/);
+    return [[{ id: 14, user_id: null, full_name: 'Gold Customer' }], []];
+  };
+
+  try {
+    const customer = await createLoanCustomer({
+      full_name: 'Gold Customer',
+      mobile: '9876543210',
+      email: null,
+      gender: 'Female'
+    });
+
+    assert.equal(customer.user_id, null);
+    assert.equal(insertedCustomerValues[0], null);
+    assert.equal(executedQueries.some((query) => /INSERT INTO users/i.test(query)), false);
+  } finally {
+    pool.getConnection = originalGetConnection;
+    pool.execute = originalExecute;
+  }
 });

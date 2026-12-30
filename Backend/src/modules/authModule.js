@@ -77,8 +77,30 @@ async function insertUser(connection, { username, name = username, email, phone,
   return result.insertId;
 }
 
-async function createUser({ username, email, phone, password, status, role = 'user' }) {
-  const userId = await insertUser(pool, { username, email, phone, password, status, role });
+async function createUser({ username, name = username, email, phone, password, status, role = 'user' }) {
+  const connection = await pool.getConnection();
+  let userId;
+  try {
+    await connection.beginTransaction();
+    userId = await insertUser(connection, { username, name, email, phone, password, status, role });
+    if (role === 'user' && email && phone) {
+      const normalizedPhone = String(phone).replace(/[\s()-]/g, '');
+      await connection.execute(
+        `UPDATE loan_customers
+         SET user_id = ?
+         WHERE user_id IS NULL
+           AND LOWER(TRIM(email)) = ?
+           AND REPLACE(REPLACE(REPLACE(REPLACE(TRIM(mobile), ' ', ''), '-', ''), '(', ''), ')', '') = ?`,
+        [userId, email.trim().toLowerCase(), normalizedPhone]
+      );
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
   return getUserById(userId);
 }
 
@@ -341,6 +363,17 @@ async function findUserForLogin(identifier) {
   return users[0] || null;
 }
 
+async function findUserByEmail(email) {
+  const [users] = await pool.execute(
+    `SELECT ${USER_COLUMNS}, password_hash, session_version
+     FROM users
+     WHERE LOWER(email) = ?
+     LIMIT 1`,
+    [String(email || '').trim().toLowerCase()]
+  );
+  return users[0] || null;
+}
+
 async function verifyPassword(password, passwordHash) {
   return bcrypt.compare(password, passwordHash);
 }
@@ -373,6 +406,7 @@ module.exports = {
   deleteUser,
   billingPhoneCandidates,
   findBillingCustomerByPhone,
+  findUserByEmail,
   findUserForLogin,
   getOwnProfile,
   getPasswordHash,

@@ -716,7 +716,7 @@ export default function LoanCustomerManagement() {
           ["KYC Status: Pending, Verified, or Rejected."],
           ["KYC Document Type: aadhaar, pan, voter_id, driving_license, passport, ration_card, or other."],
           ["Enter Date of Birth as YYYY-MM-DD. Keep mobile numbers as text to preserve + and leading zeros."],
-          ["Imported customer account passwords default to the primary mobile number."]
+          ["Importing a customer does not create login credentials. Customers can register with their own password using the matching email and mobile number."]
         ]
       }
     ], "loan-customer-import-template.xlsx");
@@ -750,10 +750,7 @@ export default function LoanCustomerManagement() {
       let importedCount = 0;
       for (const { rowNumber, customer } of entries) {
         try {
-          await api.post("/loan-customers", {
-            ...customer,
-            password: customer.mobile
-          });
+          await api.post("/loan-customers", customer);
           importedCount += 1;
         } catch (error) {
           failures.push(`Row ${rowNumber}: ${error.response?.data?.message || error.message || "Import failed."}`);
@@ -1158,11 +1155,6 @@ export default function LoanCustomerManagement() {
                   <CustomerField label="Mobile" name="mobile" value={form.mobile} onChange={handleChange} required placeholder="Enter phone number" />
                   <CustomerField label="Alternate Mobile" name="alternate_mobile" value={form.alternate_mobile} onChange={handleChange} placeholder="Enter alternate phone number" />
                   <CustomerField label="Email" name="email" type="email" value={form.email} onChange={handleChange} placeholder="name@example.com" />
-                  {!editingCustomer && (
-                    <p className="text-xs text-slate-500 sm:col-span-2">
-                      The initial password defaults to the primary mobile number; you can change it here.
-                    </p>
-                  )}
                   <CustomerField label="Date of Birth" name="date_of_birth" type="date" value={form.date_of_birth} onChange={handleChange} placeholder="dd-mm-yyyy" />
                   <fieldset className="min-w-0">
                     <legend className={labelClass}>
@@ -1190,6 +1182,11 @@ export default function LoanCustomerManagement() {
                   <CustomerSelect label="State" name="state" value={form.state} onChange={handleChange} options={["", ...INDIAN_STATES_AND_UTS]} />
                   <CustomerField label="PIN Code" name="pincode" value={form.pincode} onChange={handleChange} placeholder="Enter PIN code" />
                 </div>
+                {!editingCustomer && (
+                  <p className="text-xs text-slate-500">
+                    This profile does not create login credentials. The customer can register with their own password using the matching email and mobile number.
+                  </p>
+                )}
                 <label className={labelClass} htmlFor="residential-address">Residential Address
                   <textarea id="residential-address" className={`${inputClass} min-h-20`} name="address" value={form.address || ""} onChange={handleChange} rows="3" placeholder="Enter full residential address" />
                 </label>

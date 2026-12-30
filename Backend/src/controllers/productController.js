@@ -3,6 +3,7 @@ const {
   deleteProduct,
   getLatestProductCode,
   getProductById,
+  getPublicProductById,
   listProducts,
   updateProduct
 } = require('../modules/productModule');
@@ -143,7 +144,28 @@ async function getProducts(req, res, next) {
       sortBy: String(req.query.sortBy || ''),
       sortOrder: String(req.query.sortOrder || ''),
       dateRange,
-      summary: req.query.view === 'summary' && req.query.status === 'Active'
+      summary: req.query.view === 'summary' && req.query.status === 'Active',
+      adminSummary: req.query.view === 'admin-summary'
+    }));
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getPublicProducts(req, res, next) {
+  const page = Math.max(1, Math.floor(Number(req.query.page) || 1));
+  const limit = Math.min(100, Math.max(1, Math.floor(Number(req.query.limit) || 100)));
+  try {
+    return res.json(await listProducts({
+      page,
+      limit,
+      search: String(req.query.search || '').trim(),
+      status: 'Active',
+      category: String(req.query.category || '').trim(),
+      purity: String(req.query.purity || '').trim(),
+      sortBy: String(req.query.sortBy || ''),
+      sortOrder: String(req.query.sortOrder || ''),
+      publicView: true
     }));
   } catch (error) {
     return next(error);
@@ -178,6 +200,18 @@ async function getProduct(req, res, next) {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ message: 'Product ID is invalid' });
   try {
+    const product = await getPublicProductById(id);
+    if (!product) return res.status(404).json({ message: 'Product not found' });
+    return res.json(product);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getAdminProduct(req, res, next) {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ message: 'Product ID is invalid' });
+  try {
     const product = await getProductById(id);
     if (!product) return res.status(404).json({ message: 'Product not found' });
     return res.json(product);
@@ -190,7 +224,7 @@ async function getProductPricing(req, res, next) {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ message: 'Product ID is invalid' });
     try {
-      const product = await getProductById(id);
+      const product = await getPublicProductById(id);
       if (!product) return res.status(404).json({ message: 'Product not found' });
       return res.json({
         id: product.id,
@@ -374,9 +408,11 @@ async function uploadProductMedia(req, res) {
 
 module.exports = {
   getProduct,
+  getAdminProduct,
   getProductPricing,
   getProductPriceHistory,
   getProducts,
+  getPublicProducts,
   getTakeOrderProducts,
   latestProductCode,
   postProduct,

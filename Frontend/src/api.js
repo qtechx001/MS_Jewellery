@@ -79,7 +79,7 @@ api.interceptors.response.use((response) => {
   return response;
 }, (error) => {
   const requestUrl = String(error.config?.url || "");
-  const isCredentialRequest = /\/auth\/(?:login|register)(?:[/?#]|$)/i.test(requestUrl);
+  const isCredentialRequest = /\/auth\/(?:login|register|google-login)(?:[/?#]|$)/i.test(requestUrl);
   const hasAuthorization = Boolean(
     getHeader(error.config?.headers, "Authorization")
     || localStorage.getItem("token")

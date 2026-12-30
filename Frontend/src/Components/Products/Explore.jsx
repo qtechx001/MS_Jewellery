@@ -43,7 +43,7 @@ const getProductPrice = (product) =>
 const getDiscount = getProductDiscountPercentage;
 
 const productIsInStock = (product) =>
-  Number(product.total_stock ?? product.stock ?? 0) > 0;
+  product.is_available ?? Number(product.total_stock ?? product.stock ?? 0) > 0;
 
 const toggleValue = (values, value) =>
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
@@ -56,7 +56,9 @@ const Explore = () => {
   const [categories, setCategories] = useState([]);
   const [metals, setMetals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingRemaining, setLoadingRemaining] = useState(false);
   const [error, setError] = useState("");
+  const [loadWarning, setLoadWarning] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [filtersOpen, setFiltersOpen] = useState(
     () => typeof window !== "undefined" && window.innerWidth >= 1024
@@ -118,9 +120,12 @@ const Explore = () => {
     const controller = new AbortController();
 
     const loadProducts = async () => {
+      let initialPageLoaded = false;
       try {
         setLoading(true);
+        setLoadingRemaining(false);
         setError("");
+        setLoadWarning("");
         const firstResponse = await api.get("/products", {
           params: { page: 1, limit: PAGE_SIZE, search: "", status: "Active", view: "summary" },
           signal: controller.signal,
@@ -129,8 +134,15 @@ const Explore = () => {
           throw new TypeError("The products response must contain a products array");
         }
 
+        initialPageLoaded = true;
+        setProducts(firstResponse.data.products);
+        setLoading(false);
+
         const totalPages = Math.max(1, Number(firstResponse.data.pagination?.totalPages) || 1);
-        const additionalResponses = await Promise.all(
+        if (totalPages === 1) return;
+
+        setLoadingRemaining(true);
+        const additionalResults = await Promise.allSettled(
           Array.from({ length: totalPages - 1 }, (_, index) =>
             api.get("/products", {
               params: { page: index + 2, limit: PAGE_SIZE, search: "", status: "Active", view: "summary" },
@@ -138,21 +150,32 @@ const Explore = () => {
             })
           )
         );
-        const allResponses = [firstResponse, ...additionalResponses];
-        const allProducts = allResponses.flatMap((response) => {
-          if (!Array.isArray(response.data?.products)) {
+        const additionalProducts = additionalResults.flatMap((result) => {
+          if (result.status === "rejected") return [];
+          if (!Array.isArray(result.value.data?.products)) {
             throw new TypeError("A products page did not contain a products array");
           }
-          return response.data.products;
+          return result.value.data.products;
         });
-        setProducts(allProducts);
+        setProducts((current) => [...current, ...additionalProducts]);
+        if (additionalResults.some((result) => result.status === "rejected")) {
+          setLoadWarning("Some products could not be loaded. Refresh to try again.");
+        }
       } catch (loadError) {
         if (!controller.signal.aborted) {
-          console.error("Failed to fetch explore products:", loadError);
-          setError("Products could not be loaded. Please try again.");
+          if (initialPageLoaded) {
+            console.error("Failed to fetch remaining explore products:", loadError);
+            setLoadWarning("Some products could not be loaded. Refresh to try again.");
+          } else {
+            console.error("Failed to fetch explore products:", loadError);
+            setError("Products could not be loaded. Please try again.");
+          }
         }
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setLoadingRemaining(false);
+        }
       }
     };
 
@@ -561,7 +584,9 @@ const Explore = () => {
                 <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {loading
                     ? "Loading products..."
-                    : `Found ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"}`}
+                    : loadingRemaining
+                      ? "Showing products while the rest load..."
+                      : `Found ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"}`}
                 </p>
               </div>
               <label className="flex items-center gap-2 text-xs text-brand-blue-dark/75">
@@ -592,6 +617,11 @@ const Explore = () => {
               <p className="rounded-xl border border-rose-200 bg-white py-16 text-center text-sm text-rose-700" role="alert">{error}</p>
             ) : filteredProducts.length ? (
               <>
+                {loadWarning && (
+                  <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+                    {loadWarning}
+                  </p>
+                )}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5">
                   {paginatedProducts.map((product, index) => (
                   <ProductCard

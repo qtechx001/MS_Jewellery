@@ -117,7 +117,7 @@ const Category = () => {
                           <img
                             src={getImageUrl(image)}
                             alt={category.name}
-                            loading={index < 9 ? "eager" : "lazy"}
+                            loading={index < 3 ? "eager" : "lazy"}
                             fetchPriority={index === 0 ? "high" : "auto"}
                             decoding="async"
                             className="h-full w-full rounded-full object-cover transition-transform duration-500 group-hover:scale-110"

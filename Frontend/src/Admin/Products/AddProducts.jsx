@@ -159,7 +159,7 @@ const AddProducts = () => {
         const categoryRequest = api.get("/categories");
         const metalRequest = api.get("/metals");
         const productRequest = isEdit
-          ? api.get(`/products/${id}`)
+          ? api.get(`/products/admin/${id}`)
           : api.get("/products/latest-code");
         const [categoryResponse, metalResponse, productResponse] = await Promise.all([
           categoryRequest,

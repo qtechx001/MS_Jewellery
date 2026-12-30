@@ -150,13 +150,6 @@ function normalizeCustomer(body) {
   return { customer };
 }
 
-function normalizeCustomerUsername(value) {
-  const username = typeof value === 'string' ? value.trim() : '';
-  if (!username) return { error: 'Username is required' };
-  if (username.length > 150) return { error: 'Username must be 150 characters or fewer' };
-  return { username };
-}
-
 function validId(value) {
   return /^\d+$/.test(value) && BigInt(value) > 0n;
 }
@@ -172,9 +165,6 @@ function duplicateContactMessage(error) {
   }
   if (detail.includes('email')) {
     return 'This email address is already registered to another customer. Search for that customer instead of adding a duplicate.';
-  }
-  if (detail.includes('username')) {
-    return 'A customer account with this name already exists. Search for the existing customer before adding another.';
   }
   return null;
 }
@@ -210,14 +200,8 @@ async function getCustomerById(req, res, next) {
 async function postCustomer(req, res, next) {
   const { customer, error } = normalizeCustomer(req.body || {});
   if (error) return res.status(400).json({ message: error });
-  const { username, error: usernameError } = normalizeCustomerUsername(customer.full_name);
-  if (usernameError) return res.status(400).json({ message: usernameError });
-  const password = typeof req.body.password === 'string' ? req.body.password : customer.mobile;
-  if (password.length < 8) {
-    return res.status(400).json({ message: 'Password must be at least 8 characters' });
-  }
   try {
-    return res.status(201).json(await createLoanCustomer(customer, username, password));
+    return res.status(201).json(await createLoanCustomer(customer));
   } catch (createError) {
     const duplicateMessage = duplicateContactMessage(createError);
     if (duplicateMessage) return res.status(409).json({ message: duplicateMessage });
@@ -411,7 +395,6 @@ module.exports = {
   getCustomerPhoto,
   getCustomers,
   normalizeCustomer,
-  normalizeCustomerUsername,
   normalizeKycDocumentNumber,
   validateKycDocumentNumber,
   postCustomer,

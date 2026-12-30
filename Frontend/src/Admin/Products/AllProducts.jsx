@@ -56,7 +56,8 @@ const AllProducts = () => {
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         sortBy,
-        sortOrder
+        sortOrder,
+        view: "admin-summary"
     });
 
     const pageData = productsCache[currentCacheKey];
@@ -126,14 +127,15 @@ const AllProducts = () => {
             startDate: dateRange.startDate,
             endDate: dateRange.endDate,
             sortBy,
-            sortOrder
+            sortOrder,
+            view: "admin-summary"
         };
         const cacheKey = JSON.stringify(params);
         if (!productsCacheRef.current[cacheKey]) setLoading(true);
         setRefreshing(true);
 
         try {
-            const response = await api.get("/products", { params });
+            const response = await api.get("/products/admin", { params });
             const data = response.data;
             let finalData = {};
             if (Array.isArray(data)) {
@@ -162,11 +164,9 @@ const AllProducts = () => {
     }, [currentPage, itemsPerPage, searchTerm, categoryFilter, purityFilter, stockFilter, lastPriceUpdateFilter, dateRange, sortBy, sortOrder, setProductsCached]);
 
     useEffect(() => {
-        const timeout = setTimeout(() => {
-            fetchProducts();
-        }, 300);
+        const timeout = setTimeout(fetchProducts, searchTerm ? 300 : 0);
         return () => clearTimeout(timeout);
-    }, [fetchProducts]);
+    }, [fetchProducts, searchTerm]);
 
     useEffect(() => {
         if (!activeRateSignature) {
