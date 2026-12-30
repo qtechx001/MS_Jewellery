@@ -409,7 +409,7 @@ const Header = ({ onMenuClick }) => {
 
                 {/* Search Results Dropdown */}
                 {showSearchResults && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-2xl z-[200] overflow-hidden">
+                  <div className="fixed inset-x-3 top-full z-[200] mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-slate-100 bg-white shadow-2xl sm:absolute sm:inset-x-0 sm:max-h-none sm:overflow-hidden">
                     {searchLoading ? (
                       <div className="px-4 py-3 text-xs text-slate-400 font-bold">Searching...</div>
                     ) : searchResults.length > 0 ? (
@@ -481,7 +481,7 @@ const Header = ({ onMenuClick }) => {
             </button>
 
             {showLowStock && (
-              <div className="absolute right-0 mt-4 w-80 bg-white border border-slate-100 rounded-2xl shadow-2xl z-50 overflow-hidden">
+              <div className="fixed inset-x-3 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-slate-100 bg-white shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:mt-4 sm:max-h-none sm:w-80 sm:overflow-hidden">
 
                   {/* Header */}
                   <div className="px-5 py-4 border-b border-slate-50 flex items-center justify-between bg-amber-50">
@@ -569,10 +569,9 @@ const Header = ({ onMenuClick }) => {
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-4 w-80 
-              bg-white 
-              border border-slate-100
-              rounded-2xl shadow-2xl z-50 overflow-hidden">
+              <div className="fixed inset-x-3 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto
+              bg-white border border-slate-100 rounded-2xl shadow-2xl
+              sm:absolute sm:inset-x-auto sm:right-0 sm:mt-4 sm:max-h-none sm:w-80 sm:overflow-hidden">
 
                   <div className="px-5 py-4 border-b border-slate-50 flex items-center justify-between bg-white sticky top-0">
                     <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
