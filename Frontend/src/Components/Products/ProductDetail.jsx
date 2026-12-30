@@ -15,6 +15,7 @@ import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import api from "../../api";
 import { getProductDiscountPercentage } from "../../utils/productDiscount";
+import { SHOP_LOCALITY } from "../../utils/shopContact";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
@@ -22,6 +23,7 @@ import ProductCard from "../Home/ProductCard";
 import MetalProducts from "./MetalProducts";
 import CategoryProducts from "./CategoryProducts";
 import { formatCurrency } from "../../utils/currency";
+import { updatePageMetadata } from "../../utils/seoMetadata";
 
 const backendUrl = (
   import.meta.env.VITE_BACKEND_URL ||
@@ -177,6 +179,40 @@ const ProductDetail = () => {
     return `${(cropStart * zoom / (zoom - lensSize)) * 100}%`;
   };
   const loading = loadedProductId !== id;
+
+  useEffect(() => {
+    if (loading) {
+      updatePageMetadata({
+        title: `Jewellery Product | MS Jewellery ${SHOP_LOCALITY}`,
+        description: `Explore jewellery from MS Jewellery in ${SHOP_LOCALITY}, Tamil Nadu.`,
+      });
+      return;
+    }
+
+    if (!product) {
+      updatePageMetadata({
+        title: `Product Unavailable | MS Jewellery ${SHOP_LOCALITY}`,
+        description: `This jewellery product is currently unavailable from MS Jewellery in ${SHOP_LOCALITY}.`,
+        robots: "noindex,follow",
+      });
+      return;
+    }
+
+    const productDescription = (product.description || product.full_description || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const description = productDescription
+      ? `${productDescription.slice(0, 125).trim()} — Shop at MS Jewellery, Tirupattur.`
+      : `Explore ${product.name} at MS Jewellery in Tirupattur, Tamil Nadu.`;
+
+    updatePageMetadata({
+      title: `${product.name} | MS Jewellery ${SHOP_LOCALITY}`,
+      description: description.slice(0, 160),
+      image: selectedImage ? assetUrl(selectedImage) : undefined,
+      type: "product",
+    });
+  }, [id, loading, product, selectedImage]);
 
   if (loading) {
     return (

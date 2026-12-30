@@ -1,10 +1,15 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../PrivateRouter/AuthContext.jsx";
 import Loader from "../Components/CommenComponents/Loader.jsx";
+import { setRobotsMeta } from "../utils/seoMetadata.js";
 
 const PrivateRoute = ({ children, allowedRoles = [] }) => {
   const { user, loading } = useContext(AuthContext);
+
+  useEffect(() => {
+    setRobotsMeta("noindex,nofollow");
+  }, []);
 
   if (loading) {
     return <Loader />;

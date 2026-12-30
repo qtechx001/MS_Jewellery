@@ -67,21 +67,21 @@ function Register() {
       title={<>Celebrate every moment<br />with timeless gold.</>}
       description="Create an account to explore our collections and make every occasion shine."
     >
-      <div className="w-full min-w-0 rounded-3xl border border-brand-blue/15 bg-white/90 p-4 shadow-[0_24px_70px_rgba(10,41,66,0.14)] backdrop-blur-2xl sm:p-6">
+      <div className="mx-auto w-full min-w-0 max-w-sm rounded-3xl border border-brand-blue/15 bg-white/90 p-4 shadow-[0_24px_70px_rgba(10,41,66,0.14)] backdrop-blur-2xl sm:max-w-md sm:p-5 lg:max-w-xl lg:p-7">
 
-          <div className="text-center mb-2"><div className="flex justify-center mb-1.5 relative">
-              <img src="/images/MS_Jewel.png" alt="MS Jewellery" className="h-[66px] w-[100px] rounded-lg bg-white p-1.5 object-contain shadow-sm" />
+          <div className="mb-1.5 text-center sm:mb-2"><div className="relative mb-1 flex justify-center sm:mb-1.5">
+              <img src="/images/MS_Jewel.png" alt="MS Jewellery" className="h-16 w-24 rounded-lg bg-white p-1.5 object-contain shadow-sm sm:h-20 sm:w-28 sm:p-2 lg:h-24 lg:w-36" />
             </div>
             
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-blue-dark">Find a little more sparkle</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-blue-dark sm:text-[11px] sm:tracking-[0.2em]">Find a little more sparkle</p>
           </div>
 
           <div className="px-0">
-            <div className="text-center mb-3"><h2 className="mb-1 font-serif text-xl text-brand-blue-dark">Create Your Account</h2>
-              <p className="text-sm text-[var(--text-muted)]">Join us and discover jewellery for every occasion.</p>
+            <div className="mb-2 text-center sm:mb-3"><h2 className="mb-1 font-serif text-lg text-brand-blue-dark sm:text-xl">Create Your Account</h2>
+              <p className="text-xs text-[var(--text-muted)] sm:text-sm">Join us and discover jewellery for every occasion.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-2">
+            <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2">
 
               <div className="group space-y-1">
                 <label htmlFor="register-username" className="block text-xs font-semibold text-brand-blue-dark/80">Full Name</label>
@@ -91,7 +91,7 @@ function Register() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                   </div>
-                  <input id="register-username" name="username" type="text" placeholder="Full Name" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-3" required />
+                  <input id="register-username" name="username" type="text" placeholder="Full Name" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2 pl-11 pr-4 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-2.5 lg:py-3" required />
                 </div>
               </div>
 
@@ -103,7 +103,7 @@ function Register() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
-                  <input id="register-email" name="email" type="email" placeholder="Email Address" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-3" required />
+                  <input id="register-email" name="email" type="email" placeholder="Email Address" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2 pl-11 pr-4 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-2.5 lg:py-3" required />
                 </div>
               </div>
 
@@ -115,7 +115,7 @@ function Register() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                   </div>
-                  <input id="register-phone" name="phone" type="text" placeholder="Mobile Number" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-3" required />
+                  <input id="register-phone" name="phone" type="text" placeholder="Mobile Number" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2 pl-11 pr-4 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-2.5 lg:py-3" required />
                 </div>
               </div>
 
@@ -128,7 +128,7 @@ function Register() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
                   </div>
-                  <input id="register-password" type={showPassword ? "text" : "password"} name="password" placeholder="Password" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2.5 pl-11 pr-12 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-3" required />
+                  <input id="register-password" type={showPassword ? "text" : "password"} name="password" placeholder="Password" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2 pl-11 pr-12 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-2.5 lg:py-3" required />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-brand-orange">
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
@@ -143,7 +143,7 @@ function Register() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
                   </div>
-                  <input id="register-confirm-password" type={showConfirmPassword ? "text" : "password"} name="confirmPassword" placeholder="Confirm Password" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2.5 pl-11 pr-12 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-3" required />
+                  <input id="register-confirm-password" type={showConfirmPassword ? "text" : "password"} name="confirmPassword" placeholder="Confirm Password" onChange={handleChange} className="w-full rounded-xl border border-surface-border bg-white py-2 pl-11 pr-12 text-sm font-medium text-brand-blue-dark outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-brand-blue-dark focus:ring-1 focus:ring-brand-orange/20 sm:py-2.5 lg:py-3" required />
                   <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-brand-orange">
                     {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>

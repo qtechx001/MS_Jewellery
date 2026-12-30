@@ -1,7 +1,22 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { updatePageMetadata } from "../../utils/seoMetadata";
+import { SHOP_NAME } from "../../utils/shopContact";
 
-const AuthLayout = ({ image, imageAlt, title, description, children }) => (
-  <main className="relative isolate min-h-svh overflow-x-hidden bg-[#f3f6fb] font-sans text-brand-blue-dark selection:bg-brand-orange selection:text-brand-blue-dark">
+const AuthLayout = ({ image, imageAlt, title, description, children }) => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const isRegisterPage = pathname === "/register";
+    updatePageMetadata({
+      title: `${isRegisterPage ? "Create an Account" : "Sign In"} | ${SHOP_NAME}`,
+      description: `${isRegisterPage ? "Create an account" : "Sign in"} to MS Jewellery online.`,
+      robots: "noindex,nofollow",
+    });
+  }, [pathname]);
+
+  return (
+    <main className="relative isolate min-h-svh overflow-x-hidden bg-[#f3f6fb] font-sans text-brand-blue-dark selection:bg-brand-orange selection:text-brand-blue-dark">
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
       <img
         src={image}
@@ -44,13 +59,14 @@ const AuthLayout = ({ image, imageAlt, title, description, children }) => (
         </div>
       </aside>
 
-      <section className="relative flex min-h-svh items-center justify-center px-4 py-4 sm:px-8 lg:px-10 xl:px-14">
+      <section className="relative flex min-h-svh items-center justify-center px-4 py-4 sm:px-8 lg:px-10 lg:py-0 xl:px-14">
         <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-brand-blue/10 blur-[90px]" />
         <div className="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-brand-orange/10 blur-[90px]" />
         <div className="relative z-10 w-full min-w-0 max-w-xl">{children}</div>
       </section>
     </div>
-  </main>
-);
+    </main>
+  );
+};
 
 export default AuthLayout;

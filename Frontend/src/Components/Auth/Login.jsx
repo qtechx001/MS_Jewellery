@@ -60,27 +60,27 @@ function Login() {
       title={<>Timeless gold.<br />Made for your moments.</>}
       description="Sign in to discover beautifully crafted jewellery and keep your favourites close."
     >
-      <div className="mx-auto w-full min-w-0 max-w-xl rounded-3xl border border-brand-blue/15 bg-white/90 p-5 shadow-[0_24px_70px_rgba(10,41,66,0.14)] backdrop-blur-2xl sm:p-7">
+      <div className="mx-auto w-full min-w-0 max-w-sm rounded-3xl border border-brand-blue/15 bg-white/90 p-4 shadow-[0_24px_70px_rgba(10,41,66,0.14)] backdrop-blur-2xl sm:max-w-md sm:p-5 lg:max-w-xl lg:p-7">
 
           {/* Logo & Header */}
-          <div className="text-center mb-5">
-            <div className="mb-2 flex justify-center">
+          <div className="mb-4 text-center sm:mb-5">
+            <div className="mb-1.5 flex justify-center sm:mb-2">
               <img
                 src="/images/MS_Jewel.png"
                 alt="MS Jewellery"
-                className="h-24 w-36 rounded-xl bg-white p-2 object-contain shadow-sm"
+                className="h-16 w-24 rounded-xl bg-white p-1.5 object-contain shadow-sm sm:h-20 sm:w-28 sm:p-2 lg:h-24 lg:w-36"
               />
             </div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-blue-dark">A little more sparkle, every day</p>
-            <h3 className="mb-1 font-serif text-xl text-brand-blue-dark">Welcome Back</h3>
-            <p className="text-sm text-[var(--text-muted)]">Sign in to explore jewellery made for every occasion.</p>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-blue-dark sm:mb-4 sm:text-xs sm:tracking-[0.2em]">A little more sparkle, every day</p>
+            <h3 className="mb-1 font-serif text-lg text-brand-blue-dark sm:text-xl">Welcome Back</h3>
+            <p className="text-xs text-[var(--text-muted)] sm:text-sm">Sign in to explore jewellery made for every occasion.</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
 
             {/* Email/Mobile */}
             <div>
-              <label className="mb-1.5 ml-1 block text-sm font-semibold tracking-wide text-brand-blue-dark">
+              <label className="mb-1 ml-1 block text-xs font-semibold tracking-wide text-brand-blue-dark sm:mb-1.5 sm:text-sm">
                 Email / Mobile Number
               </label>
               <div className="relative group">
@@ -94,7 +94,7 @@ function Login() {
                   type="text"
                   placeholder="Enter your email or mobile number"
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-surface-border bg-white p-3.5 pl-12 text-sm font-medium text-brand-blue-dark outline-none transition-all focus:border-brand-blue-dark focus:ring-2 focus:ring-brand-orange/20"
+                  className="w-full rounded-xl border border-surface-border bg-white p-3 pl-12 text-sm font-medium text-brand-blue-dark outline-none transition-all focus:border-brand-blue-dark focus:ring-2 focus:ring-brand-orange/20 sm:p-3.5 sm:pl-12"
                   required
                 />
               </div>
@@ -102,7 +102,7 @@ function Login() {
 
             {/* Password */}
             <div>
-              <label className="mb-1.5 ml-1 block text-sm font-semibold tracking-wide text-brand-blue-dark">
+              <label className="mb-1 ml-1 block text-xs font-semibold tracking-wide text-brand-blue-dark sm:mb-1.5 sm:text-sm">
                 Password
               </label>
               <div className="relative group">
@@ -116,7 +116,7 @@ function Login() {
                   name="password"
                   placeholder="Enter your password"
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-surface-border bg-white p-3.5 pl-12 pr-12 text-sm font-medium text-brand-blue-dark outline-none transition-all focus:border-brand-blue-dark focus:ring-2 focus:ring-brand-orange/20"
+                  className="w-full rounded-xl border border-surface-border bg-white p-3 pl-12 pr-12 text-sm font-medium text-brand-blue-dark outline-none transition-all focus:border-brand-blue-dark focus:ring-2 focus:ring-brand-orange/20 sm:p-3.5 sm:pl-12 sm:pr-12"
                   required
                 />
                 <button
@@ -133,9 +133,9 @@ function Login() {
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2 cursor-pointer group">
                 <input type="checkbox" className="h-4 w-4 rounded border-surface-border accent-brand-blue-dark" />
-                <span className="text-sm text-[var(--text-muted)] transition-colors group-hover:text-brand-blue-dark">Remember Me</span>
+                <span className="text-xs text-[var(--text-muted)] transition-colors group-hover:text-brand-blue-dark sm:text-sm">Remember Me</span>
               </label>
-              <a href="#" className="text-sm font-semibold text-brand-orange-dark transition-colors hover:text-brand-blue-dark hover:underline">
+              <a href="#" className="text-xs font-semibold text-brand-orange-dark transition-colors hover:text-brand-blue-dark hover:underline sm:text-sm">
                 Forgot Password?
               </a>
             </div>
@@ -143,7 +143,7 @@ function Login() {
             {/* Login Button */}
             <button
               type="submit"
-              className="group relative flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border border-brand-orange/70 bg-brand-blue-dark py-3.5 font-semibold text-brand-orange-light shadow-lg transition-all hover:-translate-y-0.5 hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
+              className="group relative flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border border-brand-orange/70 bg-brand-blue-dark py-3 text-sm font-semibold text-brand-orange-light shadow-lg transition-all hover:-translate-y-0.5 hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark sm:py-3.5 sm:text-base"
             >
               <span className="relative z-10 flex items-center gap-2 tracking-wide">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -176,7 +176,7 @@ function Login() {
             </div>
 
             <div className="flex justify-center">
-              <Link to="/" className="inline-flex items-center gap-2 rounded-xl border border-brand-orange/60 bg-white px-4 py-2 text-sm font-semibold text-brand-blue-dark shadow-sm transition hover:bg-brand-orange-light/20 focus:outline-none focus:ring-2 focus:ring-brand-orange/30">
+              <Link to="/" className="inline-flex items-center gap-2 rounded-xl border border-brand-orange/60 bg-white px-3 py-1.5 text-xs font-semibold text-brand-blue-dark shadow-sm transition hover:bg-brand-orange-light/20 focus:outline-none focus:ring-2 focus:ring-brand-orange/30 sm:px-4 sm:py-2 sm:text-sm">
                 <Home size={16} aria-hidden="true" /> Home
               </Link>
             </div>

@@ -405,7 +405,7 @@ const Enquiries = ({ isPopup = false, onClose, initialProduct = null, isPublicEn
           </div>
         </header>
       ) : (
-        <header className={`flex w-full flex-wrap items-end justify-between gap-3 ${isPopup ? "w-[calc(100%+2rem)] -mx-4 -mt-4 mb-5 rounded-t-2xl border-b border-brand-orange/40 bg-brand-blue-dark px-4 pb-2 pt-3 pr-16 text-white shadow-sm sm:w-[calc(100%+3rem)] sm:-mx-6 sm:-mt-6 sm:px-6 sm:pb-3 sm:pt-4 sm:pr-16" : ""}`}>
+        <header className={`flex flex-wrap items-end justify-between gap-3 ${isPopup ? "w-[calc(100%+2rem)] -mx-4 -mt-4 mb-5 rounded-t-2xl border-b border-brand-orange/40 bg-brand-blue-dark px-4 pb-2 pt-3 pr-16 text-white shadow-sm sm:w-[calc(100%+3rem)] sm:-mx-6 sm:-mt-6 sm:px-6 sm:pb-3 sm:pt-4 sm:pr-16" : "w-full"}`}>
           <div className={isPopup ? "mt-1" : ""}>
             <h1 id={isPopup ? "enquiry-form-title" : undefined} className={`mt-0 text-2xl font-black tracking-tight ${isPopup ? "text-white" : "text-brand-blue-dark"}`}>{isEditing ? "Edit Gold Enquiry" : isPublicEnquiry ? "Enquire About This Product" : "Add Gold Enquiry"}</h1>
             <p className={`mt-1 mb-5 text-sm ${isPopup ? "text-white/75" : "text-text-muted"}`}>{isEditing ? "Update customer and product enquiry details." : isPublicEnquiry ? "Share your contact details and we’ll get back to you." : "Enter customer and product details below."}</p>

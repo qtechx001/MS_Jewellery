@@ -203,7 +203,8 @@ const Footer = () => {
             <p className="mt-5 max-w-sm text-sm leading-7 text-[color-mix(in_srgb,var(--surface-card)_75%,transparent)]">
               Where tradition meets timeless beauty. Explore our
               exquisite collection of gold, diamond and silver jewellery,
-              crafted for your most cherished moments.
+              crafted for your most cherished moments. Visit our showroom in
+              Tirupattur, Tamil Nadu.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
