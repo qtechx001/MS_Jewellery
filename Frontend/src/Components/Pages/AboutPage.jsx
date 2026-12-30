@@ -44,7 +44,7 @@ export default function AboutPage() {
         <PageContainer>
           <div className="grid min-w-0 items-center gap-7 sm:gap-8 lg:grid-cols-2 lg:gap-12">
             <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3">
-              <img src="/images/Luxury Gold Jewelry Showcase.png" alt="MS Jewellery showroom" className="h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:h-64 sm:rounded-2xl lg:h-72" loading="lazy" />
+              <img src="/images/about_usimage.png" alt="Gold bangles from the MS Jewellery collection" className="h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:h-64 sm:rounded-2xl lg:h-72" loading="lazy" />
               <img src="/images/goldproduct.png" alt="Gold jewellery crafted with care" className="mt-6 h-44 w-full min-w-0 rounded-xl object-cover shadow-md sm:mt-10 sm:h-64 sm:rounded-2xl lg:mt-12 lg:h-72" loading="lazy" />
               <div className="col-span-2 flex min-w-0 items-center gap-3 rounded-xl border border-brand-blue/20 bg-brand-blue/5 px-3 py-3 sm:px-4">
                 <Heart size={22} className="shrink-0 text-brand-orange" aria-hidden="true" />
@@ -156,8 +156,22 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* Benefit cards */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {/* Feature image and benefit cards */}
+          <div className="grid items-stretch gap-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6">
+            <div className="relative min-h-[290px] overflow-hidden rounded-2xl border border-brand-blue/15 bg-brand-blue-dark shadow-sm sm:min-h-[380px] lg:min-h-full">
+              <img
+                src="/images/about.png"
+                alt="Diamond necklace and earrings from the MS Jewellery collection"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-blue-dark/80 via-brand-blue-dark/10 to-transparent" />
+              <p className="absolute bottom-5 left-5 right-5 font-serif text-xl font-bold leading-snug text-[var(--surface-card)] sm:text-2xl">
+                Beautiful jewellery, chosen with care.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             {[
               {
                 icon: ShieldCheck,
@@ -213,6 +227,7 @@ export default function AboutPage() {
                 <div className="mt-5 h-0.5 w-10 rounded-full bg-brand-orange transition-all duration-300 group-hover:w-16" />
               </div>
             ))}
+            </div>
           </div>
 
 
@@ -259,8 +274,8 @@ export default function AboutPage() {
                 description:
                   "MS Jewellery began its journey with a commitment to jewellery, personal service, and customer trust.",
                 icon: Clock3,
-                image: "/images/Luxury Gold Jewelry Showcase.png",
-                imageAlt: "MS Jewellery showroom",
+                image: "/images/timeline1.png",
+                imageAlt: "Gold necklace and earrings from the MS Jewellery collection",
                 side: "left",
                 number: "01",
               },
@@ -270,8 +285,8 @@ export default function AboutPage() {
                 description:
                   "Discover jewellery inspired by tradition and contemporary style, with designs for everyday wear and special occasions.",
                 icon: Gem,
-                image: "/images/goldproduct.png",
-                imageAlt: "Gold jewellery collection",
+                image: "/images/timeline2.png",
+                imageAlt: "Diamond necklace and earrings from the MS Jewellery collection",
                 side: "right",
                 number: "02",
               },
@@ -281,8 +296,8 @@ export default function AboutPage() {
                 description:
                   "We focus on quality, thoughtful service, and helping customers find jewellery for life's most meaningful moments.",
                 icon: Handshake,
-                image: "/images/Luxury Gold Jewelry Showcase.png",
-                imageAlt: "Jewellery displayed in the showroom",
+                image: "/images/timeline3.png",
+                imageAlt: "Diamond bracelet and ring from the MS Jewellery collection",
                 side: "left",
                 number: "03",
               },
@@ -292,8 +307,8 @@ export default function AboutPage() {
                 description:
                   "Our goal is to continue celebrating every generation with beautiful collections and a warm, personal experience.",
                 icon: TrendingUp,
-                image: "/images/goldproduct.png",
-                imageAlt: "Elegant gold jewellery",
+                image: "/images/timeline4.png",
+                imageAlt: "Diamond ring from the MS Jewellery collection",
                 side: "right",
                 number: "04",
               },
