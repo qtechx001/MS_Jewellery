@@ -160,8 +160,8 @@ export default function AboutPage() {
           <div className="grid items-stretch gap-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6">
             <div className="relative min-h-[290px] overflow-hidden rounded-2xl border border-brand-blue/15 bg-brand-blue-dark shadow-sm sm:min-h-[380px] lg:min-h-full">
               <img
-                src="/images/about.png"
-                alt="Diamond necklace and earrings from the MS Jewellery collection"
+                src="/images/whychooseus.png"
+                alt="Gold necklace, earrings and bangles from the MS Jewellery collection"
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover"
               />
@@ -269,7 +269,7 @@ export default function AboutPage() {
 
             {[
               {
-                year: "Since 1984",
+                year: "Since 2006",
                 title: "The Beginning",
                 description:
                   "MS Jewellery began its journey with a commitment to jewellery, personal service, and customer trust.",
