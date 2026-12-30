@@ -1,4 +1,4 @@
-﻿import { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import api from "../../api";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import { GoogleLogin } from "@react-oauth/google";
 import { Eye, EyeOff, Home } from "lucide-react";
 import { Link } from "react-router-dom";
+import AuthLayout from "./AuthLayout";
 
 function Login() {
   const navigate = useNavigate();
@@ -53,55 +54,13 @@ function Login() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full overflow-x-clip bg-surface-canvas font-sans selection:bg-brand-orange selection:text-brand-blue-dark">
-
-      {/* Background Accents */}
-      <div className="pointer-events-none absolute right-0 top-0 h-[600px] w-[600px] rounded-full bg-brand-blue/10 blur-[100px]" />
-      <div className="pointer-events-none absolute bottom-0 right-[20%] h-[400px] w-[400px] rounded-full bg-brand-orange/10 blur-[80px]" />
-
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <clipPath id="sCurve" clipPathUnits="objectBoundingBox">
-            <path d="M 0 0 L 0.92 0 C 1 0.35, 0.9 0.7, 0.65 1 L 0 1 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
-      {/* LEFT IMAGE */}
-      <div className="hidden lg:block lg:w-5/12 relative min-h-screen z-20 drop-shadow-[20px_0_30px_rgba(0,0,0,0.15)]">
-        <div
-          className="absolute inset-0 z-10 h-full w-[101.5%] bg-gradient-to-b from-brand-blue-dark via-brand-blue to-brand-blue-dark"
-          style={{ clipPath: 'url(#sCurve)' }}
-        />
-        <div
-          className="absolute inset-0 bg-black w-full h-full z-20"
-          style={{ clipPath: 'url(#sCurve)' }}
-        >
-          <img
-            src="/images/loginbanner.png"
-            alt="Login banner"
-            className="h-full w-full object-cover object-[72%_center] opacity-90 transition-transform duration-1000 hover:scale-105"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-blue-dark/95 via-brand-blue-dark/35 to-transparent" />
-          <div className="absolute bottom-44 left-12 xl:left-16 text-white z-30">
-            <h1 className="text-4xl xl:text-5xl font-serif mb-4 leading-tight drop-shadow-2xl text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-300">
-              Timeless Gold<br />Lasting Elegance
-            </h1>
-            <p className="text-gray-200 text-sm max-w-[260px] font-light tracking-wide drop-shadow-md">
-              Discover beautifully crafted gold jewellery for life's most meaningful moments.
-            </p>
-            <div className="flex items-center gap-3 mt-6">
-              <div className="h-[2px] w-10 bg-gradient-to-r from-brand-orange to-transparent" />
-              <span className="text-sm text-brand-orange drop-shadow-lg">✦</span>
-              <div className="h-[2px] w-10 bg-gradient-to-l from-brand-orange to-transparent" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT FORM */}
-      <div className="w-full lg:w-7/12 min-h-screen flex flex-col justify-center px-6 py-10 sm:px-16 lg:px-24 relative z-10">
-        <div className="mx-auto w-full max-w-md rounded-3xl border border-brand-blue/15 bg-white/85 p-4 shadow-[0_2px_8px_rgba(10,41,66,0.03)] backdrop-blur-2xl sm:p-6">
+    <AuthLayout
+      image="/images/loginbanner.png"
+      imageAlt="Gold jewellery with diamonds"
+      title={<>Timeless gold.<br />Made for your moments.</>}
+      description="Sign in to discover beautifully crafted jewellery and keep your favourites close."
+    >
+      <div className="mx-auto w-full min-w-0 max-w-xl rounded-3xl border border-brand-blue/15 bg-white/90 p-5 shadow-[0_24px_70px_rgba(10,41,66,0.14)] backdrop-blur-2xl sm:p-7">
 
           {/* Logo & Header */}
           <div className="text-center mb-5">
@@ -203,7 +162,7 @@ function Login() {
             </div>
 
             {/* Google Login */}
-            <div className="flex justify-center w-full [&>div]:w-full [&>div]:flex [&>div]:justify-center hover:scale-[1.02] transition-transform">
+            <div className="auth-google-button flex w-full min-w-0 justify-center overflow-hidden transition-transform hover:scale-[1.02] [&>div]:flex [&>div]:justify-center">
               <GoogleLogin
                 onSuccess={handleSuccess}
                 onError={() => toast.error("Google sign-in failed. Please try again.")}
@@ -231,11 +190,8 @@ function Login() {
             </p>
 
           </form>
-        </div>
       </div>
-
-    </div>
-
+    </AuthLayout>
   );
 }
 

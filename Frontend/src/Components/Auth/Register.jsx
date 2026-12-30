@@ -1,10 +1,11 @@
-﻿import { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import api from "../../api";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
+import AuthLayout from "./AuthLayout";
 
 function Register() {
   const navigate = useNavigate();
@@ -59,47 +60,14 @@ function Register() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-surface-canvas font-sans">
-
-      <div className="pointer-events-none absolute right-0 top-0 z-0 h-[500px] w-[500px] rounded-full bg-brand-blue/10 blur-[100px]" />
-      <div className="pointer-events-none absolute bottom-0 right-[20%] z-0 h-[350px] w-[350px] rounded-full bg-brand-orange/10 blur-[80px]" />
-
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <clipPath id="sCurveReg" clipPathUnits="objectBoundingBox">
-            <path d="M 0 0 L 0.78 0 Q 1.15 0.5, 0.78 1 L 0 1 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
-      {/* MAIN CONTENT ROW: Image + Form */}
-      <div className="flex flex-1 min-h-screen lg:min-h-[calc(100vh-5rem)]">
-
-      {/* LEFT: Sticky Image */}
-      <div className="hidden lg:block lg:w-5/12 flex-shrink-0 relative min-h-[calc(100vh-5rem)]">
-        <div className="absolute inset-0 z-10 h-full w-[103%] bg-gradient-to-b from-brand-blue-dark via-brand-blue to-brand-blue-dark" style={{ clipPath: "url(#sCurveReg)" }} />
-        <div className="absolute inset-0 w-full h-full z-20" style={{ clipPath: "url(#sCurveReg)" }}>
-          <img src="/images/registerbanner.png" alt="Register banner" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-blue-dark/95 via-brand-blue-dark/35 to-transparent" />
-          <div className="absolute bottom-10 left-0 right-[15%] px-10 py-8 z-30">
-            <svg className="mb-4 h-7 w-7 text-brand-orange" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-            </svg>
-            <h2 className="text-2xl font-serif text-white leading-snug mb-5 tracking-wide">Celebrate Every Moment<br />With Timeless Gold</h2>
-            <div className="flex items-center gap-3">
-              <div className="h-px w-8 bg-brand-orange/70" />
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-brand-orange">
-                <path d="M12 22C12 22 19 18 19 12C19 9 17 6.5 14.5 5.5C13.5 5.1 12.5 5 12 5C11.5 5 10.5 5.1 9.5 5.5C7 6.5 5 9 5 12C5 18 12 22 12 22Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <div className="h-px w-8 bg-brand-orange/70" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT: Scrollable Form */}
-      <div className="flex-1 flex flex-col justify-center items-center px-4 py-3 sm:px-8 sm:py-5 lg:px-12 lg:py-8 z-10 relative">
-        <div className="w-full max-w-[460px] rounded-3xl border border-brand-blue/15 bg-white/85 p-3 shadow-[0_2px_8px_rgba(10,41,66,0.03)] backdrop-blur-2xl sm:p-4">
+    <>
+    <AuthLayout
+      image="/images/registerbanner.png"
+      imageAlt="Gold bangles and jewellery"
+      title={<>Celebrate every moment<br />with timeless gold.</>}
+      description="Create an account to explore our collections and make every occasion shine."
+    >
+      <div className="w-full min-w-0 rounded-3xl border border-brand-blue/15 bg-white/90 p-4 shadow-[0_24px_70px_rgba(10,41,66,0.14)] backdrop-blur-2xl sm:p-6">
 
           <div className="text-center mb-2"><div className="flex justify-center mb-1.5 relative">
               <img src="/images/MS_Jewel.png" alt="MS Jewellery" className="h-[66px] w-[100px] rounded-lg bg-white p-1.5 object-contain shadow-sm" />
@@ -200,7 +168,7 @@ function Register() {
                 <span className="text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">OR</span>
                 <div className="h-px flex-1 bg-brand-blue/15" />
               </div>
-              <div className="flex justify-center">
+              <div className="auth-google-button flex w-full min-w-0 justify-center overflow-hidden [&>div]:flex [&>div]:justify-center">
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
                   onError={() => toast.error("Google sign-up failed. Please try again.")}
@@ -221,11 +189,10 @@ function Register() {
             </form>
           </div>
         </div>
-      </div>
-      </div>{/* end MAIN CONTENT ROW */}
+      </AuthLayout>
 
      
-      <div className="z-30 hidden w-full flex-shrink-0 border-t border-brand-orange/30 bg-brand-blue-dark shadow-[0_-4px_20px_rgba(0,0,0,0.2)] lg:flex">
+      <div className="hidden">
         <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center justify-evenly gap-4">
 
           {/* Premium Quality */}
@@ -290,7 +257,7 @@ function Register() {
         </div>
       </div>
 
-    </div>
+    </>
   );
 }
 

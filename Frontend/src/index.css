@@ -10,6 +10,15 @@
     margin-top: auto;
   }
 
+  .auth-google-button,
+  .auth-google-button > div,
+  .auth-google-button [role="button"] {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
   .admin-root {
     min-height: 100vh;
     --status-success: var(--brand-blue);
