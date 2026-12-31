@@ -48,6 +48,7 @@ const Navbar = () => {
   const [searchError, setSearchError] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [addEnquiryOpen, setAddEnquiryOpen] = useState(false);
@@ -173,6 +174,7 @@ const Navbar = () => {
     if (!query) return;
 
     // Keep this route aligned with your existing shop search implementation.
+    setMobileSearchOpen(false);
     navigate(`/explore?search=${encodeURIComponent(query)}`);
   };
 
@@ -725,6 +727,17 @@ const Navbar = () => {
             <div className="flex items-center gap-2 lg:hidden">
               <button
                 type="button"
+                onClick={() => setMobileSearchOpen((isOpen) => !isOpen)}
+                aria-label={mobileSearchOpen ? "Close search" : "Open search"}
+                aria-expanded={mobileSearchOpen}
+                aria-controls="mobile-product-search"
+                className="rounded-full border border-brand-blue-dark bg-brand-blue-dark p-2 text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
+              >
+                <Search size={21} />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   closeMenus();
                   setWishlistOpen(true);
@@ -753,37 +766,39 @@ const Navbar = () => {
           </div>
 
           {/* Mobile search */}
-          <div className="relative z-30 mb-3 lg:hidden">
-            <form
-              onSubmit={handleSearch}
-              className="flex items-center overflow-hidden rounded-full border border-brand-blue bg-white p-1"
-            >
-              <Search size={19} className="ml-3 shrink-0 text-brand-orange-light" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setSearchResults([]);
-                  setSearchError(false);
-                  setSearching(event.target.value.trim().length >= 2);
-                }}
-                placeholder="Search for jewellery..."
-                aria-label="Search jewellery"
-                aria-controls="mobile-product-search-results"
-                aria-autocomplete="list"
-                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-brand-black outline-none placeholder:text-[#6b7280]"
-              />
-              <button
-                type="submit"
-                aria-label="Submit search"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
+          {mobileSearchOpen && (
+            <div id="mobile-product-search" className="relative z-30 mb-3 lg:hidden">
+              <form
+                onSubmit={handleSearch}
+                className="flex items-center overflow-hidden rounded-full border border-brand-blue bg-white p-1"
               >
-                <Search size={18} />
-              </button>
-            </form>
-            {renderSearchResults("mobile-product-search-results")}
-          </div>
+                <Search size={19} className="ml-3 shrink-0 text-brand-orange-light" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setSearchResults([]);
+                    setSearchError(false);
+                    setSearching(event.target.value.trim().length >= 2);
+                  }}
+                  placeholder="Search for jewellery..."
+                  aria-label="Search jewellery"
+                  aria-controls="mobile-product-search-results"
+                  aria-autocomplete="list"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-brand-black outline-none placeholder:text-[#6b7280]"
+                />
+                <button
+                  type="submit"
+                  aria-label="Submit search"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-orange/70 bg-brand-blue-dark text-brand-orange-light transition hover:border-brand-orange-light hover:bg-brand-orange-light hover:text-brand-blue-dark"
+                >
+                  <Search size={18} />
+                </button>
+              </form>
+              {renderSearchResults("mobile-product-search-results")}
+            </div>
+          )}
 
           {isAdmin && (
             <div className="mb-3 lg:hidden">
